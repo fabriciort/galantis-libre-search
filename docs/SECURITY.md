@@ -1,0 +1,66 @@
+# Security and privacy
+
+## What stays on the computer
+
+Index, history, usage and quick keys stay in the user's folders only. Nothing is sent, with two exceptions that you can turn off in the preferences:
+
+- **Web search:** opens the browser when you choose that result.
+- **Online dictionary:** uses the network only when you type `define`, `definir` or `significado`.
+
+The search history only keeps what was confirmed with `Enter`, never the contents of the clipboard.
+
+## Rules
+
+- **Commands:** programs are called with a list of arguments, never through the shell. Search does not run custom actions.
+- **Actions with fields:** the typed text goes as data to `galantis-libre-actions`, when it is installed. The type, size and amount of what the service answers are checked. See the [contract](ARCHITECTURE.md#actions-and-galantis-libre-actions).
+- **Configuration:** the type and limits of each field are checked. An invalid value is ignored when reading and refused when writing.
+- **Writing:** files are written to a temporary one, synced and renamed. The previous valid version stays in `.bak`.
+- **Online dictionary:** HTTPS only, redirects included, limited to 2 seconds and 1 MB.
+- **Exclusions:** ignored folders and extensions apply to the index and to the thumbnails. The index does not enter folders that are symbolic links.
+- **Destructive actions:** shutting down, restarting, emptying the trash and clearing histories ask for confirmation.
+
+## Permissions
+
+The `galantis-libre-search` folders in `~/.config`, `~/.local/share` and `~/.cache` are `0700`, and the files that the program creates in them are `0600`. More open permissions are closed on the next run.
+
+## Communication between processes
+
+The sockets are in `$XDG_RUNTIME_DIR` with `0600` permission. Both sides check through the kernel (`SO_PEERCRED`) that the other belongs to the same user. A request can have up to 1 MB and an answer up to 16 MB. Above that, or if it takes too long, the connection is closed.
+
+This does not separate programs of the same user: a program that already runs in your account can talk to Search.
+
+## Thumbnails and preview
+
+Images, PDFs and texts can come from anywhere. Neither the daemon nor the interface reads them: the `thumbnailer` does, a separate process for each file:
+
+| Limit | Value |
+|---|---|
+| Time | 5 s for an image, 2 s for PDF and text |
+| Memory | 1 GB |
+| Size | 200 MB in the preview, 50 MB in the thumbnail of an image, 80 MB in that of a PDF |
+| Files | none for image and text; read-only access to `/usr`, `/etc` and the document itself for PDF (Landlock) |
+| Network, sockets and other processes | blocked (seccomp) |
+
+On a kernel without Landlock, the other limits still apply.
+
+In the `Ctrl+Y` preview, the `thumbnailer` returns finished pixels, at the size of the screen. The interface only checks the measures and draws them, decoding nothing. Changing the item cancels the previous preview.
+
+The thumbnails in the list are PNGs from the `thumbnailer` or from the system's shared cache (`~/.cache/thumbnails`), made by other programs.
+
+## Copied passwords
+
+Password managers mark what they copy with `x-kde-passwordManagerHint`. The compositor does not keep those copies, and Search also ignores any item in the history with that mark. A password copied from a program that does not use the mark is kept as plain text: clear the history in Search Preferences.
+
+## Service
+
+`galantis-libre-searchd.service` runs without network and with a read-only file system. It only writes to its own folders, to the clipboard history (to clear it) and to the folder of the socket.
+
+The interface service does not have those restrictions: the apps opened from Search would inherit them.
+
+## Build
+
+All programs use PIE, full RELRO, stack protector and `_FORTIFY_SOURCE=3`. To check: `readelf -hlWd build/overlay`.
+
+## Found a problem?
+
+Open an issue without personal data. If the flaw can be exploited, describe only the effect and ask for a private contact.

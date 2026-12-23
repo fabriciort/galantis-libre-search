@@ -1,0 +1,13 @@
+[Unit]
+Description=@GALANTIS_SEARCH_PRODUCT@ Pre-warmed UI Overlay
+After=graphical-session.target @GALANTIS_SEARCH_PACKAGE@d.service
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --background
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

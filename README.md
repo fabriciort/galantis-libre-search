@@ -1,0 +1,80 @@
+<p align="center">
+  <img src="docs/images/logo.png" width="420" alt="Galantis">
+</p>
+
+<h1 align="center">Galantis Libre Search</h1>
+
+<p align="center">Native desktop search for CutefishOS.</p>
+
+<p align="center"><b>English</b> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
+
+Press a shortcut, type, and open apps, files, system actions and clipboard items. Written in C++20 with the Cutefish toolkit.
+
+| Elegant (default) | Modern |
+|---|---|
+| ![App grid in the Elegant style](docs/images/elegant.png) | ![Search field, four mode buttons and app grid in the Modern style](docs/images/modern.png) |
+
+## Features
+
+- **Apps:** system, Flatpak, Snap and Reef.
+- **Files:** search by name and text content, with thumbnails and preview.
+- **Actions:** lock the screen, take a screenshot, empty the trash and more.
+- **Clipboard:** find and reuse what you copied.
+- **Calculator:** math, unit conversion and dictionary.
+
+The index and history stay on your computer. The online dictionary and web search use the internet only when you request them, and both can be turned off. See [Security and privacy](docs/SECURITY.md).
+
+## Requirements
+
+Built for CutefishOS. It also runs on Debian 13 (amd64) in a Cutefish Wayland session, with `cutefish-toolkit`, `cutefish-compositor` and `cutefish-core` installed from the [Cutefish repository](https://download.cutefish.org/).
+
+## Install
+
+Download the `.deb` from [Releases](https://github.com/fabriciort/galantis-libre-search/releases) and, in the same folder, run:
+
+```bash
+sudo apt install ./galantis-libre-search_0.5.0_amd64.deb
+```
+
+Log out and back in, then press `Super+Space`.
+
+## Shortcuts
+
+| Key | Action |
+|---|---|
+| `Super+Space` | Open or close (`Alt+Space` if already in use) |
+| `Ctrl+1` to `Ctrl+4` | Apps, files, actions, clipboard |
+| `Ctrl+0` | Search everything |
+| `Enter` | Open |
+| `Ctrl+Enter` | Show in folder |
+| `Ctrl+Y` | Preview |
+| `Tab` | Accept the suggestion |
+| `/` | Filter by type |
+| `Ctrl+K` | Assign a quick key to an action |
+| `?` | Help |
+| `Esc` | Go back or close |
+
+Style, language, folders and the global shortcut can be changed in **Search Preferences**.
+
+## Build
+
+```bash
+sudo apt install cutefish-toolkit cutefish-core cmake g++ gettext pkg-config \
+  libsqlite3-dev liblzma-dev libegl-dev libgles-dev fonts-inter media-types
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j"$(nproc)"
+ctest --test-dir build --output-on-failure
+./build/build_deb
+```
+
+The package is written to `dist/`. The tests require the `en_US.UTF-8` locale.
+
+## Documentation
+
+[Architecture](docs/ARCHITECTURE.md) · [Security and privacy](docs/SECURITY.md) · [Visual design](docs/VISUAL.md) · [Compositor](docs/COMPOSITOR.md) · [Changelog](CHANGELOG.md)
+
+Bug reports, code and translations are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[BSD-3-Clause](LICENSE). Galantis is an independent project, not affiliated with Cutefish.

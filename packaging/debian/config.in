@@ -1,0 +1,31 @@
+#!/bin/sh
+# Runs before apt touches any package. Replacing cutefish-search, the previous
+# name, removes it first, and its removal deletes the global shortcut. This
+# leaves a copy of the keys for each open session; the first run reads it.
+# Nothing here may fail the installation or write to the output, which debconf
+# reads.
+exec >/dev/null 2>&1
+
+[ -x /usr/bin/cutefish-search ] || exit 0
+
+for RUNTIME in /run/user/*; do
+    USER_UID="${RUNTIME##*/}"
+    case "$USER_UID" in
+        ''|*[!0-9]*) continue ;;
+    esac
+    [ "$USER_UID" -ge 1000 ] && [ "$USER_UID" -lt 65534 ] || continue
+    USER_NAME=$(id -nu "$USER_UID") || continue
+    USER_HOME=$(getent passwd "$USER_UID" | cut -d: -f6)
+    # Everything as that user, in the folder of that user.
+    timeout 15 runuser -u "$USER_NAME" -- env HOME="$USER_HOME" XDG_RUNTIME_DIR="$RUNTIME" sh -c '
+        umask 077
+        folder="$HOME/.local/share/@GALANTIS_SEARCH_PACKAGE@"
+        mkdir -p "$folder" || exit 0
+        busctl --user --json=short call org.cutefish.Shortcuts1 /org/cutefish/Shortcuts1 \
+            org.cutefish.Shortcuts1 accelerators > "$folder/shortcuts.json.part" &&
+            mv -f "$folder/shortcuts.json.part" "$folder/shortcuts.json"
+        rm -f "$folder/shortcuts.json.part"
+    ' </dev/null
+done
+
+exit 0

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=@GALANTIS_SEARCH_PRODUCT@ Background UI
+Comment=Pre-warms the @GALANTIS_SEARCH_PRODUCT@ overlay for instant toggling
+Exec=/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --background
+Icon=@GALANTIS_SEARCH_PACKAGE@
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

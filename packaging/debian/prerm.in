@@ -1,0 +1,36 @@
+#!/bin/sh
+set -e
+
+# Only a real removal. An upgrade ("upgrade") and a temporary "deconfigure"
+# keep the shortcut and the running search.
+if [ "$1" = "remove" ]; then
+    # The programs go away for everyone, so every open session is closed, no
+    # matter who asked: sudo, polkit or a software centre.
+    for RUNTIME in /run/user/*; do
+        USER_UID="${RUNTIME##*/}"
+        case "$USER_UID" in
+            ''|*[!0-9]*) continue ;;
+        esac
+        [ "$USER_UID" -ge 1000 ] && [ "$USER_UID" -lt 65534 ] || continue
+        USER_NAME=$(id -nu "$USER_UID" 2>/dev/null) || continue
+        USER_HOME=$(getent passwd "$USER_UID" | cut -d: -f6)
+        as_user() {
+            timeout 15 runuser -u "$USER_NAME" -- env HOME="$USER_HOME" XDG_RUNTIME_DIR="$RUNTIME" "$@"
+        }
+        # Closed first: the resident registers the shortcut when it starts.
+        as_user systemctl --user stop @GALANTIS_SEARCH_PACKAGE@-ui.service @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
+        pkill -u "$USER_UID" -f '^/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --background' >/dev/null 2>&1 || true
+        pkill -u "$USER_UID" -f '^/usr/lib/@GALANTIS_SEARCH_PACKAGE@/(overlay|settings)' >/dev/null 2>&1 || true
+        # The shortcut lives in the compositor's configuration: without this, it
+        # would keep pointing to a command that no longer exists.
+        if ! as_user /usr/bin/@GALANTIS_SEARCH_PACKAGE@ --release-shortcut >/dev/null 2>&1; then
+            echo "@GALANTIS_SEARCH_PRODUCT@: the shortcut of $USER_NAME could not be removed." >&2
+            echo "Remove it in Settings > Keyboard Shortcuts." >&2
+        fi
+    done
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl --global disable @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
+    fi
+fi
+
+exit 0

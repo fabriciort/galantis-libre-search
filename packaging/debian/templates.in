@@ -1,0 +1,4 @@
+Template: @GALANTIS_SEARCH_PACKAGE@/internal
+Type: text
+Description: For internal use only
+ No question is asked. apt runs the config script only when this file exists.

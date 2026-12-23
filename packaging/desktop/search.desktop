@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=@GALANTIS_SEARCH_PRODUCT@
+GenericName=Universal Search
+Comment=Search apps, files, calculations, actions, and clipboard on CutefishOS / Debian 13
+Exec=/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --toggle %u
+Icon=@GALANTIS_SEARCH_PACKAGE@
+Terminal=false
+Categories=System;Utility;
+Keywords=search;launcher;files;apps;calculator;clipboard;
+MimeType=x-scheme-handler/@GALANTIS_SEARCH_PACKAGE@;
+StartupNotify=false

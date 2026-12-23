@@ -1,0 +1,5 @@
+# Released only at exit by the font library, 320 bytes, not ours.
+leak:libfontconfig.so
+# The toolkit keeps the previous locale for those still reading it: 88 bytes and
+# its strings for each change of language.
+leak:cutefish::base::Locale::readSystem

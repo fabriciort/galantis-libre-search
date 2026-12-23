@@ -1,0 +1,43 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ]; then
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q /usr/share/applications || true
+    fi
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+    fi
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl --global enable @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
+    fi
+    # Every open session, no matter who asked: sudo, polkit or a software
+    # centre. The resident closes, and the service starts again in the new
+    # version. Before it, the migration retires what is left of cutefish-search.
+    for RUNTIME in /run/user/*; do
+        USER_UID="${RUNTIME##*/}"
+        case "$USER_UID" in
+            ''|*[!0-9]*) continue ;;
+        esac
+        [ "$USER_UID" -ge 1000 ] && [ "$USER_UID" -lt 65534 ] || continue
+        USER_NAME=$(id -nu "$USER_UID" 2>/dev/null) || continue
+        USER_HOME=$(getent passwd "$USER_UID" | cut -d: -f6)
+        as_user() {
+            timeout 60 runuser -u "$USER_NAME" -- env HOME="$USER_HOME" XDG_RUNTIME_DIR="$RUNTIME" "$@"
+        }
+        pkill -u "$USER_UID" -f '^/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --background' >/dev/null 2>&1 || true
+        if command -v systemctl >/dev/null 2>&1; then
+            as_user systemctl --user daemon-reload >/dev/null 2>&1 || true
+            as_user systemctl --user restart @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
+        fi
+    done
+    echo ""
+    echo "@GALANTIS_SEARCH_PRODUCT@ installed."
+    echo "  Open or close the search: @GALANTIS_SEARCH_PACKAGE@ --toggle"
+    echo "  The shortcut Super+Space (or Alt+Space) is set when the session starts."
+    echo "  Log out and in again to use it."
+    echo "  Check the index: @GALANTIS_SEARCH_PACKAGE@ --status"
+    echo ""
+fi
+
+exit 0

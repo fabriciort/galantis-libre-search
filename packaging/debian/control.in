@@ -1,0 +1,16 @@
+Package: @GALANTIS_SEARCH_PACKAGE@
+Version: @PROJECT_VERSION@
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: Fabricio Ribeiro T. <107779952+fabriciort@users.noreply.github.com>
+Depends: cutefish-toolkit (>= 1.0~git20261207072229.3889473), cutefish-compositor, cutefish-core, libc6 (>= 2.38), libstdc++6 (>= 14), libgcc-s1, libsqlite3-0 (>= 3.40), systemd, xdg-utils, libglib2.0-bin, media-types
+Recommends: libnotify-bin, desktop-file-utils, cutefish-icon-theme, poppler-utils
+Suggests: cutefish-reef, flatpak, dict
+Conflicts: cutefish-search, cutefish-spotlight
+Replaces: cutefish-search, cutefish-spotlight
+Description: search for apps, files, actions and the clipboard on CutefishOS
+ Search window for Wayland, built with cutefish-toolkit. It finds
+ applications, files by name and content, system actions and copied items,
+ and does calculations and unit conversions. A systemd user service keeps
+ the file index up to date.

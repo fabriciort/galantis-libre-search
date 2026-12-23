@@ -1,0 +1,1854 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: search\n"
+"Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
+"POT-Creation-Date: 2026-12-23 01:07-0300\n"
+"PO-Revision-Date: 2026-12-22 22:28-0300\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/assistant.h
+msgid "Simulated answer"
+msgstr "Resposta simulada"
+
+#: src/assistant.h
+msgid ""
+"Sample forecast for tomorrow\n"
+"22° / 13°     Light rain"
+msgstr ""
+"Previsão de exemplo para amanhã\n"
+"22° / 13°     Chuva fraca"
+
+#: src/core/action_service.cpp
+msgid "The actions service did not respond. Try again in a moment."
+msgstr "O serviço de ações não respondeu. Tente de novo em instantes."
+
+#: src/core/action_service.cpp
+msgid "The action could not be run."
+msgstr "Não foi possível executar a ação."
+
+#: src/core/action_service.cpp
+msgid "Action cancelled."
+msgstr "Ação cancelada."
+
+#: src/core/action_service.cpp
+msgid "Too many actions are running. Wait for one to finish."
+msgstr "Há muitas ações em andamento. Espere uma terminar."
+
+#: src/core/action_service.cpp
+msgid "The action could not be cancelled and is still running."
+msgstr "A ação não pôde ser cancelada e continua em andamento."
+
+#: src/core/actions.cpp
+msgid "Rebuild Search Index"
+msgstr "Reindexar Arquivos da Busca"
+
+#: src/core/actions.cpp
+msgid "Updates the SQLite FTS5 index of files and folders right away"
+msgstr "Atualiza imediatamente o índice SQLite FTS5 de arquivos e pastas"
+
+#: src/core/actions.cpp src/elegant_panel.cpp src/overlay.cpp src/settings.cpp
+msgid "Search Preferences"
+msgstr "Preferências da Busca"
+
+#: src/core/actions.cpp
+msgid "Adjust the appearance, search, folders, shortcuts and privacy"
+msgstr "Ajustar aparência, busca, pastas, atalhos e privacidade"
+
+#: src/core/actions.cpp
+msgid "Clear Clipboard History"
+msgstr "Limpar histórico da área de transferência"
+
+#: src/core/actions.cpp
+msgid "Erases the copied items kept on this computer"
+msgstr "Apaga os itens copiados do histórico local"
+
+#: src/core/actions.cpp
+msgid "Open Terminal"
+msgstr "Abrir Terminal"
+
+#: src/core/actions.cpp
+msgid "Starts the terminal emulator of Cutefish / Debian"
+msgstr "Inicia o emulador de terminal do Cutefish / Debian"
+
+#: src/core/actions.cpp
+msgid "Open File Manager (Home)"
+msgstr "Abrir Gerenciador de Arquivos (Home)"
+
+#: src/core/actions.cpp
+msgid "Opens your home folder in the file manager"
+msgstr "Abre sua pasta pessoal no gerenciador de arquivos"
+
+#: src/core/actions.cpp
+msgctxt "action"
+msgid "System Settings"
+msgstr "Configurações do Sistema"
+
+#: src/core/actions.cpp
+msgid "Opens the settings of CutefishOS / Debian"
+msgstr "Abre o painel de configurações do CutefishOS / Debian"
+
+#: src/core/actions.cpp
+msgid "Take Screenshot"
+msgstr "Capturar Tela (Screenshot)"
+
+#: src/core/actions.cpp
+msgid "Captures the screen with the system tool"
+msgstr "Tira uma captura de tela usando a ferramenta do sistema"
+
+#: src/core/actions.cpp
+msgid "Mute / Unmute Audio"
+msgstr "Silenciar / Ativar Áudio"
+
+#: src/core/actions.cpp
+msgid "Toggles the mute of the default audio output (PipeWire / PulseAudio)"
+msgstr "Alterna o mudo da saída de áudio padrão (PipeWire / PulseAudio)"
+
+#: src/core/actions.cpp
+msgid "Empty Trash"
+msgstr "Esvaziar Lixeira"
+
+#: src/core/actions.cpp
+msgid "Removes the files from your trash (XDG Trash)"
+msgstr "Remove arquivos da lixeira do usuário (XDG Trash)"
+
+#: src/core/actions.cpp
+msgid "Lock Screen"
+msgstr "Bloquear Tela"
+
+#: src/core/actions.cpp
+msgid "Locks your session through logind / Cutefish"
+msgstr "Bloqueia a sessão atual do usuário via logind / Cutefish"
+
+#: src/core/actions.cpp
+msgid "Suspend Computer"
+msgstr "Suspender Computador"
+
+#: src/core/actions.cpp
+msgid "Puts the system to sleep (systemctl suspend)"
+msgstr "Coloca o sistema em modo de suspensão (systemctl suspend)"
+
+#: src/core/actions.cpp
+msgid "Restart Computer"
+msgstr "Reiniciar Computador"
+
+#: src/core/actions.cpp
+msgid "Restarts Debian 13 / CutefishOS safely"
+msgstr "Reinicia o Debian 13 / CutefishOS com segurança"
+
+#: src/core/actions.cpp
+msgid "Shut Down Computer"
+msgstr "Desligar Computador"
+
+#: src/core/actions.cpp
+msgid "Turns the system off safely (systemctl poweroff)"
+msgstr "Desliga o sistema com segurança (systemctl poweroff)"
+
+#: src/core/actions.cpp
+msgid "The action has no command."
+msgstr "A ação não tem comando."
+
+#: src/core/actions.cpp src/core/controller.cpp
+msgid "The action failed"
+msgstr "A ação falhou"
+
+#: src/core/actions.cpp src/core/controller.cpp
+#, python-brace-format
+msgid "{name}: {message}"
+msgstr "{name}: {message}"
+
+#: src/core/actions.cpp
+#, python-brace-format
+msgid "Failed: {command}"
+msgstr "Falhou: {command}"
+
+#: src/core/actions.cpp src/core/controller.cpp
+msgid "Action completed"
+msgstr "Ação concluída"
+
+#: src/core/actions.cpp
+msgid "Done!"
+msgstr "Concluído!"
+
+#: src/core/apps.cpp
+msgid "Other"
+msgstr "Outros"
+
+#: src/core/apps.cpp
+msgid "Productivity"
+msgstr "Produtividade"
+
+#: src/core/apps.cpp
+msgid "Creativity"
+msgstr "Criatividade"
+
+#: src/core/apps.cpp
+msgid "Information & Reading"
+msgstr "Informação e leitura"
+
+#: src/core/apps.cpp
+msgid "Communication"
+msgstr "Comunicação"
+
+#: src/core/apps.cpp
+msgid "Internet"
+msgstr "Internet"
+
+#: src/core/apps.cpp
+msgid "Music & Video"
+msgstr "Música e vídeo"
+
+#: src/core/apps.cpp
+msgid "Development"
+msgstr "Desenvolvimento"
+
+#: src/core/apps.cpp
+msgid "Education"
+msgstr "Educação"
+
+#: src/core/apps.cpp
+msgid "Games"
+msgstr "Jogos"
+
+#: src/core/apps.cpp src/settings.cpp
+msgid "System"
+msgstr "Sistema"
+
+#: src/core/apps.cpp
+msgid "Utilities"
+msgstr "Utilitários"
+
+#: src/core/apps.cpp src/elegant_panel.cpp src/overlay.cpp
+msgid "Suggestions"
+msgstr "Sugestões"
+
+#: src/core/apps.cpp
+msgid "Reef application"
+msgstr "Aplicativo Reef"
+
+#: src/core/apps.cpp
+#, python-brace-format
+msgid "Version {version} • {path}"
+msgstr "Versão {version} • {path}"
+
+#: src/core/calculator.cpp
+msgid "Length conversion"
+msgstr "Conversão de comprimento"
+
+#: src/core/calculator.cpp
+msgid "Mass conversion"
+msgstr "Conversão de massa"
+
+#: src/core/calculator.cpp
+msgid "Data conversion"
+msgstr "Conversão de dados"
+
+#: src/core/calculator.cpp
+msgid "Speed conversion"
+msgstr "Conversão de velocidade"
+
+#: src/core/calculator.cpp
+msgid "Time conversion"
+msgstr "Conversão de tempo"
+
+#: src/core/calculator.cpp
+msgid "Volume conversion"
+msgstr "Conversão de volume"
+
+#: src/core/calculator.cpp
+#, python-brace-format
+msgid "{percent}% of {value}"
+msgstr "{percent}% de {value}"
+
+#: src/core/calculator.cpp
+msgid "Press Enter to copy the result"
+msgstr "Pressione Enter para copiar o resultado"
+
+#: src/core/calculator.cpp
+msgid "Enter to copy the result to the clipboard"
+msgstr "Enter para copiar o resultado para a área de transferência"
+
+#: src/core/calculator.cpp
+msgid "Temperature conversion"
+msgstr "Conversão de temperatura"
+
+#: src/core/calculator.cpp
+msgid "Enter to copy the result"
+msgstr "Enter para copiar o resultado"
+
+#: src/core/config.cpp
+#, python-brace-format
+msgid "Use a value between {min} and {max}."
+msgstr "Use um valor entre {min} e {max}."
+
+#: src/core/config.cpp
+msgid "Choose one of the languages in the list."
+msgstr "Escolha um dos idiomas da lista."
+
+#: src/core/config.cpp
+msgid "Choose System, Dark or Light."
+msgstr "Escolha Sistema, Escuro ou Claro."
+
+#: src/core/config.cpp
+msgid "Invalid visual style."
+msgstr "Estilo visual inválido."
+
+#: src/core/config.cpp
+msgid "Invalid view mode."
+msgstr "Modo de visualização inválido."
+
+#: src/core/config.cpp
+#, python-brace-format
+msgid "The address must start with https:// or http:// and contain {placeholder}."
+msgstr "O endereço deve começar com https:// ou http:// e conter {placeholder}."
+
+#: src/core/config.cpp
+#, python-brace-format
+msgid "Invalid or missing folder: {folder}"
+msgstr "Pasta inválida ou inexistente: {folder}"
+
+#: src/core/config.cpp
+#, python-brace-format
+msgid "Repeated folder: {folder}"
+msgstr "Pasta duplicada: {folder}"
+
+#: src/core/config.cpp
+#, python-brace-format
+msgid "Write extensions like .log: {extension}"
+msgstr "Use extensões no formato .log: {extension}"
+
+#: src/core/config.cpp
+#, python-brace-format
+msgid "The preferences could not be saved to {path}"
+msgstr "Não foi possível salvar as preferências em {path}"
+
+#: src/core/config.cpp
+msgid "Use 1 to 8 letters (a–z)"
+msgstr "Use de 1 a 8 letras (a–z)"
+
+#: src/core/config.cpp
+msgid "Another action already uses this key"
+msgstr "Atalho já atribuído a outra ação"
+
+#: src/core/controller.cpp
+msgid "File not available"
+msgstr "Arquivo indisponível"
+
+#: src/core/controller.cpp
+#, python-brace-format
+msgid "{n} byte"
+msgid_plural "{n} bytes"
+msgstr[0] "{n} byte"
+msgstr[1] "{n} bytes"
+
+#: src/core/controller.cpp
+msgid "Action cancelled"
+msgstr "Ação cancelada"
+
+#: src/core/controller.cpp
+msgid "This action is not available"
+msgstr "Ação indisponível"
+
+#: src/core/controller.cpp src/core/daemon.cpp
+msgid "Usage:"
+msgstr "Uso:"
+
+#: src/core/controller.cpp src/core/daemon.cpp
+#, python-brace-format
+msgid "unknown option: {option}"
+msgstr "opção desconhecida: {option}"
+
+#: src/core/controller.cpp
+#, python-brace-format
+msgid "ambiguous option: {option}"
+msgstr "opção ambígua: {option}"
+
+#: src/core/controller.cpp
+msgid "Search Preferences could not be opened."
+msgstr "Não foi possível abrir as Preferências da Busca."
+
+#: src/core/controller.cpp
+#, python-brace-format
+msgid "Search could not start. See {path}"
+msgstr "Não foi possível iniciar a Busca. Consulte {path}"
+
+#: src/core/controller.cpp
+msgid "Search could not start"
+msgstr "A busca não pôde ser iniciada"
+
+#: src/core/controller.cpp
+msgid "The data of the previous version could not be copied. Check the free disk space."
+msgstr "Não foi possível copiar os dados da versão anterior. Confira o espaço livre em disco."
+
+#: src/core/daemon.cpp
+#, python-brace-format
+msgid "{n} entry indexed"
+msgid_plural "{n} entries indexed"
+msgstr[0] "{n} item indexado"
+msgstr[1] "{n} itens indexados"
+
+#: src/core/engine.cpp
+msgid "All"
+msgstr "Tudo"
+
+#: src/core/engine.cpp src/core/filters.cpp src/elegant_panel.cpp
+#: src/overlay.cpp src/settings.cpp
+msgid "Applications"
+msgstr "Aplicativos"
+
+#: src/core/engine.cpp src/elegant_panel.cpp src/overlay.cpp src/settings.cpp
+msgid "Files"
+msgstr "Arquivos"
+
+#: src/core/engine.cpp src/elegant_panel.cpp src/overlay.cpp src/settings.cpp
+msgid "Actions"
+msgstr "Ações"
+
+#: src/core/engine.cpp src/overlay.cpp
+msgid "History"
+msgstr "Histórico"
+
+#: src/core/engine.cpp
+msgid "Settings"
+msgstr "Ajustes"
+
+#: src/core/engine.cpp
+#, python-brace-format
+msgid "{name} could not be opened"
+msgstr "Não foi possível abrir {name}"
+
+#: src/core/engine.cpp
+msgid "System Settings"
+msgstr "Ajustes do Sistema"
+
+#: src/core/engine.cpp src/core/file_meta.cpp src/settings.cpp
+msgid "Home folder"
+msgstr "Pasta pessoal"
+
+#: src/core/engine.cpp src/core/filters.cpp
+msgid "Folders"
+msgstr "Pastas"
+
+#: src/core/engine.cpp src/elegant_panel.cpp src/overlay.cpp src/settings.cpp
+msgid "Clipboard"
+msgstr "Área de transferência"
+
+#: src/core/engine.cpp
+#, python-brace-format
+msgid "{n} character • Enter to copy"
+msgid_plural "{n} characters • Enter to copy"
+msgstr[0] "{n} caractere • Enter para copiar"
+msgstr[1] "{n} caracteres • Enter para copiar"
+
+#: src/core/engine.cpp
+msgid "Filters"
+msgstr "Filtros"
+
+#: src/core/engine.cpp
+msgid "Enter to filter"
+msgstr "Enter para filtrar"
+
+#: src/core/engine.cpp
+msgctxt "slash command"
+msgid "name"
+msgstr "nome"
+
+#: src/core/engine.cpp
+msgid "Exact name"
+msgstr "Nome exato"
+
+#: src/core/engine.cpp
+msgid "Enter to filter by the name only"
+msgstr "Enter para filtrar apenas pelo nome"
+
+#: src/core/engine.cpp src/core/filters.cpp
+msgid "Name"
+msgstr "Nome"
+
+#: src/core/engine.cpp
+msgctxt "slash command"
+msgid "help"
+msgstr "ajuda"
+
+#: src/core/engine.cpp
+msgid "Help"
+msgstr "Ajuda"
+
+#: src/core/engine.cpp
+msgid "Tips, shortcuts and privacy"
+msgstr "Dicas, atalhos e privacidade"
+
+#: src/core/engine.cpp
+msgid "Conversion"
+msgstr "Conversão"
+
+#: src/core/engine.cpp
+msgid "Calculator"
+msgstr "Calculadora"
+
+#: src/core/engine.cpp
+msgid "Dictionary"
+msgstr "Dicionário"
+
+#: src/core/engine.cpp
+msgid "Web"
+msgstr "Web"
+
+#: src/core/engine.cpp
+#, python-brace-format
+msgid "Open {address}"
+msgstr "Abrir {address}"
+
+#: src/core/engine.cpp
+msgid "Open the address in the default browser"
+msgstr "Abrir URL no navegador padrão"
+
+#: src/core/engine.cpp
+#, python-brace-format
+msgid "Search the web for “{text}”"
+msgstr "Pesquisar \"{text}\" na Web"
+
+#: src/core/engine.cpp
+msgid "Open the search in the default browser"
+msgstr "Abrir busca no navegador padrão"
+
+#: src/core/engine.cpp
+msgid "Best Match"
+msgstr "Melhor Resultado"
+
+#: src/core/engine.cpp
+msgid "xdg-open was not found"
+msgstr "xdg-open não encontrado"
+
+#: src/core/engine.cpp
+#, python-brace-format
+msgid "Opening {name}…"
+msgstr "Abrindo {name}…"
+
+#: src/core/engine.cpp
+#, python-brace-format
+msgid "Copied: {text}"
+msgstr "Copiado: {text}"
+
+#: src/core/engine.cpp
+msgid "Copied to the clipboard"
+msgstr "Copiado para a área de transferência"
+
+#: src/core/engine.cpp
+msgid "Definition copied"
+msgstr "Definição copiada"
+
+#: src/core/engine.cpp
+msgid "This action is not supported"
+msgstr "Ação não suportada"
+
+#: src/core/file_meta.cpp src/core/filters.cpp
+msgid "Folder"
+msgstr "Pasta"
+
+#: src/core/file_meta.cpp
+#, python-brace-format
+msgid "{format} image"
+msgstr "Imagem {format}"
+
+#: src/core/file_meta.cpp src/core/filters.cpp
+msgid "Image"
+msgstr "Imagem"
+
+#: src/core/file_meta.cpp
+msgid "PDF document"
+msgstr "Documento PDF"
+
+#: src/core/file_meta.cpp
+#, python-brace-format
+msgid "{format} audio"
+msgstr "Áudio {format}"
+
+#: src/core/file_meta.cpp src/core/filters.cpp
+msgid "Audio"
+msgstr "Áudio"
+
+#: src/core/file_meta.cpp
+#, python-brace-format
+msgid "{format} video"
+msgstr "Vídeo {format}"
+
+#: src/core/file_meta.cpp src/core/filters.cpp
+msgid "Video"
+msgstr "Vídeo"
+
+#: src/core/file_meta.cpp
+msgid "HTML page"
+msgstr "Página HTML"
+
+#: src/core/file_meta.cpp
+msgid "C++ source code"
+msgstr "Código C++"
+
+#: src/core/file_meta.cpp
+msgid "Python script"
+msgstr "Script Python"
+
+#: src/core/file_meta.cpp
+msgid "JS/TS source code"
+msgstr "Código JS/TS"
+
+#: src/core/file_meta.cpp
+msgid "Shell script"
+msgstr "Script Shell"
+
+#: src/core/file_meta.cpp src/core/filters.cpp
+msgid "Text"
+msgstr "Texto"
+
+#: src/core/file_meta.cpp
+msgid "Archive"
+msgstr "Arquivo compactado"
+
+#: src/core/file_meta.cpp
+msgid "Document"
+msgstr "Documento"
+
+#: src/core/file_meta.cpp
+msgid "Spreadsheet"
+msgstr "Planilha"
+
+#: src/core/file_meta.cpp
+msgid "Presentation"
+msgstr "Apresentação"
+
+#: src/core/file_meta.cpp
+msgid "Debian package"
+msgstr "Pacote Debian"
+
+#: src/core/file_meta.cpp
+msgid "File"
+msgstr "Arquivo"
+
+#: src/core/file_meta.cpp
+#, python-brace-format
+msgid "{width} × {height} px"
+msgstr "{width} × {height} px"
+
+#. TRANSLATORS: Words that select the filter when typed after "/" or
+#. "kind:", separated by semicolons, in lower case.
+#: src/core/filters.cpp
+msgctxt "filter words"
+msgid "image;images;photo;photos"
+msgstr "imagem;imagens;foto;fotos"
+
+#: src/core/filters.cpp
+msgctxt "filter words"
+msgid "folder;folders"
+msgstr "pasta;pastas"
+
+#: src/core/filters.cpp
+msgctxt "filter words"
+msgid "movie;movies;video;videos"
+msgstr "vídeo;vídeos;video;videos;filme;filmes"
+
+#: src/core/filters.cpp
+msgctxt "filter words"
+msgid "audio;music"
+msgstr "áudio;audio;música;musica"
+
+#: src/core/filters.cpp
+msgctxt "filter words"
+msgid "text;texts"
+msgstr "texto;textos"
+
+#: src/core/filters.cpp
+msgctxt "filter words"
+msgid "app;apps;application;applications"
+msgstr "app;apps;aplicativo;aplicativos"
+
+#: src/core/filters.cpp
+msgid "Images"
+msgstr "Imagens"
+
+#: src/core/filters.cpp src/settings.cpp
+msgid "Videos"
+msgstr "Vídeos"
+
+#: src/core/filters.cpp
+msgid "Application"
+msgstr "Aplicativo"
+
+#. TRANSLATORS: The scope typed before a colon, as in "kind:image". One word, in lower case.
+#: src/core/filters.cpp
+msgctxt "search scope"
+msgid "kind"
+msgstr "tipo"
+
+#: src/core/filters.cpp
+msgctxt "search scope"
+msgid "name"
+msgstr "nome"
+
+#: src/core/i18n.cpp
+#, python-brace-format
+msgid "{size} B"
+msgstr "{size} B"
+
+#: src/core/i18n.cpp
+#, python-brace-format
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#: src/core/i18n.cpp
+#, python-brace-format
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#: src/core/i18n.cpp
+#, python-brace-format
+msgid "{size} GB"
+msgstr "{size} GB"
+
+#: src/core/i18n.cpp
+#, python-brace-format
+msgid "Today, {time}"
+msgstr "Hoje, {time}"
+
+#: src/core/i18n.cpp
+#, python-brace-format
+msgid "Yesterday, {time}"
+msgstr "Ontem, {time}"
+
+#: src/core/i18n.cpp
+#, python-brace-format
+msgid "{date}, {time}"
+msgstr "{date}, {time}"
+
+#: src/core/migration.cpp
+#, python-brace-format
+msgid "{count} thumbnail"
+msgid_plural "{count} thumbnails"
+msgstr[0] "{count} miniatura"
+msgstr[1] "{count} miniaturas"
+
+#: src/core/migration.cpp
+#, python-brace-format
+msgid "{name} of the previous version could not be copied. Check the free disk space and try again. Your old data was not changed."
+msgstr "Não foi possível copiar {name} da versão anterior. Confira o espaço livre em disco e tente de novo. Seus dados antigos continuam intactos."
+
+#: src/core/migration.cpp
+msgid "The data"
+msgstr "os dados"
+
+#: src/core/migration.cpp
+#, python-brace-format
+msgid "Data copied from {name}: {files}"
+msgstr "Dados copiados do {name}: {files}"
+
+#: src/core/migration.cpp
+#, python-brace-format
+msgid "Already there: {files}"
+msgstr "Já existiam: {files}"
+
+#: src/core/migration.cpp
+#, python-brace-format
+msgid "Not copied: {files}"
+msgstr "Não copiados: {files}"
+
+#: src/core/preview.cpp
+msgid "This image could not be shown."
+msgstr "Não foi possível mostrar esta imagem."
+
+#: src/core/shortcuts.cpp
+msgctxt "key"
+msgid "Space"
+msgstr "Espaço"
+
+#: src/core/shortcuts.cpp
+#, python-brace-format
+msgid "Key {code}"
+msgstr "Tecla {code}"
+
+#: src/core/shortcuts.cpp
+msgid "Use at least one modifier key (Super, Ctrl or Alt)."
+msgstr "Use pelo menos uma tecla modificadora (Super, Ctrl ou Alt)."
+
+#: src/core/shortcuts.cpp
+msgid "another system shortcut"
+msgstr "outro atalho do sistema"
+
+#: src/elegant_panel.cpp
+msgid "Search or ask"
+msgstr "Busque ou pergunte"
+
+#: src/elegant_panel.cpp
+msgid "— Ask"
+msgstr "— Perguntar"
+
+#: src/elegant_panel.cpp
+msgid "↑ ↓  Navigate     Esc  Back     Ctrl+C  Copy     Enter  Open"
+msgstr "↑ ↓  Navegar     Esc  Voltar     Ctrl+C  Copiar     Enter  Abrir"
+
+#: src/elegant_panel.cpp
+msgid "Welcome to Search"
+msgstr "Bem-vindo à Busca"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Browse by mode"
+msgstr "Navegar por modos"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Actions and quick keys"
+msgstr "Ações e atalhos rápidos"
+
+#: src/elegant_panel.cpp
+msgid "Filter and history"
+msgstr "Filtrar e histórico"
+
+#: src/elegant_panel.cpp
+msgid "Ctrl+1 Applications · Ctrl+2 Files · Ctrl+3 Actions · Ctrl+4 Clipboard."
+msgstr "Ctrl+1 Aplicativos · Ctrl+2 Arquivos · Ctrl+3 Ações · Ctrl+4 Área de transferência."
+
+#: src/elegant_panel.cpp
+msgid "Run actions right from the search, and use Ctrl+K to create quick keys."
+msgstr "Execute ações direto da busca e use Ctrl+K para criar teclas rápidas."
+
+#: src/elegant_panel.cpp
+msgid "/ to filter by type · ↑ for recent searches · Ctrl+Y for a preview."
+msgstr "/ para filtrar por tipo · ↑ para buscas recentes · Ctrl+Y para prévia."
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Your searches, index and usage stay on this computer. Web search and the online dictionary only use the network when you ask."
+msgstr "Suas buscas, índice e uso ficam neste computador. Pesquisa na web e dicionário online só acessam a rede quando você pede."
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Continue"
+msgstr "Continuar"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Quick key"
+msgstr "Tecla rápida"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Indexing…"
+msgstr "Indexando…"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+#, python-brace-format
+msgid "Indexing… {percent}%"
+msgstr "Indexando… {percent}%"
+
+#: src/elegant_panel.cpp
+msgid "System actions"
+msgstr "Ações do sistema"
+
+#: src/elegant_panel.cpp
+msgid "Show results"
+msgstr "Mostrar resultados"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Press Enter again to confirm"
+msgstr "Pressione Enter novamente para confirmar"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Loading…"
+msgstr "Carregando…"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Open the Cutefish history ↵"
+msgstr "Abrir histórico do Cutefish ↵"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "No results"
+msgstr "Nenhum resultado"
+
+#: src/elegant_panel.cpp
+msgid "Filter by name…"
+msgstr "Filtrar por nome…"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+#, python-brace-format
+msgid "{name}  ·  Enter saves, empty removes"
+msgstr "{name}  ·  Enter salva, vazio remove"
+
+#: src/elegant_panel.cpp
+msgid "Working"
+msgstr "Trabalhando"
+
+#: src/elegant_panel.cpp
+msgid "Searching"
+msgstr "Pesquisando"
+
+#: src/elegant_panel.cpp
+msgid "Ask"
+msgstr "Perguntar"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Press Enter again to confirm  ·  Esc goes back"
+msgstr "Pressione Enter novamente para confirmar  ·  Esc volta"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+#, python-brace-format
+msgid "{message}  ·  Esc cancels"
+msgstr "{message}  ·  Esc cancela"
+
+#: src/elegant_panel.cpp src/overlay.cpp
+msgid "Running…"
+msgstr "Executando…"
+
+#: src/overlay.cpp src/settings.cpp
+msgid "Search"
+msgstr "Busca"
+
+#: src/overlay.cpp
+msgid "Back"
+msgstr "Voltar"
+
+#: src/overlay.cpp
+msgid "Show More"
+msgstr "Mostrar Mais"
+
+#: src/overlay.cpp
+msgid "Show All"
+msgstr "Mostrar Tudo"
+
+#: src/overlay.cpp
+msgid "No files found for this application"
+msgstr "Nenhum arquivo encontrado para este aplicativo"
+
+#: src/overlay.cpp
+#, python-brace-format
+msgid "Search in {filter}"
+msgstr "Buscar em {filter}"
+
+#: src/overlay.cpp
+msgid "Filter and recent searches"
+msgstr "Filtrar e buscas recentes"
+
+#: src/overlay.cpp
+msgid ""
+"Ctrl+1 Applications   ·   Ctrl+2 Files\n"
+"Ctrl+3 Actions   ·   Ctrl+4 Clipboard"
+msgstr ""
+"Ctrl+1 Aplicativos   ·   Ctrl+2 Arquivos\n"
+"Ctrl+3 Ações   ·   Ctrl+4 Área de transferência"
+
+#: src/overlay.cpp
+msgid ""
+"Run actions, and use Ctrl+K to set\n"
+"quick keys right from the search."
+msgstr ""
+"Execute ações e use Ctrl+K para definir\n"
+"teclas rápidas diretamente da busca."
+
+#: src/overlay.cpp
+msgid ""
+"/ to filter by type   ·   ↑ for the history\n"
+"Ctrl+Y for a quick preview of files."
+msgstr ""
+"/ para filtrar por tipo   ·   ↑ para histórico\n"
+"Ctrl+Y para prévia rápida de arquivos."
+
+#: src/overlay.cpp
+msgid "Recent"
+msgstr "Recentes"
+
+#: src/overlay.cpp
+msgid "↑ ↓  Navigate       Esc  Back       Ctrl+C  Copy       Enter  Open"
+msgstr "↑ ↓  Navegar       Esc  Voltar       Ctrl+C  Copiar       Enter  Abrir"
+
+#: src/settings.cpp
+msgid "Desktop"
+msgstr "Área de trabalho"
+
+#: src/settings.cpp
+msgid "Documents"
+msgstr "Documentos"
+
+#: src/settings.cpp
+msgid "Downloads"
+msgstr "Downloads"
+
+#: src/settings.cpp
+msgid "Pictures"
+msgstr "Imagens"
+
+#: src/settings.cpp
+msgid "Music"
+msgstr "Músicas"
+
+#: src/settings.cpp
+msgid "Templates"
+msgstr "Modelos"
+
+#: src/settings.cpp
+msgid "Public"
+msgstr "Público"
+
+#: src/settings.cpp
+msgid "Not updated yet"
+msgstr "Ainda não atualizado"
+
+#: src/settings.cpp
+msgid "Updated just now"
+msgstr "Atualizado agora"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Updated {n} minute ago"
+msgid_plural "Updated {n} minutes ago"
+msgstr[0] "Atualizado há {n} min"
+msgstr[1] "Atualizado há {n} min"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Updated {n} hour ago"
+msgid_plural "Updated {n} hours ago"
+msgstr[0] "Atualizado há {n} h"
+msgstr[1] "Atualizado há {n} h"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Updated {n} day ago"
+msgid_plural "Updated {n} days ago"
+msgstr[0] "Atualizado há {n} dia"
+msgstr[1] "Atualizado há {n} dias"
+
+#: src/settings.cpp
+msgid "The index is being updated."
+msgstr "A atualização do índice está em andamento."
+
+#: src/settings.cpp
+msgid "The index could not be optimized now."
+msgstr "Não foi possível compactar o índice agora."
+
+#: src/settings.cpp
+msgid "Try again in a moment."
+msgstr "Tente novamente em instantes."
+
+#: src/settings.cpp
+msgid "Appearance"
+msgstr "Aparência"
+
+#: src/settings.cpp
+msgid "Choose the style, the theme and the strength of the blur."
+msgstr "Escolha o estilo, o tema e a intensidade do desfoque."
+
+#: src/settings.cpp
+msgid "Appearance section"
+msgstr "seção Aparência"
+
+#: src/settings.cpp
+msgid "Control the results shown and the internet features."
+msgstr "Controle os resultados exibidos e os recursos da internet."
+
+#: src/settings.cpp
+msgid "Search section"
+msgstr "seção Busca"
+
+#: src/settings.cpp
+msgid "Files & Index"
+msgstr "Arquivos e índice"
+
+#: src/settings.cpp
+msgid "Choose which folders are searched and follow the updates."
+msgstr "Escolha quais pastas entram na busca e acompanhe a atualização."
+
+#: src/settings.cpp
+msgid "Files & Index section"
+msgstr "seção Arquivos e índice"
+
+#: src/settings.cpp
+msgid "Adjust the copied items shown in the search."
+msgstr "Ajuste os itens copiados mostrados na Busca."
+
+#: src/settings.cpp
+msgid "Clipboard section"
+msgstr "seção Área de transferência"
+
+#: src/settings.cpp
+msgid "Shortcuts"
+msgstr "Atalhos"
+
+#: src/settings.cpp
+msgid "Choose how to open the search and set quick keys for actions."
+msgstr "Escolha como abrir a Busca e defina teclas rápidas para ações."
+
+#: src/settings.cpp
+msgid "Shortcuts section"
+msgstr "seção Atalhos"
+
+#: src/settings.cpp
+msgid "Privacy"
+msgstr "Privacidade"
+
+#: src/settings.cpp
+msgid "See what stays on this computer and clear data when you want."
+msgstr "Veja o que fica neste computador e limpe dados quando quiser."
+
+#: src/settings.cpp
+msgid "Privacy section"
+msgstr "seção Privacidade"
+
+#: src/settings.cpp
+msgid "Filter options…"
+msgstr "Filtrar opções…"
+
+#: src/settings.cpp
+msgid "Restore Section"
+msgstr "Restaurar seção"
+
+#: src/settings.cpp
+msgid "All saved"
+msgstr "Tudo salvo"
+
+#: src/settings.cpp
+msgid "Undo"
+msgstr "Desfazer"
+
+#: src/settings.cpp
+msgid "Restore Defaults"
+msgstr "Restaurar padrões"
+
+#: src/settings.cpp
+msgid "The previous file was damaged. A backup copy is available."
+msgstr "O arquivo anterior estava corrompido. Cópia de segurança disponível."
+
+#: src/settings.cpp
+msgid "The previous preferences were damaged"
+msgstr "Preferências anteriores corrompidas"
+
+#: src/settings.cpp
+msgid "Restore Copy"
+msgstr "Restaurar cópia"
+
+#: src/settings.cpp
+msgid "Backup copy restored"
+msgstr "Cópia de segurança restaurada"
+
+#: src/settings.cpp
+msgid "Reset suggestions by usage?"
+msgstr "Zerar sugestões por uso?"
+
+#: src/settings.cpp
+msgid "This resets the learned order of the items you open most. Your files and quick keys are kept."
+msgstr "Isso reinicia a ordem aprendida dos itens mais abertos. Seus arquivos e atalhos rápidos serão mantidos."
+
+#: src/settings.cpp
+msgid "Reset Now"
+msgstr "Zerar agora"
+
+#: src/settings.cpp
+msgid "Saved — click Reindex Now to update the folders"
+msgstr "Salvo — clique em Reindexar agora para atualizar as pastas"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Saved automatically: {change}"
+msgstr "Salvo automaticamente: {change}"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Change undone: {change}"
+msgstr "Alteração desfeita: {change}"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Undone: {change}"
+msgstr "Desfeito: {change}"
+
+#: src/settings.cpp
+msgid "Restore all defaults?"
+msgstr "Restaurar padrões gerais?"
+
+#: src/settings.cpp
+msgid "All preferences go back to their initial values. Your actions and quick keys are kept."
+msgstr "Todas as preferências voltam aos valores iniciais. Suas ações e teclas rápidas serão mantidas."
+
+#: src/settings.cpp
+msgid "Restore All"
+msgstr "Restaurar tudo"
+
+#: src/settings.cpp
+msgid "defaults restored"
+msgstr "padrões restaurados"
+
+#: src/settings.cpp
+msgid "Defaults restored"
+msgstr "Padrões restaurados"
+
+#: src/settings.cpp
+msgid "Use the clear and remove buttons in this section."
+msgstr "Use os botões de limpeza ou remoção nesta seção."
+
+#: src/settings.cpp
+msgid "Section restored"
+msgstr "Seção restaurada"
+
+#: src/settings.cpp
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/settings.cpp
+msgid "Choose Folder"
+msgstr "Escolher pasta"
+
+#: src/settings.cpp
+msgid "Add"
+msgstr "Adicionar"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Optimize ({size})"
+msgstr "Otimizar ({size})"
+
+#: src/settings.cpp
+msgid "Optimize"
+msgstr "Otimizar"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Files indexed: {count}"
+msgstr "Arquivos indexados: {count}"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Updating now… ({done} of {total})"
+msgstr "Atualizando agora… ({done} de {total})"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Updating now… ({done})"
+msgstr "Atualizando agora… ({done})"
+
+#: src/settings.cpp
+msgid "Reindex Now"
+msgstr "Reindexar agora"
+
+#: src/settings.cpp
+msgid "VISUAL STYLE"
+msgstr "ESTILO VISUAL"
+
+#: src/settings.cpp
+msgid "Elegant (default)"
+msgstr "Elegante (padrão)"
+
+#: src/settings.cpp
+msgid "Floating capsule with a separate card."
+msgstr "Pílula flutuante em cápsula com cartão separado."
+
+#: src/settings.cpp
+msgid "Modern"
+msgstr "Moderno"
+
+#: src/settings.cpp
+msgid "Capsule with mode buttons beside it and a single panel."
+msgstr "Pílula com botões de modo ao lado e painel único."
+
+#: src/settings.cpp
+msgid "Elegant style"
+msgstr "estilo Elegante"
+
+#: src/settings.cpp
+msgid "Modern style"
+msgstr "estilo Moderno"
+
+#: src/settings.cpp
+msgid "Theme"
+msgstr "Tema"
+
+#: src/settings.cpp
+msgid "Follow the system, or always light or dark."
+msgstr "Escolha entre acompanhar o sistema ou fixar claro ou escuro."
+
+#: src/settings.cpp
+msgid "Dark"
+msgstr "Escuro"
+
+#: src/settings.cpp
+msgid "Light"
+msgstr "Claro"
+
+#: src/settings.cpp
+msgid "default theme"
+msgstr "tema padrão"
+
+#: src/settings.cpp
+msgid "theme"
+msgstr "tema"
+
+#: src/settings.cpp
+msgid "Background blur"
+msgstr "Desfoque do fundo"
+
+#: src/settings.cpp
+msgid "How much the background is softened behind the window."
+msgstr "Ajusta o quanto o fundo fica suavizado atrás da janela."
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "{percent}%"
+msgstr "{percent}%"
+
+#: src/settings.cpp
+msgid "default blur"
+msgstr "desfoque padrão"
+
+#: src/settings.cpp
+msgid "blur"
+msgstr "desfoque"
+
+#: src/settings.cpp
+msgid "Glass tint"
+msgstr "Tingimento do vidro"
+
+#: src/settings.cpp
+msgid "From more transparent to more tinted. More tint makes the text easier to read."
+msgstr "De mais transparente a mais tingido. Mais tingimento facilita a leitura."
+
+#: src/settings.cpp
+msgid "default tint"
+msgstr "tingimento padrão"
+
+#: src/settings.cpp
+msgid "glass tint"
+msgstr "tingimento do vidro"
+
+#: src/settings.cpp
+msgid "Same tint as the dock"
+msgstr "Mesmo tingimento da dock"
+
+#: src/settings.cpp
+msgid "Follows the glass effect set for the dock in the system settings."
+msgstr "Segue o efeito de vidro definido para a dock nos ajustes do sistema."
+
+#: src/settings.cpp
+msgid "tint of the dock"
+msgstr "tingimento da dock"
+
+#: src/settings.cpp
+msgid "Language"
+msgstr "Idioma"
+
+#: src/settings.cpp
+msgid "Follow the system, or always use the same language."
+msgstr "Acompanhe o sistema ou use sempre o mesmo idioma."
+
+#: src/settings.cpp
+msgid "language"
+msgstr "idioma"
+
+#: src/settings.cpp
+msgid "default language"
+msgstr "idioma padrão"
+
+#: src/settings.cpp
+msgid "The glass is the native one of the system and is always on."
+msgstr "O vidro é o nativo do sistema e fica sempre ativo."
+
+#: src/settings.cpp
+msgid "SOURCES AND LIMITS"
+msgstr "FONTES E LIMITES"
+
+#: src/settings.cpp
+msgid "Results per category"
+msgstr "Resultados por categoria"
+
+#: src/settings.cpp
+msgid "How many items each group shows in the general search (3 to 20)."
+msgstr "Quantos itens aparecem em cada grupo na busca geral (3 a 20)."
+
+#: src/settings.cpp
+msgid "results per category"
+msgstr "resultados por categoria"
+
+#: src/settings.cpp
+msgid "Reef applications"
+msgstr "Aplicativos do Reef"
+
+#: src/settings.cpp
+msgid "Shows compatible applications installed by Reef."
+msgstr "Mostra aplicativos compatíveis instalados pelo Reef."
+
+#: src/settings.cpp
+msgid "applications of Reef"
+msgstr "aplicativos do Reef"
+
+#: src/settings.cpp
+msgid "Extra system search"
+msgstr "Busca auxiliar no sistema"
+
+#: src/settings.cpp
+msgid "Helps to find files outside the selected folders."
+msgstr "Ajuda a achar arquivos que estejam fora das pastas selecionadas."
+
+#: src/settings.cpp
+msgid "extra system search"
+msgstr "busca auxiliar"
+
+#: src/settings.cpp
+msgid "INTERNET FEATURES"
+msgstr "RECURSOS DA INTERNET"
+
+#: src/settings.cpp
+msgid "Web search"
+msgstr "Pesquisa na web"
+
+#: src/settings.cpp
+msgid "Offers to open the text in the default browser when you choose."
+msgstr "Oferece abrir o termo no navegador padrão quando você escolher."
+
+#: src/settings.cpp
+msgid "web search"
+msgstr "pesquisa na web"
+
+#: src/settings.cpp
+msgid "Search engine address"
+msgstr "Endereço do buscador"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Put {query} where the searched text goes."
+msgstr "Use {query} no local onde o texto pesquisado entra."
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Start with https:// or http:// and include {query}. The previous address was kept."
+msgstr "Comece com https:// ou http:// e inclua {query}. O endereço anterior foi mantido."
+
+#: src/settings.cpp
+msgid "Invalid search address — nothing was saved"
+msgstr "Endereço de busca inválido — nada foi gravado"
+
+#: src/settings.cpp
+msgid "search engine address"
+msgstr "endereço do buscador"
+
+#: src/settings.cpp
+msgid "default search engine"
+msgstr "buscador padrão"
+
+#: src/settings.cpp
+msgid "Online dictionary"
+msgstr "Dicionário online"
+
+#: src/settings.cpp
+msgid "Looks up meanings on the internet when you type “define”."
+msgstr "Procura significados na internet quando você digita \"definir\"."
+
+#: src/settings.cpp
+msgid "online dictionary"
+msgstr "dicionário online"
+
+#: src/settings.cpp
+msgid "Nothing is sent to the internet automatically while you type."
+msgstr "Nada é enviado para a internet automaticamente durante a digitação."
+
+#: src/settings.cpp
+msgid "Index update started"
+msgstr "Atualização do índice iniciada"
+
+#: src/settings.cpp
+msgid "INCLUDED FOLDERS"
+msgstr "PASTAS INCLUÍDAS"
+
+#: src/settings.cpp
+msgid "Add Folder…"
+msgstr "Adicionar pasta…"
+
+#: src/settings.cpp
+msgid "This folder is already in the list."
+msgstr "Essa pasta já está na lista."
+
+#: src/settings.cpp
+msgid "folder added"
+msgstr "pasta adicionada"
+
+#: src/settings.cpp
+msgid "Remove"
+msgstr "Remover"
+
+#: src/settings.cpp
+msgid "folder removed"
+msgstr "pasta removida"
+
+#: src/settings.cpp
+msgid "IGNORED FOLDERS AND TYPES"
+msgstr "PASTAS E TIPOS IGNORADOS"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Ignored folder names: {names}"
+msgstr "Nomes de pasta ignorados: {names}"
+
+#: src/settings.cpp
+msgid "E.g. build, dist"
+msgstr "Ex.: build, dist"
+
+#: src/settings.cpp
+msgid "Add Name"
+msgstr "Adicionar nome"
+
+#: src/settings.cpp
+msgid "ignored folder"
+msgstr "pasta ignorada"
+
+#: src/settings.cpp
+msgid "Clear Extras"
+msgstr "Limpar extras"
+
+#: src/settings.cpp
+msgid "default ignored folders"
+msgstr "pastas ignoradas padrão"
+
+#: src/settings.cpp
+msgid "Specific places ignored: none"
+msgstr "Locais específicos ignorados: nenhum"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Specific places ignored: {places}"
+msgstr "Locais específicos ignorados: {places}"
+
+#: src/settings.cpp
+msgid "Ignore Folder…"
+msgstr "Ignorar pasta…"
+
+#: src/settings.cpp
+msgid "ignored place"
+msgstr "local ignorado"
+
+#: src/settings.cpp
+msgid "Clear"
+msgstr "Limpar"
+
+#: src/settings.cpp
+msgid "ignored places cleared"
+msgstr "locais ignorados limpos"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Ignored extensions: {extensions}"
+msgstr "Extensões ignoradas: {extensions}"
+
+#: src/settings.cpp
+msgid "E.g. .bak"
+msgstr "Ex.: .bak"
+
+#: src/settings.cpp
+msgid "Add Type"
+msgstr "Adicionar tipo"
+
+#: src/settings.cpp
+msgid "ignored extension"
+msgstr "extensão ignorada"
+
+#: src/settings.cpp
+msgid "Include hidden files"
+msgstr "Incluir arquivos ocultos"
+
+#: src/settings.cpp
+msgid "Includes files and folders that start with a dot."
+msgstr "Inclui arquivos e pastas que começam com ponto."
+
+#: src/settings.cpp
+msgid "hidden files"
+msgstr "arquivos ocultos"
+
+#: src/settings.cpp
+msgid "Search inside text files"
+msgstr "Procurar dentro de textos"
+
+#: src/settings.cpp
+msgid "Finds words inside plain text documents."
+msgstr "Encontra palavras dentro de documentos de texto simples."
+
+#: src/settings.cpp
+msgid "contents of text files"
+msgstr "conteúdo de textos"
+
+#: src/settings.cpp
+msgid "Safety limits"
+msgstr "Limites de proteção"
+
+#: src/settings.cpp
+msgid "Maximum size of each text (KB) and total of files."
+msgstr "Tamanho máximo por texto (KB) e total de arquivos."
+
+#: src/settings.cpp
+msgid "Use only numbers in the limits"
+msgstr "Use apenas números nos limites"
+
+#: src/settings.cpp
+msgid "file limits"
+msgstr "limites de arquivos"
+
+#: src/settings.cpp
+msgid "Show the history in the search"
+msgstr "Mostrar histórico na Busca"
+
+#: src/settings.cpp
+msgid "Shows the items copied recently when you open the Clipboard mode."
+msgstr "Exibe os itens copiados recentemente quando você abre o modo Área de transferência."
+
+#: src/settings.cpp
+msgid "clipboard history"
+msgstr "histórico de área de transferência"
+
+#: src/settings.cpp
+msgid "Maximum of items kept"
+msgstr "Máximo de itens guardados"
+
+#: src/settings.cpp
+msgid "Older items beyond this limit are removed from the history (20 to 1,000)."
+msgstr "Itens mais antigos além deste limite são removidos do histórico (20 a 1.000)."
+
+#: src/settings.cpp
+msgid "history limit"
+msgstr "limite do histórico"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Items saved now: {count}"
+msgstr "Itens salvos agora: {count}"
+
+#: src/settings.cpp
+msgid "Lowering the limit or clearing here also updates the history saved in the system."
+msgstr "Ao reduzir o limite ou limpar aqui, o histórico salvo no sistema é atualizado junto."
+
+#: src/settings.cpp
+msgid "Clear History…"
+msgstr "Limpar histórico…"
+
+#: src/settings.cpp
+msgid "Clear the clipboard history?"
+msgstr "Limpar histórico da área de transferência?"
+
+#: src/settings.cpp
+msgid "All copied items saved on this computer will be erased. This cannot be undone."
+msgstr "Todos os itens copiados salvos neste computador serão apagados. Isso não pode ser desfeito."
+
+#: src/settings.cpp
+msgid "Clear Now"
+msgstr "Limpar agora"
+
+#: src/settings.cpp
+msgid "History cleared"
+msgstr "Histórico limpo"
+
+#: src/settings.cpp
+msgid "SHORTCUT TO OPEN THE SEARCH"
+msgstr "ATALHO PARA ABRIR A BUSCA"
+
+#: src/settings.cpp
+msgid "None set"
+msgstr "Nenhum definido"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Current shortcut: {keys}"
+msgstr "Atalho atual: {keys}"
+
+#: src/settings.cpp
+msgid "Custom…"
+msgstr "Personalizado…"
+
+#: src/settings.cpp
+msgid "Press the new combination (Esc cancels)"
+msgstr "Pressione a nova combinação (Esc cancela)"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Shortcut changed to {keys}"
+msgstr "Atalho atualizado para {keys}"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Shortcut set: {keys}"
+msgstr "Atalho definido: {keys}"
+
+#: src/settings.cpp
+msgid "Another system shortcut already uses this combination. Choose another one."
+msgstr "Essa combinação já está em uso por outro atalho do sistema. Escolha outra."
+
+#: src/settings.cpp
+msgid "Combination already in use"
+msgstr "Combinação já em uso"
+
+#: src/settings.cpp
+msgid "Invalid combination."
+msgstr "Combinação inválida."
+
+#: src/settings.cpp
+msgid "The shortcut could not be changed now."
+msgstr "Não foi possível atualizar o atalho agora."
+
+#: src/settings.cpp
+msgid "Remove the global shortcut?"
+msgstr "Remover atalho global?"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Without a keyboard shortcut, you can still open the search from the list of applications or by running “{command}” in the terminal. To turn it on again, come back to Shortcuts and choose a new combination."
+msgstr "Sem atalho de teclado, você ainda pode abrir a Busca pela lista de aplicativos ou executando \"{command}\" no terminal. Para reativar, volte aqui em Atalhos e escolha uma nova combinação."
+
+#: src/settings.cpp
+msgid "Shortcut removed"
+msgstr "Atalho removido"
+
+#: src/settings.cpp
+msgid "Fixed shortcuts: Ctrl+1..4 change the mode · Ctrl+Y opens the preview · Space always types."
+msgstr "Atalhos fixos: Ctrl+1..4 mudam o modo · Ctrl+Y abre a prévia · Espaço sempre digita."
+
+#: src/settings.cpp
+msgid "QUICK KEYS OF THE ACTIONS (1 TO 8 LETTERS)"
+msgstr "TECLAS RÁPIDAS DAS AÇÕES (1 A 8 LETRAS)"
+
+#: src/settings.cpp
+msgid "set…"
+msgstr "definir…"
+
+#: src/settings.cpp
+msgid "Quick key saved"
+msgstr "Tecla rápida salva"
+
+#: src/settings.cpp
+msgid "HOW YOUR DATA IS HANDLED"
+msgstr "COMO SEUS DADOS SÃO TRATADOS"
+
+#: src/settings.cpp
+msgid "Your folders, applications, quick keys and daily usage stay only on this computer."
+msgstr "Suas pastas, aplicativos, teclas rápidas e uso diário ficam somente neste computador."
+
+#: src/settings.cpp
+msgid "Web search and the online dictionary only use the internet when you choose them."
+msgstr "A pesquisa na web e o dicionário online só usam a internet quando você escolhe essas opções."
+
+#: src/settings.cpp
+msgid "HISTORY AND CLEANUP"
+msgstr "HISTÓRICO E LIMPEZA"
+
+#: src/settings.cpp
+msgid "Save the search history"
+msgstr "Salvar histórico de buscas"
+
+#: src/settings.cpp
+msgid "Lets you bring back previous searches with the up arrow."
+msgstr "Permite recuperar buscas anteriores pressionando a seta para cima."
+
+#: src/settings.cpp
+msgid "search history"
+msgstr "histórico de buscas"
+
+#: src/settings.cpp
+msgid "Search history"
+msgstr "Histórico de buscas"
+
+#: src/settings.cpp
+msgid "Erases all searches saved on this computer."
+msgstr "Apaga todas as consultas salvas no computador."
+
+#: src/settings.cpp
+msgid "Clear Searches…"
+msgstr "Limpar buscas…"
+
+#: src/settings.cpp
+msgid "Clear the search history?"
+msgstr "Limpar histórico de buscas?"
+
+#: src/settings.cpp
+msgid "The saved searches will be erased now. This cannot be undone."
+msgstr "As consultas salvas serão apagadas agora. Isso não pode ser desfeito."
+
+#: src/settings.cpp
+msgid "Search history erased"
+msgstr "Histórico de buscas apagado"
+
+#: src/settings.cpp
+msgid "Search history cleared"
+msgstr "Histórico de buscas limpo"
+
+#: src/settings.cpp
+msgid "Suggestions by usage"
+msgstr "Sugestões por uso"
+
+#: src/settings.cpp
+msgid "Resets the learned order of the items you open most."
+msgstr "Reinicia a ordem aprendida dos itens que você mais abre."
+
+#: src/settings.cpp
+msgid "Reset Suggestions…"
+msgstr "Zerar sugestões…"
+
+#: src/settings.cpp
+msgid "Suggestions by usage reset"
+msgstr "Sugestões por uso zeradas"
+
+#: src/settings.cpp
+msgid "Suggestions reset"
+msgstr "Sugestões zeradas"
+
+#: src/settings.cpp
+msgid "Clipboard history"
+msgstr "Histórico da área de transferência"
+
+#: src/settings.cpp
+msgid "Removes all copied items kept on this computer."
+msgstr "Remove todos os itens copiados guardados neste computador."
+
+#: src/settings.cpp
+msgid "Clear Items…"
+msgstr "Limpar itens…"
+
+#: src/settings.cpp
+msgid "All saved copied items will be erased. This cannot be undone."
+msgstr "Todos os itens copiados salvos serão apagados. Isso não pode ser desfeito."
+
+#: src/settings.cpp
+msgid "Clipboard history cleared"
+msgstr "Histórico de área de transferência limpo"
+
+#: src/settings.cpp
+msgid "Copied items erased"
+msgstr "Itens copiados apagados"
+
+#: src/settings.cpp
+msgid "Search storage"
+msgstr "Armazenamento da busca"
+
+#: src/settings.cpp
+msgid "Recovers free space after folders are removed or changed."
+msgstr "Recupera espaço livre após remover ou trocar pastas."
+
+#: src/settings.cpp
+msgid "Storage optimized"
+msgstr "Armazenamento otimizado"
+
+#: src/settings.cpp
+msgid "The search service did not respond."
+msgstr "O serviço de busca não respondeu."
+
+#: packaging/desktop/search.desktop
+msgid "@GALANTIS_SEARCH_PRODUCT@"
+msgstr "@GALANTIS_SEARCH_PRODUCT@"
+
+#: packaging/desktop/search.desktop
+msgid "Universal Search"
+msgstr "Busca Universal"
+
+#: packaging/desktop/search.desktop
+msgid "Search apps, files, calculations, actions, and clipboard on CutefishOS / Debian 13"
+msgstr "Busque apps, arquivos, cálculos, ações e clipboard no CutefishOS / Debian 13"
+
+#: packaging/desktop/search.desktop
+msgid "search;launcher;files;apps;calculator;clipboard;"
+msgstr "busca;buscar;pesquisar;arquivos;aplicativos;calculadora;"
+
+#: packaging/desktop/autostart.desktop
+msgid "@GALANTIS_SEARCH_PRODUCT@ Background UI"
+msgstr "@GALANTIS_SEARCH_PRODUCT@ em segundo plano"
+
+#: packaging/desktop/autostart.desktop
+msgid "Pre-warms the @GALANTIS_SEARCH_PRODUCT@ overlay for instant toggling"
+msgstr "Deixa a @GALANTIS_SEARCH_PRODUCT@ pronta para abrir na hora"

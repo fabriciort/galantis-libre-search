@@ -1,0 +1,73 @@
+# A tag vX.Y.Z builds the package and leaves a DRAFT release. Publishing it is
+# a manual step on GitHub.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dependencies
+        run: .github/scripts/dependencies.sh
+      - name: Build and test
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          version=$(sed -n 's/^Version: //p' build/package/debian/control)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but the package is $version." >&2
+            exit 1
+          fi
+          cmake --build build -j"$(nproc)"
+          ctest --test-dir build --output-on-failure
+      - name: Make the package and its SHA-256
+        run: |
+          mkdir out
+          ./build/build_deb --output-dir out
+          cd out
+          for package in *.deb; do sha256sum "$package" > "$package.sha256"; done
+          cat ./*.sha256
+          sed -n 's/^GALANTIS_SEARCH_PRODUCT:STRING=//p' ../build/CMakeCache.txt > product
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  draft:
+    name: Draft release
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ID: ${{ github.run_id }}
+        run: |
+          gh run download "$ID" --name package --dir out
+          (cd out && sha256sum --check ./*.sha256)
+          package=$(basename out/*.deb)
+          product=$(cat out/product)
+          rm out/product
+          gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag \
+            --title "$product ${GITHUB_REF_NAME#v}" \
+            --notes "Changes: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md
+
+          To check the package: \`sha256sum --check $package.sha256\`"

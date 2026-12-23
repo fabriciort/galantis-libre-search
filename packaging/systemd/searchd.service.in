@@ -1,0 +1,40 @@
+[Unit]
+Description=@GALANTIS_SEARCH_PRODUCT@ File Index
+Requires=@GALANTIS_SEARCH_PACKAGE@-migrate.service
+After=@GALANTIS_SEARCH_PACKAGE@-migrate.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/@GALANTIS_SEARCH_PACKAGE@d
+Restart=on-failure
+RestartSec=3
+Nice=10
+UMask=0077
+IOSchedulingClass=idle
+LimitCORE=0
+
+# Reads the indexed folders; writes only its own data, the clipboard history of
+# the compositor (to clear it) and its socket. No network.
+ProtectSystem=strict
+ReadWritePaths=-%E/@GALANTIS_SEARCH_PACKAGE@ -%D/@GALANTIS_SEARCH_PACKAGE@ -%C/@GALANTIS_SEARCH_PACKAGE@ -%D/cutefish %t
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @sandbox
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=default.target

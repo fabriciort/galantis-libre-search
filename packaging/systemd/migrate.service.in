@@ -1,0 +1,7 @@
+[Unit]
+Description=@GALANTIS_SEARCH_PRODUCT@ data migration
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --migrate
+UMask=0077
