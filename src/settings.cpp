@@ -1,5 +1,5 @@
 // Standalone Settings window (native Cutefish window
-// controls, Dock-matched compositor glass, translated UI, live apply).
+// controls, solid content, sidebar with the glass of the search, live apply).
 #include "apps_glyph.h"
 #include "core/action_service.h"
 #include "core/actions.h"
@@ -11,6 +11,8 @@
 #include "core/platform.h"
 #include "core/shortcuts.h"
 #include "core/text.h"
+#include "glass.h"
+#include "system_theme.h"
 
 #include <base/event_loop.h>
 #include <base/json.h>
@@ -88,81 +90,10 @@ constexpr double kSidebarWidth = 228.0;
 constexpr double kHeaderHeight = 46.0;
 constexpr double kFooterHeight = 52.0;
 
-// Dock-matched glass material shared with the overlay (reads [Dock] GlassTint).
-double readDockGlassTint()
-{
-    const auto cfg = search_core::xdg_config_home() / "cutefishos" / "theme.conf";
-    const auto text = search_core::read_file(cfg);
-    if (!text)
-        return 0.5;
-    bool inDock = false;
-    for (const std::string& raw : search_core::splitlines(*text)) {
-        const std::string line = search_core::strip(raw);
-        if (line.empty() || line.front() == '#' || line.front() == ';')
-            continue;
-        if (line.front() == '[' && line.back() == ']') {
-            inDock = line == "[Dock]";
-            continue;
-        }
-        if (inDock && search_core::starts_with(line, "GlassTint=")) {
-            if (const auto parsed = search_core::parse_float(line.substr(10)))
-                return std::clamp(*parsed, 0.0, 1.0);
-        }
-    }
-    return 0.5;
-}
-
 // The tint that the search uses: its own, or the one of the dock.
 double glassTintOf(const SearchConfig& config)
 {
-    return config.follow_dock_tint ? readDockGlassTint() : config.glass_tint / 100.0;
-}
-
-double dockGlassFixed(double v) { return std::round(v * 256.0) / 256.0; }
-double dockColorComponent(double v) { return std::clamp(std::round(v * 255.0) / 255.0, 0.0, 1.0); }
-double dockGlassAmount(double t)
-{
-    const double c = std::clamp(t, 0.0, 1.0);
-    return (c <= 0.5) ? c * 2.0 : 1.0 + (c - 0.5) * 2.0;
-}
-double dockGlassBlend(double amount, double clearV, double midV, double tintedV)
-{
-    return (amount <= 1.0) ? clearV + (midV - clearV) * amount
-                           : midV + (tintedV - midV) * (amount - 1.0);
-}
-
-GlassMaterial buildSettingsGlass(bool darkMode, int blurStrength)
-{
-    const double amount = dockGlassAmount(readDockGlassTint());
-    const auto blend = [amount](double a, double b, double c) { return dockGlassBlend(amount, a, b, c); };
-    const double s = std::clamp(blurStrength, 0, 100) / 100.0;
-    const double minSigma = 0.76;
-    const double midSigma = blend(16.0, 18.0, 24.0);
-    const double maxSigma = blend(28.0, 32.0, 40.0);
-    const double sigma = s <= 0.5 ? minSigma + (midSigma - minSigma) * (s * 2.0)
-                                  : midSigma + (maxSigma - midSigma) * ((s - 0.5) * 2.0);
-    GlassMaterial m;
-    m.blurSigma = dockGlassFixed(sigma);
-    m.bevel = dockGlassFixed(14.0);
-    m.depth = dockGlassFixed(16.0);
-    m.ior = dockGlassFixed(1.7);
-    m.profile = dockGlassFixed(2.5);
-    m.displacement = dockGlassFixed(blend(36.0, 36.0, 0.0));
-    m.chroma = 0.0;
-    m.lightAngle = dockGlassFixed(50.0);
-    m.specularIntensity = 0.0;
-    m.shininess = dockGlassFixed(42.0);
-    m.sheen = 0.0;
-    m.ambientOcclusion = 0.0;
-    m.ambientOcclusionRadius = dockGlassFixed(4.0);
-    m.saturation = dockGlassFixed(blend(1.4, 1.3, 1.0));
-    m.rim = dockGlassFixed(1.0);
-    const double alpha = darkMode ? blend(0.12, 0.29, 0.50) : blend(0.16, 0.25, 0.53);
-    const double value = (darkMode ? blend(0.046, 0.110, 0.190) : blend(0.060, 0.150, 0.530)) / alpha;
-    const double c = dockGlassFixed(dockColorComponent(value));
-    m.tintRed = m.tintGreen = m.tintBlue = c;
-    m.tintAlpha = dockGlassFixed(dockColorComponent(alpha));
-    return m;
+    return config.follow_dock_tint ? elegant::readDockGlassTint() : config.glass_tint / 100.0;
 }
 
 void strokeEllipsePath(Painter& p, const RectF& rect, Color color, double width = 1.0)
@@ -1088,8 +1019,8 @@ private:
             return;
 
         const bool dark = effectiveDark();
-        const double dockAmount = dockGlassAmount(tint);
-        const double boost = dockGlassBlend(dockAmount, -0.06, 0.04, 0.14);
+        const double dockAmount = elegant::dockGlassAmount(tint);
+        const double boost = elegant::dockGlassBlend(dockAmount, -0.06, 0.04, 0.14);
         const auto tintAlpha = [&](double base) {
             return dockScale ? base + boost : std::lerp(base - 0.22, 1.0, tint);
         };
@@ -1250,7 +1181,7 @@ class SettingsAppView : public View {
 public:
     SettingsAppView(Window& window, std::string initialSection, bool headless)
         : m_window(window)
-        , m_systemDark(Theme::current().darkMode)
+        , m_systemTheme(Theme::current())
         , m_headless(headless)
         , m_toast(&window)
     {
@@ -1267,7 +1198,8 @@ public:
         m_languageTimer.setSingleShot(true);
         m_languageTimer.onTimeout = [this] { retranslate(); };
         applyThemeFromConfig();
-        applyGlassFromConfig();
+        applyGlass(m_config);
+        m_themeWatch = Theme::changed().connect([this] { followSystemTheme(); });
 
         try {
             m_usageStore = std::make_unique<UsageStateStore>();
@@ -1464,35 +1396,36 @@ protected:
         const double undoW = m_undoBtn->sizeHint().width;
         m_restoreAllBtn->setGeometry({w - 20 - allW, fy + 11, allW, 30});
         m_undoBtn->setGeometry({w - 20 - allW - 10 - undoW, fy + 11, undoW, 30});
-        m_statusLabel->setGeometry({34, fy, std::max(0.0, w - 70 - allW - undoW), kFooterHeight});
+        m_statusLabel->setGeometry({mx + 16, fy, std::max(0.0, w - mx - 60 - allW - undoW), kFooterHeight});
     }
 
     void paint(Painter& p) override
     {
         const double w = geometry().width;
         const double h = geometry().height;
-        const bool native = m_window.backgroundGlassAvailable();
-        const bool dark = isDarkUi();
-
-        const double winR = Theme::current().windowRadius;
+        const Theme& theme = Theme::current();
+        const double winR = theme.windowRadius;
         p.save();
-        p.clipRoundedRect({0, 0, w, h}, winR);
+        p.clipRoundedRect({0, 0, w, h}, winR, theme.continuousCorners ? Corners::Continuous : Corners::Circular);
 
-        const Color bg = dark ? Color::rgb(0x16181f) : Color::rgb(0xf4f6fb);
-        p.fillRect({0, 0, w, h}, bg.withAlpha(native ? (dark ? 0.62 : 0.68) : 0.96));
-
-        // Subtle sidebar tint & separator
-        p.fillRect({0, 0, kSidebarWidth, h - kFooterHeight},
-                   dark ? Color::rgb(0x000000).withAlpha(0.20) : Color::rgb(0x000000).withAlpha(0.04));
-        p.drawVerticalLine(kSidebarWidth, 0, h - kFooterHeight, uiDivider());
-        p.drawHorizontalLine(0, kHeaderHeight, w, uiDivider());
-        p.drawHorizontalLine(0, h - kFooterHeight, w, uiDivider());
+        // As in the settings of the system: glass in the sidebar, solid content.
+        // Over the glass, a veil like the one of the pill of the search keeps the
+        // sections readable when what is behind has the opposite tone.
+        const RectF sidebar{0, 0, kSidebarWidth, h};
+        if (!m_window.backgroundGlassAvailable())
+            p.fillRect(sidebar, theme.alternateBackground);
+        else
+            p.fillRect(sidebar, theme.darkMode ? Color::rgb(0x1e1e22).withAlpha(0.45)
+                                               : Color::rgb(0xf8faff).withAlpha(0.62));
+        p.fillRect({kSidebarWidth, 0, w - kSidebarWidth, h}, theme.background);
+        p.drawVerticalLine(kSidebarWidth, 0, h, uiDivider());
+        p.drawHorizontalLine(kSidebarWidth, h - kFooterHeight, w - kSidebarWidth, uiDivider());
 
         // Bottom status indicator dot
         const Color dot = m_statusKind == StatusKind::Ok
             ? Color::rgb(0x38d16e)
             : (m_statusKind == StatusKind::Warning ? Color::rgb(0xf2a83b) : Color::rgb(0xee5d5d));
-        p.fillEllipse({18, h - kFooterHeight + (kFooterHeight - 8) * 0.5, 8, 8}, dot);
+        p.fillEllipse({kSidebarWidth + 24, h - kFooterHeight + (kFooterHeight - 8) * 0.5, 8, 8}, dot);
         p.restore();
     }
 
@@ -1529,22 +1462,29 @@ private:
 
     void applyThemeFromConfig()
     {
-        if (m_config.theme == "dark")
-            Theme::setCurrent(Theme::dark());
-        else if (m_config.theme == "light")
-            Theme::setCurrent(Theme::light());
-        else
-            Theme::setCurrent(m_systemDark ? Theme::dark() : Theme::light());
+        m_applyingTheme = true;
+        Theme::setCurrent(themeForChoice(m_systemTheme, m_config.theme));
+        m_applyingTheme = false;
     }
 
-    void applyGlassFromConfig() { applyGlass(m_config.blur_strength); }
-
-    void applyGlass(int blurStrength)
+    // The system changed its appearance: the mode, the window buttons, the accent.
+    void followSystemTheme()
     {
-        const RectF g = geometry();
-        if (g.width > 1.0 && g.height > 1.0)
-            m_window.setBackgroundBlur({0, 0, g.width, g.height}, Theme::current().windowRadius);
-        m_window.setBackgroundGlass(buildSettingsGlass(isDarkUi(), blurStrength));
+        if (m_applyingTheme)
+            return;
+        m_systemTheme = Theme::current();
+        applyThemeFromConfig();
+        applyGlass(m_config);
+        updateChromeColors();
+        rebuildSection();
+    }
+
+    // The glass of the search. The content is painted solid over it, so it only
+    // shows in the sidebar; the outline of the window stays the one of the system.
+    void applyGlass(const SearchConfig& config)
+    {
+        m_window.setBackgroundGlass(elegant::buildGlassMaterial(
+            isDarkUi(), glassTintOf(config), config.follow_dock_tint, config.blur_strength, 0.0));
     }
 
     void notifyReloadConfig()
@@ -1581,8 +1521,9 @@ private:
             applyThemeFromConfig();
             updateChromeColors();
         }
-        if (previous.blur_strength != m_config.blur_strength || previous.theme != m_config.theme)
-            applyGlassFromConfig();
+        if (previous.blur_strength != m_config.blur_strength || previous.theme != m_config.theme
+            || previous.glass_tint != m_config.glass_tint || previous.follow_dock_tint != m_config.follow_dock_tint)
+            applyGlass(m_config);
         if (previous.max_clipboard_items > m_config.max_clipboard_items && !m_headless) {
             search_core::send_ipc_message(search_core::ui_socket_path(), Json::object({{"op", "prune_clipboard"}}), 0.8);
         }
@@ -1607,7 +1548,7 @@ private:
             m_config = entry.before;
             followLanguage();
             applyThemeFromConfig();
-            applyGlassFromConfig();
+            applyGlass(m_config);
             updateChromeColors();
             notifyReloadConfig();
             rebuildSection();
@@ -1927,7 +1868,7 @@ private:
             shown.blur_strength = std::clamp(static_cast<int>(std::round(v)), 0, 100);
             blurVal->setText(format(tr("{percent}%"), {{"percent", std::to_string(shown.blur_strength)}}));
             preview->refreshState(shown);
-            applyGlass(shown.blur_strength);
+            applyGlass(shown);
             blurReset->setVisible(shown.blur_strength != m_defaults.blur_strength);
         };
         blurSlider->onPressedChanged = [this, blurSlider] {
@@ -1970,6 +1911,7 @@ private:
                                           SearchConfig::kMinGlassTint, SearchConfig::kMaxGlassTint);
             tintVal->setText(percentText(shown.glass_tint));
             preview->refreshState(shown);
+            applyGlass(shown);
             tintReset->setVisible(shown.glass_tint != m_defaults.glass_tint);
         };
         tintSlider->onPressedChanged = [this, tintSlider] {
@@ -2872,7 +2814,9 @@ private:
     }
 
     Window& m_window;
-    bool m_systemDark = false;
+    Theme m_systemTheme;
+    bool m_applyingTheme = false;
+    base::Subscription m_themeWatch;
     bool m_headless = false;
     bool m_corruptOnOpen = false;
     bool m_pendingReindex = false;

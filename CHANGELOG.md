@@ -1,5 +1,12 @@
 # Changes
 
+## 0.5.1
+
+- Modern style: on screens with a scale above 100%, the highlight of the selected result, the filters and the dividers have the right size and place.
+- Preferences: the window buttons follow the style chosen in the system, and so do the accent and the fonts, whichever theme is chosen.
+- Preferences: the glass is only in the sidebar, with the blur and tint of the search. The content has a solid background, like the settings of the system.
+- Preferences: the tint of the dock is read from the right place.
+
 ## 0.5.0
 
 First public version.

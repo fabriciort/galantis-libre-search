@@ -1544,10 +1544,11 @@ class Panel : public OverlayPanel {
                                             : Color::rgb(0x000000).withAlpha(0.08));
         }
         const double clipR = capsules ? header * 0.5 : panelRadius();
-        Canvas2D clipCanvas(p);
-        clipCanvas.save();
-        clipCanvas.clipToPath(elegant::roundedRectPath(
-            {0, 0, bodyWidth, height}, clipR, !capsules && Theme::current().continuousCorners));
+        // Not through a Canvas2D: while one is open, the output scale applies twice
+        // to what the painter draws.
+        p.save();
+        p.clipRoundedRect({0, 0, bodyWidth, height}, clipR,
+                          !capsules && Theme::current().continuousCorners ? Corners::Continuous : Corners::Circular);
         if (height > curHeaderH())
             p.drawHorizontalLine(18, curHeaderH(), bodyWidth - 36, ink.withAlpha(.14));
         if (indexingLabel) {
@@ -1669,7 +1670,7 @@ class Panel : public OverlayPanel {
                                      : RectF{9,rowTop(i),pill-18,rowHeight};
             p.fillRoundedRect(selection, filesGrid() ? 12 : 17, navigated ? Color::rgb(0x087df6) : ink.withAlpha(.10));
         }
-        clipCanvas.restore();
+        p.restore();
     }
 
     void syncGlassMaterial(bool capsules)
@@ -2463,9 +2464,9 @@ int main(int argc, char** argv)
     };
     auto open = [&] {
         window = std::make_unique<Window>();
+        if (test) window->setScale(testScale);
         std::unique_ptr<OverlayPanel> panel;
         if (activeStyle == "golden-gate") {
-            if (test) window->setScale(testScale);
             auto gg = std::make_unique<ElegantPanel>(*window, serial, history, [&] { loop->post(release); },
                                                         primaryScreenRect());
             panel = std::move(gg);

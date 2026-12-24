@@ -9,7 +9,7 @@ The final values are in `src/elegant_panel.h` (Elegant) and at the top of `src/o
 
 ## Shared decisions
 
-- The glass is the compositor's and is **always on**, animations included. The client never replaces it with an opaque background.
+- The glass is the compositor's and is **always on**, animations included. The client never replaces it with an opaque background. In the preferences, it is in the sidebar; the content is solid, as in the settings of the system.
 - `Space` always types. The preview opens with `Ctrl+Y`.
 - Icons are drawn in the project or come from the theme. Applications is a grid of four rounded squares (`src/apps_glyph.h`).
 - With the default settings, text has a minimum contrast of 4.5:1 over a background of the same tone as the theme. The glass is translucent: over the opposite tone, the contrast is lower. Text also has room for languages about 40% longer than Portuguese: labels and buttons follow their text, and descriptions wrap.
@@ -17,7 +17,7 @@ The final values are in `src/elegant_panel.h` (Elegant) and at the top of `src/o
 
 ### Glass
 
-The material repeats the dock's. Its tint is `glass_tint`, from the most transparent glass of the dock to a solid color, or `[Dock] GlassTint` of `~/.config/cutefish/shell.conf` with `follow_dock_tint`. `blend(a, b, c)` interpolates between transparent, default and tinted, and is the default with `glass_tint`.
+The panels and the preferences ask for the same material, built in `src/glass.cpp`. It repeats the dock's. Its tint is `glass_tint`, from the most transparent glass of the dock to a solid color, or `[Dock] GlassTint` of `~/.config/cutefish/shell.conf` with `follow_dock_tint`. `blend(a, b, c)` interpolates between transparent, default and tinted, and is the default with `glass_tint`.
 
 | Parameter | Value |
 |---|---|
@@ -117,6 +117,20 @@ A pill with four round buttons beside it. On typing, everything becomes a single
 | Details | `#15171A` at 58% | white at 56% |
 
 Buttons and panel use the same spring, `(22; 0.84)`.
+
+## Preferences
+
+A window with the header of the system (`src/settings.cpp`).
+
+| Part | Background |
+|---|---|
+| Sidebar, 228 wide and the full height | the glass of the search, under a veil: `#1E1E22` at 45% in the dark theme, `#F8FAFF` at 62% in the light one |
+| Content and footer | the background colour of the theme, solid |
+| Sidebar without glass in the compositor | the alternate background colour of the theme, solid |
+
+The veil keeps the sections readable when what is behind the window has the opposite tone. The glass uses `rim = 0`: the outline is the one that the system gives to every window.
+
+The window buttons, the accent, the fonts and the icons are the ones of the system, and follow it while the window is open. Choosing the light or the dark theme changes only the colours of the mode (`src/system_theme.h`).
 
 ## Checking a visual change
 

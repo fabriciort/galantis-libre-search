@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(search VERSION 0.5.0 LANGUAGES CXX)
+project(search VERSION 0.5.1 LANGUAGES CXX)
 
 # The identity of this edition. Everything that carries a name comes from these
 # two and from the version above: code, services, menu entry and package.
@@ -116,12 +116,12 @@ target_link_libraries(search_daemon PRIVATE search_core)
 
 pkg_check_modules(GLES REQUIRED IMPORTED_TARGET egl glesv2)
 
-add_executable(overlay src/overlay.cpp src/elegant_panel.cpp)
+add_executable(overlay src/overlay.cpp src/elegant_panel.cpp src/glass.cpp)
 target_compile_features(overlay PRIVATE cxx_std_20)
 target_link_libraries(overlay PRIVATE search_i18n Cutefish::Toolkit PkgConfig::GLES)
 
 # Standalone Settings window (native Cutefish window controls + Dock glass).
-add_executable(settings src/settings.cpp)
+add_executable(settings src/settings.cpp src/glass.cpp)
 target_compile_features(settings PRIVATE cxx_std_20)
 target_compile_options(settings PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(settings PRIVATE search_core)
@@ -133,7 +133,7 @@ target_link_libraries(thumbnailer PRIVATE Cutefish::Toolkit)
 
 option(GALANTIS_SEARCH_GPU_PROBE "Build optional GLES timer-query overlay" OFF)
 if(GALANTIS_SEARCH_GPU_PROBE)
-    add_executable(overlay_probe src/overlay.cpp src/elegant_panel.cpp)
+    add_executable(overlay_probe src/overlay.cpp src/elegant_panel.cpp src/glass.cpp)
     target_compile_definitions(overlay_probe PRIVATE GALANTIS_SEARCH_GPU_PROBE)
     target_link_libraries(overlay_probe PRIVATE search_i18n Cutefish::Toolkit PkgConfig::GLES)
 endif()

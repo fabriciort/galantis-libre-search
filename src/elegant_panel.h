@@ -26,6 +26,7 @@
 #include <ui/window.h>
 
 #include "flow_grid.h"
+#include "glass.h"
 #include "transition.h"
 #include "assistant.h"
 #include "overlay_panel.h"
@@ -98,32 +99,6 @@ struct Metrics {
 // Caret blink opacity over the 1000 ms cycle measured in M2 (f640..f692):
 // ~600 ms ON, ~133 ms smooth fade-out, ~167 ms OFF, ~100 ms smooth fade-in.
 double caretBlinkOpacity(double cyclePhase01);
-
-// Read [Dock] GlassTint from Cutefish shell.conf (0 = clear, 0.5 = default, 1 = tinted).
-double readDockGlassTint();
-
-// What the person chose for the glass, from 0 to 100.
-struct GlassSettings {
-    int blur = search_core::SearchConfig::kDefaultBlurStrength;
-    int tint = search_core::SearchConfig::kDefaultGlassTint;
-    bool followDock = false;
-
-    // Takes the values present in config.json or in a message of the resident.
-    void update(const cutefish::base::json::Value& message);
-    // The chosen tint, or the one of the dock, from 0 to 1.
-    double tintAmount() const;
-};
-
-// Read them from config.json with stat cache.
-GlassSettings readGlassSettings();
-
-// Build the compositor glass material matching Cutefish Dock's glass
-// and GlassTint ramp (cutefish-compositor src/shell/dock/dock_window.cpp).
-// With dockScale, tint is the setting of the dock. Without it, tint goes from the
-// most transparent glass of the dock (0) to a solid color (1).
-// blurStrength maps 0 -> 0.76, 50 -> blend(16, 18, 24), 100 -> blend(28, 32, 40).
-cutefish::ui::GlassMaterial buildGlassMaterial(bool darkMode, double tint, bool dockScale,
-                                               int blurStrength, double rim = 1.0);
 
 // Align a rectangle's edges to whole logical pixels so client Skia fills match
 // the integer rectangles sent over cutefish_surface_blur_v1.

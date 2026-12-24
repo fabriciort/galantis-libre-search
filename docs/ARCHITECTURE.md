@@ -10,8 +10,8 @@ shortcut / command line ──IPC──> galantis-libre-search (resident) ──
 | Component | Responsibility | Code |
 |---|---|---|
 | `galantis-libre-search` | command line and resident process: search, ranking, activation | `controller`, `engine` |
-| `overlay` | draws the pill, the cards and the preview; searches nothing | `src/overlay.cpp`, `src/elegant_panel.cpp` |
-| `settings` | the Search Preferences window | `src/settings.cpp` |
+| `overlay` | draws the pill, the cards and the preview; searches nothing | `src/overlay.cpp`, `src/elegant_panel.cpp`, `src/glass.cpp` |
+| `settings` | the Search Preferences window | `src/settings.cpp`, `src/glass.cpp` |
 | `galantis-libre-searchd` | index, `inotify` and thumbnail queue; a `systemd --user` service | `daemon`, `indexer`, `thumbs` |
 | `/usr/lib/galantis-libre-search/thumbnailer` | reads an image, PDF or text away from everything else ([limits](SECURITY.md#thumbnails-and-preview)) | `main_thumbnailer`, `isolated`, `preview` |
 | `galantis-libre-actions` (optional) | runs custom actions and actions with fields ([contract](#actions-and-galantis-libre-actions)) | another project; here, only `action_service` |

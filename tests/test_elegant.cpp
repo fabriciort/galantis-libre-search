@@ -9,6 +9,7 @@
 //   7. Keyboard and JSON IPC parity in the Elegante style.
 #include "test_main.h"
 #include "transition.h"
+#include "system_theme.h"
 #include "flow_grid.h"
 
 #include "config.h"
@@ -265,6 +266,67 @@ void test_output_scale()
         child.closeInput();
         CHECK_EQ(child.wait(), 0);
     }
+}
+
+// The highlight of a result covers its row, and only it, at any output scale.
+void test_classic_highlight_scale()
+{
+    TempDir root;
+    const auto program = ::getenv("GALANTIS_SEARCH_OVERLAY");
+    for (double scale : {1., 1.25, 2.}) {
+        OverlayChild child(program ? program : "build/overlay",
+                           {"--style","classic","--scale",std::to_string(scale)});
+        child.send(obj({{"op","theme"}, {"dark",true}}));
+        child.send(obj({{"op","show"}, {"text","5-3"}}));
+        const auto request = child.mustRead();
+        child.send(obj({{"op","results"}, {"id",request["id"]}, {"answer",true},
+                        {"filters",Json::Array{obj({{"key","all"},{"title","All"}}),
+                                               obj({{"key","files"},{"title","Files"}})}},
+                        {"rows",Json::Array{obj({{"title","2"}}), obj({{"title","Example"}})}}}));
+        const std::string path = (root / "highlight.png").string();
+        Json frame;
+        for (int64_t t : {1000000000LL, 1600000000LL, 2600000000LL}) {
+            child.send(obj({{"op","frame"}, {"time",t}, {"path",path}}));
+            frame = child.mustRead();
+        }
+        CHECK_EQ(frame["width"].toInt(), int64_t(std::lround(640 * scale)));
+        const Image image = Image::fromFile(path);
+        CHECK_FALSE(image.isNull());
+        if (!image.isNull()) {
+            // The first row goes from 60 to 115; the filters come right below.
+            const auto at = [&](double x, double y) {
+                return luma(image.pixel(int(x * scale), int(y * scale)));
+            };
+            CHECK(at(600, 66) > at(600, 122) + 8);
+            CHECK(at(600, 108) > at(600, 122) + 8);
+        }
+        child.closeInput();
+        CHECK_EQ(child.wait(), 0);
+    }
+}
+
+// Choosing light or dark keeps everything else of the system's appearance.
+void test_theme_choice_keeps_system()
+{
+    using cutefish::ui::Color;
+    using cutefish::ui::Theme;
+    Theme system = Theme::light();
+    system.coloredWindowControls = true;
+    system.fontFamily = "Example Sans";
+    system.iconTheme = "Example";
+    system.highlight = Color::rgb(0x35bf56);
+    for (const char* choice : {"system", "light", "dark"}) {
+        const Theme theme = themeForChoice(system, choice);
+        const bool dark = std::string(choice) == "dark";
+        CHECK_EQ(theme.darkMode, dark);
+        CHECK(theme.background == (dark ? Theme::dark() : Theme::light()).background);
+        CHECK(theme.coloredWindowControls);
+        CHECK_EQ(theme.fontFamily, system.fontFamily);
+        CHECK_EQ(theme.iconTheme, system.iconTheme);
+        CHECK(theme.highlight == system.highlight);
+    }
+    system.coloredWindowControls = false;
+    CHECK_FALSE(themeForChoice(system, "dark").coloredWindowControls);
 }
 
 void test_simulated_answer()
@@ -1557,6 +1619,8 @@ int main()
     grid.back();
     CHECK_EQ(grid.current(), 7);
     test_output_scale();
+    test_classic_highlight_scale();
+    test_theme_choice_keeps_system();
     test_capsule_radii();
     test_simulated_answer();
     test_config_visual_style();
