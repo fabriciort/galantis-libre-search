@@ -1,5 +1,12 @@
 # Changes
 
+## 0.6.0
+
+- AppImages left in a folder appear as applications, with the name, version and icon that they carry, and are found by the keywords they declare. The ones that already have a shortcut are not repeated.
+- AppImages are looked for in the indexed folders, in the personal folder, in `~/Applications` and in `~/AppImages`.
+- `Enter` on an AppImage shows the folder where it is. Search does not run it.
+- The package depends on `libsquashfs1`, which reads the contents of an AppImage without running it.
+
 ## 0.5.4
 
 - Preferences: when the system changes between light and dark, the sidebar and the buttons change with the rest of the window. Their text no longer keeps the colour of the previous mode.

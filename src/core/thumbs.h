@@ -99,10 +99,11 @@ private:
     std::atomic<int> m_generated_since_prune{0};
 };
 
-// PNGs of the icons that Reef bundles carry (AppEntry::icon_source), in the
-// sizes of app_icon.h; `icon` gets the largest. The
-// `thumbnailer` reads the bundle, on a thread of this class, so that listing
-// the applications does not wait. For use from one thread.
+// PNGs of the icons that Reef bundles and AppImages carry (AppEntry::icon_source),
+// in the sizes of app_icon.h; `icon` gets the largest. An AppImage also has the
+// shortcut inside it, which gives its name. The `thumbnailer` reads them, on a
+// thread of this class, so that listing the applications does not wait. For use
+// from one thread.
 class AppIconCache
 {
 public:
@@ -112,7 +113,8 @@ public:
     AppIconCache& operator=(const AppIconCache&) = delete;
 
     // Gives the applications the icons that are ready and starts on the missing
-    // ones. Icons of applications no longer in the list are deleted.
+    // ones. AppImages not read yet, and files that are none, leave the list.
+    // Icons of applications no longer in the list are deleted.
     void apply(std::vector<AppEntry>& apps);
     // True when icons were finished after the last apply().
     bool changed() const { return m_finished.load(); }
@@ -121,8 +123,10 @@ private:
     struct Job {
         std::string source;
         std::string key;
+        bool appimage = false;
     };
     void make(const std::vector<Job>& jobs);
+    bool make_file(const Argv& mode, const Job& job, const std::string& name);
 
     fs::path m_directory;
     std::thread m_worker;

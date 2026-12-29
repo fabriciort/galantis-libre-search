@@ -4,10 +4,14 @@
 //   thumbnailer pdf <pdftoppm>           < file > thumb.png
 //   thumbnailer pixels <width> <height>  < file > pixels (see preview_pixels.h)
 //   thumbnailer text                     < file > first 4 KB
+//   thumbnailer appimage                 < file > the shortcut inside it
+//   thumbnailer appimage-icon <side>     < file > icon.png
 //
 // The caller opens both descriptors; this process never receives a path. It
 // limits its own memory, time and output, gives up the file system and the
 // network, and only then looks at the file.
+#include "appimage.h"
+
 #include <ui/bitmap.h>
 
 #include <fcntl.h>
@@ -26,6 +30,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -224,6 +229,27 @@ int image_thumbnail(int side)
     return png && write_all(*png) ? 0 : 1;
 }
 
+// An AppImage without a shortcut that can be read still gives a line, so that
+// the caller tells it from a file that is no AppImage.
+int appimage_entry()
+{
+    const search_core::AppImageReader reader(STDIN_FILENO);
+    return reader.is_appimage() && write_all(reader.desktop_entry().value_or("[AppImage]\n")) ? 0 : 1;
+}
+
+int appimage_icon(int side)
+{
+    std::optional<std::string> png;
+    const search_core::AppImageReader reader(STDIN_FILENO);
+    reader.find_icon([&](std::string_view data) {
+        const Bitmap bitmap = Bitmap::decode(std::string(data), {side, side}, Bitmap::Scaling::Fit, true);
+        if (!bitmap.isNull())
+            png = bitmap.encodePng();
+        return png.has_value();
+    });
+    return png && write_all(*png) ? 0 : 1;
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -234,9 +260,11 @@ int main(int argc, char** argv)
     const bool text = mode == "text" && argc == 2;
     const bool pixels = mode == "pixels" && argc == 4;
     const int width = pixels ? std::atoi(argv[2]) : 1;
-    const int side = image && argc == 3 ? std::atoi(argv[2]) : kSize;
+    const bool entry = mode == "appimage" && argc == 2;
+    const bool icon = mode == "appimage-icon" && argc == 3;
+    const int side = (image || icon) && argc == 3 ? std::atoi(argv[2]) : kSize;
     const int height = pixels ? std::atoi(argv[3]) : 1;
-    if ((!image && !pdf && !text && !pixels) || width < 1 || height < 1 || side < 1
+    if ((!image && !pdf && !text && !pixels && !entry && !icon) || width < 1 || height < 1 || side < 1
         || width > kMaxSide || height > kMaxSide || side > kMaxSide)
         return 2;
     if (!limit_resources() || ::prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0 || !restrict_files(pdf)
@@ -244,6 +272,10 @@ int main(int argc, char** argv)
         return 3;
     if (image)
         return image_thumbnail(side);
+    if (entry)
+        return appimage_entry();
+    if (icon)
+        return appimage_icon(side);
     if (text)
         return text_start();
     if (pixels)

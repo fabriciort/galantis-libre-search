@@ -278,7 +278,15 @@ void SearchEngine::reload_config(const SearchConfig& config)
 void SearchEngine::refresh_catalogs()
 {
     m_apps = discover_applications(m_config.enable_reef_apps);
+    std::vector<std::string> files = m_index_store->appimage_paths();
+    for (std::string& path : loose_appimages(home_directory())) {
+        if (!m_config.is_path_excluded(path))
+            files.push_back(std::move(path));
+    }
+    for (AppEntry& app : appimage_entries(files, m_apps))
+        m_apps.push_back(std::move(app));
     m_app_icons.apply(m_apps);
+    sort_by_name(m_apps);
     rebuild_actions();
     m_mime_owners.rebuild(m_apps);
 }
@@ -492,7 +500,7 @@ std::vector<SearchResult> SearchEngine::search(std::string_view query, std::stri
     // just started or stopped matters.
     refresh_actions(std::chrono::seconds(q.empty() ? 10 : 86400));
     if (m_app_icons.changed())
-        m_app_icons.apply(m_apps);
+        refresh_catalogs(); // AppImages not read before are not in m_apps
     mode = lower(mode.empty() ? std::string_view("all") : std::string_view(mode));
     std::map<std::string, double, std::less<>> frecency =
         m_usage_store->get_frecency_scores(mode == "all" || mode == "apps" || mode == "settings");
@@ -775,6 +783,10 @@ std::vector<SearchResult> SearchEngine::search(std::string_view query, std::stri
             ? 35
             : static_cast<size_t>(m_config.max_results_per_category + 2);
         for (const FileEntry& file : m_index_store->search(q, file_limit)) {
+            // An AppImage that is already there as an application.
+            if (mode == "all" && std::ranges::find(results, "app:appimage:" + file.path, &SearchResult::item_id)
+                    != results.end())
+                continue;
             const double base_score = std::max(fuzzy_score(wanted, file.name),
                                                file.snippet.empty() ? 42.0 : 48.0);
             const double boost = frecency_of(frecency, "file:" + file.path);
@@ -838,7 +850,8 @@ std::pair<bool, std::string> SearchEngine::activate(const SearchResult& result, 
 {
     if (result.kind == "app") {
         const AppEntry app = AppEntry::from_json(result.payload.contains("app") ? result.payload["app"] : result.payload);
-        if (secondary)
+        // Nothing runs an AppImage from here: Enter shows where it is.
+        if (secondary || app.source == "appimage")
             return open_path(path_parent(app.desktop_path));
         const bool ok = launch_application(app);
         if (ok)

@@ -511,6 +511,16 @@ void ThumbnailWorkerPool::worker_loop()
     }
 }
 
+namespace {
+
+// The shortcut that was inside an AppImage.
+std::string shortcut_name(const std::string& key)
+{
+    return key + ".desktop";
+}
+
+} // namespace
+
 AppIconCache::AppIconCache(fs::path directory)
     : m_directory(directory.empty() ? app_icons_dir() : std::move(directory))
 {
@@ -531,25 +541,39 @@ void AppIconCache::apply(std::vector<AppEntry>& apps)
 
     std::vector<Job> jobs;
     std::unordered_set<std::string> used;
-    for (AppEntry& app : apps) {
+    // Whether the application stays in the list.
+    const auto finish = [&](AppEntry& app) {
         if (app.icon_source.empty())
-            continue;
+            return true;
+        const bool appimage = app.source == "appimage";
         const auto source = file_status(app.icon_source);
-        if (!source || !source->regular || source->size == 0 || source->size > kMaxImageThumbBytes)
-            continue;
+        if (!source || !source->regular || source->size == 0 || (!appimage && source->size > kMaxImageThumbBytes))
+            return !appimage;
         // An updated application has another name here, because the interface
         // keeps the pictures it already drew by their path.
         const std::string key = md5_hex(file_uri(app.icon_source) + '\n' + std::to_string(source->mtime) + '\n'
                                         + std::to_string(source->size));
         for (const int size : kAppIconSizes)
             used.insert(app_icon_name(key, size));
-        // The largest is made last: when it is there, the others are too.
+        used.insert(shortcut_name(key));
+        const auto ready = [](const fs::path& file) {
+            const auto made = file_status(file);
+            return made && made->regular && made->size > 0;
+        };
+        // The largest is made last: when it is there, the others are too. The
+        // shortcut comes after them, because an AppImage may have no icon.
         const fs::path icon = m_directory / app_icon_name(key, kAppIconSizes.back());
-        if (const auto made = file_status(icon); made && made->regular && made->size > 0)
+        const fs::path shortcut = m_directory / shortcut_name(key);
+        const bool made = ready(appimage ? shortcut : icon);
+        if (made && ready(icon))
             app.icon = icon.string();
-        else if (!working && !m_failed.contains(key))
-            jobs.push_back({app.icon_source, key});
-    }
+        if (made && appimage)
+            describe_appimage(app, shortcut);
+        if (!made && !working && !m_failed.contains(key))
+            jobs.push_back({app.icon_source, key, appimage});
+        return made || !appimage;
+    };
+    std::erase_if(apps, [&](AppEntry& app) { return !finish(app); });
     if (working)
         return;
 
@@ -563,25 +587,34 @@ void AppIconCache::apply(std::vector<AppEntry>& apps)
         m_worker = std::thread([this, jobs = std::move(jobs)] { make(jobs); });
 }
 
+bool AppIconCache::make_file(const Argv& mode, const Job& job, const std::string& name)
+{
+    const fs::path unfinished = m_directory / (".tmp-" + name);
+    std::error_code error;
+    if (!run_thumbnailer(mode, job.source, unfinished, std::chrono::milliseconds(5000), &m_stop))
+        return false;
+    fs::rename(unfinished, m_directory / name, error);
+    return !error;
+}
+
 void AppIconCache::make(const std::vector<Job>& jobs)
 {
     for (const Job& job : jobs) {
+        bool done = true;
         for (const int size : kAppIconSizes) {
             if (m_stop.load())
                 return;
-            const std::string name = app_icon_name(job.key, size);
-            const fs::path unfinished = m_directory / (".tmp-" + name);
-            std::error_code error;
-            if (run_thumbnailer({"image", std::to_string(size)}, job.source, unfinished,
-                                std::chrono::milliseconds(5000), &m_stop))
-                fs::rename(unfinished, m_directory / name, error);
-            else
-                error = std::make_error_code(std::errc::io_error);
-            if (error) {
-                m_failed.insert(job.key);
+            done = make_file({job.appimage ? "appimage-icon" : "image", std::to_string(size)}, job,
+                             app_icon_name(job.key, size));
+            if (!done)
                 break;
-            }
         }
+        if (m_stop.load())
+            return;
+        if (job.appimage)
+            done = make_file({"appimage"}, job, shortcut_name(job.key));
+        if (!done)
+            m_failed.insert(job.key);
     }
     m_finished.store(true);
 }

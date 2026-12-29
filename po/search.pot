@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-29 14:15-0300\n"
+"POT-Creation-Date: 2026-12-29 15:51-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -233,6 +233,16 @@ msgstr ""
 #: src/core/apps.cpp
 #, python-brace-format
 msgid "macOS application · Version {version}"
+msgstr ""
+
+#: src/core/apps.cpp
+#, python-brace-format
+msgid "AppImage · Version {version}"
+msgstr ""
+
+#: src/core/apps.cpp
+#, python-brace-format
+msgid "AppImage · {description}"
 msgstr ""
 
 #: src/core/calculator.cpp

@@ -60,6 +60,8 @@ public:
     std::vector<FileEntry> search(std::string_view query, size_t limit = 20, bool dirs_only = false,
                                   std::string_view mime_pattern = {}, bool names_only = false);
     std::vector<FileEntry> recent_files(size_t limit = 12);
+    // The files called .AppImage in the index, whatever they really are.
+    std::vector<std::string> appimage_paths(size_t limit = 200);
     std::vector<FileEntry> files_by_mimes(const std::vector<std::string>& mimes,
                                           std::string_view query = {}, size_t limit = 30);
 

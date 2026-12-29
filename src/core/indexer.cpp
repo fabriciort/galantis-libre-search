@@ -193,6 +193,7 @@ void FileIndexStore::init_db()
     database.exec(files_schema);
     database.exec("CREATE INDEX IF NOT EXISTS idx_files_name ON files(name COLLATE NOCASE);");
     database.exec("CREATE INDEX IF NOT EXISTS idx_files_mtime ON files(mtime DESC);");
+    database.exec("CREATE INDEX IF NOT EXISTS idx_files_appimage ON files(path) WHERE ext = '.appimage';");
     database.exec(R"(
                 CREATE VIRTUAL TABLE IF NOT EXISTS files_fts USING fts5(
                     name,
@@ -864,6 +865,24 @@ std::vector<FileEntry> FileIndexStore::recent_files(size_t limit)
     for (size_t i = 0; i < entries.size() && i < limit; ++i)
         results.push_back(std::move(entries[i].second));
     return results;
+}
+
+std::vector<std::string> FileIndexStore::appimage_paths(size_t limit)
+{
+    std::vector<std::string> paths;
+    std::lock_guard<std::mutex> read_guard(m_read_lock);
+    try {
+        if (Database* database = read_db()) {
+            Statement select = database->prepare(
+                "SELECT path FROM files WHERE ext = '.appimage' ORDER BY path LIMIT ?");
+            select.bind(1, static_cast<int64_t>(limit));
+            while (select.step())
+                paths.push_back(select.column_text(0));
+        }
+    } catch (const SqliteError&) {
+        reset_read_db();
+    }
+    return paths;
 }
 
 std::vector<FileEntry> FileIndexStore::files_by_mimes(const std::vector<std::string>& mimes,

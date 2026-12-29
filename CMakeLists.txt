@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(search VERSION 0.5.4 LANGUAGES CXX)
+project(search VERSION 0.6.0 LANGUAGES CXX)
 
 # The identity of this edition. Everything that carries a name comes from these
 # two and from the version above: code, services, menu entry and package.
@@ -14,6 +14,7 @@ find_package(Threads REQUIRED)
 find_package(LibLZMA REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3)
+pkg_check_modules(SquashFS REQUIRED IMPORTED_TARGET libsquashfs1)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -126,10 +127,10 @@ target_compile_features(settings PRIVATE cxx_std_20)
 target_compile_options(settings PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(settings PRIVATE search_core)
 
-# Reads untrusted images and PDFs for the daemon, isolated from everything else.
-add_executable(thumbnailer src/core/main_thumbnailer.cpp)
+# Reads untrusted images, PDFs and AppImages for the daemon, isolated from everything else.
+add_executable(thumbnailer src/core/main_thumbnailer.cpp src/core/appimage.cpp)
 target_compile_options(thumbnailer PRIVATE -Wall -Wextra -Wpedantic)
-target_link_libraries(thumbnailer PRIVATE Cutefish::Toolkit)
+target_link_libraries(thumbnailer PRIVATE Cutefish::Toolkit PkgConfig::SquashFS)
 
 option(GALANTIS_SEARCH_GPU_PROBE "Build optional GLES timer-query overlay" OFF)
 if(GALANTIS_SEARCH_GPU_PROBE)

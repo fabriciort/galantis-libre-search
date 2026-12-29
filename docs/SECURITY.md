@@ -31,14 +31,14 @@ This does not separate programs of the same user: a program that already runs in
 
 ## Thumbnails and preview
 
-Images, PDFs and texts can come from anywhere. Neither the daemon nor the interface reads them: the `thumbnailer` does, a separate process for each file:
+Images, PDFs, texts and AppImages can come from anywhere. Neither the daemon nor the interface reads them: the `thumbnailer` does, a separate process for each file:
 
 | Limit | Value |
 |---|---|
-| Time | 5 s for an image, 2 s for PDF and text |
+| Time | 5 s for an image and an AppImage, 2 s for PDF and text |
 | Memory | 1 GB |
-| Size | 200 MB in the preview, 50 MB in the thumbnail of an image, 80 MB in that of a PDF |
-| Files | none for image and text; read-only access to `/usr`, `/etc` and the document itself for PDF (Landlock) |
+| Size | 200 MB in the preview, 50 MB in the thumbnail of an image, 80 MB in that of a PDF, 256 KB for the shortcut and 16 MB for the icon inside an AppImage |
+| Files | none for image, text and AppImage; read-only access to `/usr`, `/etc` and the document itself for PDF (Landlock) |
 | Network, sockets and other processes | blocked (seccomp) |
 
 On a kernel without Landlock, the other limits still apply.
@@ -48,6 +48,8 @@ In the `Ctrl+Y` preview, the `thumbnailer` returns finished pixels, at the size 
 The thumbnails in the list are PNGs from the `thumbnailer` or from the system's shared cache (`~/.cache/thumbnails`), made by other programs.
 
 The icon of a Reef application is the `.icns` that its `Info.plist` names, inside the `Resources` folder of the bundle. The `thumbnailer` reads it with the limits of an image. An application without an `.icns` keeps the generic icon.
+
+An AppImage is a file with the extension `.AppImage` and the mark of the format, in an indexed folder, in the personal folder, in `~/Applications` or in `~/AppImages`. Search never runs it: the `thumbnailer` reads the shortcut and the icon from the squashfs inside it, with `libsquashfs`, and follows links only inside that image. The name, the description, the categories and the keywords come from the shortcut. Its command and its file types are ignored. Only type 2 has its contents read; type 1 appears with the name of the file.
 
 The icons of the other applications come from the icon theme, or from the path that the shortcut gives, and the toolkit draws them. The interface reads the first 64 bytes before, to know whether the format can be drawn.
 

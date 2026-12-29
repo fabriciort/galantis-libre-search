@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <map>
 #include <set>
+#include <unordered_set>
 
 namespace search_core {
 namespace {
@@ -87,6 +88,48 @@ std::string bundle_category(std::string_view type)
     };
     const auto found = table.find(type);
     return found == table.end() ? std::string() : found->second;
+}
+
+// "Example_Editor-1.2.0-x86_64" is "Example Editor", version "1.2.0".
+size_t appimage_version_start(const std::string& file)
+{
+    const auto digit = [&](size_t at) { return at < file.size() && file[at] >= '0' && file[at] <= '9'; };
+    for (size_t at = 1; at < file.size(); ++at) {
+        const bool begins = file[at - 1] == '-' || file[at - 1] == '_' || file[at - 1] == ' ';
+        const size_t first = file[at] == 'v' ? at + 1 : at;
+        size_t end = first;
+        while (digit(end))
+            ++end;
+        if (begins && end > first && end < file.size() && file[end] == '.' && digit(end + 1))
+            return at;
+    }
+    return std::string::npos;
+}
+
+std::string appimage_file_version(const std::string& file)
+{
+    size_t start = appimage_version_start(file);
+    if (start == std::string::npos)
+        return {};
+    if (file[start] == 'v')
+        ++start;
+    std::string version = file.substr(start, file.find_first_not_of("0123456789.", start) - start);
+    while (version.ends_with('.'))
+        version.pop_back();
+    return version;
+}
+
+std::string appimage_file_name(const std::string& file)
+{
+    std::string name = file.substr(0, appimage_version_start(file));
+    for (const std::string_view machine : {"x86_64", "x86-64", "amd64", "aarch64", "arm64"}) {
+        if (const size_t at = lower(name).find(machine); at != std::string::npos && at > 0)
+            name.resize(at);
+    }
+    std::ranges::replace(name, '_', ' ');
+    while (name.ends_with('-') || name.ends_with(' ') || name.ends_with('.'))
+        name.pop_back();
+    return name.empty() ? file : name;
 }
 
 // Shortcuts written by hand or by an installer often have "example.png", which is
@@ -435,9 +478,7 @@ std::vector<AppEntry> discover_applications(bool include_reef)
     apps.reserve(by_id.size());
     for (auto& [id, app] : by_id)
         apps.push_back(std::move(app));
-    std::stable_sort(apps.begin(), apps.end(), [](const AppEntry& left, const AppEntry& right) {
-        return lower(left.name) < lower(right.name);
-    });
+    sort_by_name(apps);
     return apps;
 }
 
@@ -529,6 +570,88 @@ std::optional<std::vector<std::string>> shlex_split(std::string_view text)
     if (in_word)
         words.push_back(current);
     return words;
+}
+
+void sort_by_name(std::vector<AppEntry>& apps)
+{
+    std::ranges::stable_sort(apps, {}, [](const AppEntry& app) { return lower(app.name); });
+}
+
+std::vector<std::string> loose_appimages(const fs::path& home)
+{
+    std::vector<std::string> paths;
+    for (const fs::path& folder : {home, home / "Applications", home / "AppImages"}) {
+        std::error_code error;
+        for (const fs::directory_entry& entry : fs::directory_iterator(folder, error)) {
+            if (lower(entry.path().extension().string()) == ".appimage")
+                paths.push_back(entry.path().string());
+        }
+    }
+    return paths;
+}
+
+std::vector<AppEntry> appimage_entries(const std::vector<std::string>& paths, const std::vector<AppEntry>& apps)
+{
+    if (paths.empty())
+        return {};
+    std::unordered_set<std::string> known;
+    for (const AppEntry& app : apps) {
+        for (const std::string& word : shlex_split(app.exec_cmd).value_or(split_ws(app.exec_cmd))) {
+            if (!starts_with(word, "/"))
+                continue;
+            known.insert(word);
+            // The shortcut may run it through a link.
+            std::error_code error;
+            if (const fs::path real = fs::canonical(word, error); !error)
+                known.insert(real.string());
+        }
+    }
+    std::vector<AppEntry> entries;
+    for (const std::string& path : paths) {
+        if (!known.insert(path).second)
+            continue;
+        AppEntry app;
+        app.app_id = "appimage:" + path;
+        app.icon = "application-vnd.appimage";
+        app.icon_source = path;
+        app.desktop_path = path;
+        app.source = "appimage";
+        entries.push_back(std::move(app));
+    }
+    return entries;
+}
+
+void describe_appimage(AppEntry& app, const fs::path& shortcut)
+{
+    constexpr size_t kMaxName = 100;
+    constexpr size_t kMaxVersion = 40;
+    const std::string file = path_stem(app.desktop_path);
+    std::string version;
+    if (const auto entry = parse_desktop_file(shortcut, "appimage")) {
+        app.name = cp_slice(entry->name, 0, kMaxName);
+        app.generic_name = entry->generic_name.empty() ? entry->comment : entry->generic_name;
+        app.comment = entry->comment;
+        app.categories = entry->categories;
+        app.keywords = entry->keywords;
+        const auto ini = IniFile::parse(read_file(shortcut).value_or(""));
+        version = ini ? strip(ini_value(*ini, "Desktop Entry", "X-AppImage-Version").value_or("")) : "";
+        // Without a name, the parser gives the one of the file it read.
+        if (app.name == path_stem(shortcut.string()))
+            app.name.clear();
+    }
+    if (app.name.empty())
+        app.name = appimage_file_name(file);
+    if (version.empty())
+        version = appimage_file_version(file);
+    version = cp_slice(version, 0, kMaxVersion);
+    app.keywords.push_back(file);
+    app.keywords.emplace_back("appimage");
+    if (!version.empty())
+        app.comment = format(tr("AppImage · Version {version}"), {{"version", version}});
+    else if (!app.comment.empty())
+        app.comment = format(tr("AppImage · {description}"), {{"description", app.comment}});
+    else
+        app.comment = "AppImage";
 }
 
 bool launch_application(const AppEntry& app)

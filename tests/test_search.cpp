@@ -1,4 +1,5 @@
 // Tests of the search core.
+#include "sample_appimage.h"
 #include "test_main.h"
 
 #include "action_service.h"
@@ -41,6 +42,7 @@
 #include <thread>
 #include <vector>
 
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -298,6 +300,14 @@ std::string sample_icns()
     return "icns" + number(png.size() + 16) + "ic07" + number(png.size() + 8) + png;
 }
 
+std::string sample_png()
+{
+    using cutefish::ui::Bitmap;
+    Bitmap picture(256, 256, Bitmap::Format::Argb32Premultiplied);
+    picture.fill(0xff3366ccu);
+    return picture.encodePng().value();
+}
+
 void write_bundle(const fs::path& bundle, const std::string& keys)
 {
     fs::create_directories(bundle / "Contents" / "Resources");
@@ -383,6 +393,132 @@ void test_reef_bundles()
     CHECK(path_exists(sample.icon));
     CHECK_FALSE(path_exists(first));
     CHECK_FALSE(path_exists(app_icon_for(first, 32)));
+}
+
+void test_appimages()
+{
+    TempDir tmp;
+    const fs::path folder = tmp / "Downloads";
+    fs::create_directories(folder);
+    const std::string icon = "usr/share/icons/hicolor/256x256/apps/sample-editor.png";
+    search_test::SampleAppImage sample;
+    sample.file("sample-editor.desktop",
+                "[Desktop Entry]\nType=Application\nName=Sample Editor\nComment=Edits samples\n"
+                "Exec=touch /tmp/never\nIcon=sample-editor\nCategories=Development;\nKeywords=waveform;\n"
+                "MimeType=text/plain;\nX-AppImage-Version=1.2\n")
+        .file(icon, sample_png())
+        .link("sample-editor.png", icon)
+        .link(".DirIcon", "sample-editor.png");
+    const fs::path editor = folder / "sample_x86-64.AppImage";
+    write_text(editor, sample.build());
+
+    // The version and the name of the file, when the shortcut does not say them.
+    const fs::path plain = folder / "Plain_Tool-v2.10.1-x86_64.AppImage";
+    write_text(plain, search_test::SampleAppImage()
+                          .link(".DirIcon", "../../pictures/./icon.png")
+                          .file("pictures/icon.png", sample_png())
+                          .build());
+    // Links in a circle, no icon, and a comment instead of a version.
+    const fs::path circle = folder / "circle.appimage";
+    write_text(circle, search_test::SampleAppImage()
+                           .file("a.desktop", "[Desktop Entry]\nType=Application\nName=Circle\nExec=circle\nComment=Goes round\n")
+                           .link(".DirIcon", "other")
+                           .link("other", ".DirIcon")
+                           .build());
+    // Type 1 is recognised, but its contents are not read.
+    write_text(folder / "Older.AppImage", search_test::SampleAppImage().build(1));
+    // Only the name says that these are AppImages.
+    write_text(folder / "Fake.AppImage", "not a program");
+    write_text(folder / "Program.AppImage", search_test::SampleAppImage().build(0));
+    const fs::path known = folder / "Known.AppImage";
+    write_text(known, sample.build());
+    fs::create_symlink(known, tmp / "known");
+
+    SearchConfig config;
+    config.indexed_dirs = {folder.string()};
+    config.enable_plocate_fallback = false;
+    config.enable_reef_apps = false;
+    FileIndexStore index(config, tmp / "idx.db");
+    index.rebuild_index();
+    std::vector<std::string> paths = index.appimage_paths();
+    CHECK_EQ(paths.size(), size_t{7});
+    CHECK_EQ(loose_appimages(tmp.path()).size(), size_t{0});
+    CHECK_EQ(loose_appimages(folder).size(), size_t{7});
+
+    AppEntry shortcut;
+    shortcut.name = "Known";
+    shortcut.exec_cmd = "env LANG=C " + (tmp / "known").string() + " %u";
+    paths.push_back(paths.front()); // in the index and in a folder looked at apart
+    const std::vector<AppEntry> found = appimage_entries(paths, {shortcut});
+    CHECK_EQ(found.size(), size_t{6});
+
+    AppIconCache cache(tmp / "app-icons");
+    std::vector<AppEntry> apps = found;
+    cache.apply(apps);
+    CHECK(apps.empty()); // nothing to show before they are read
+    for (int i = 0; i < 1000 && !cache.changed(); ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    apps = found;
+    cache.apply(apps);
+    sort_by_name(apps);
+    CHECK_EQ(apps.size(), size_t{4});
+    if (apps.size() != 4)
+        return;
+    CHECK_EQ(apps[0].name, std::string("Circle"));
+    CHECK_EQ(apps[0].comment, std::string("AppImage · Goes round"));
+    CHECK_EQ(apps[0].icon, std::string("application-vnd.appimage"));
+    CHECK_EQ(apps[1].name, std::string("Older"));
+    CHECK_EQ(apps[1].comment, std::string("AppImage"));
+    CHECK_EQ(apps[2].name, std::string("Plain Tool"));
+    CHECK_EQ(apps[2].comment, std::string("AppImage · Version 2.10.1"));
+    CHECK(path_exists(apps[2].icon));
+    CHECK_EQ(apps[3].name, std::string("Sample Editor"));
+    CHECK_EQ(apps[3].comment, std::string("AppImage · Version 1.2"));
+    CHECK_EQ(cutefish::ui::Bitmap::decodeFile(apps[3].icon).width(), 128);
+    CHECK(std::ranges::find(apps[3].categories, "Development") != apps[3].categories.end());
+    // What the file says about running it is not used.
+    CHECK(apps[3].exec_cmd.empty());
+    CHECK(apps[3].mime_types.empty());
+
+    // One result for each AppImage, as an application, and the fake as a file.
+    ClipboardStore clipboard(config, tmp / "clip.db");
+    UsageStateStore usage(tmp / "state.db");
+    SearchEngine engine(config, &index, &clipboard, &usage);
+    const auto results = [&](std::string_view query, const fs::path& path) {
+        std::string kinds;
+        for (const SearchResult& result : engine.search(query)) {
+            if (result.item_id == "app:appimage:" + path.string())
+                kinds += "app ";
+            if (result.item_id == "file:" + path.string())
+                kinds += "file ";
+        }
+        return kinds;
+    };
+    for (int i = 0; i < 1000 && results("waveform", editor).empty(); ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    CHECK_EQ(results("waveform", editor), std::string("app "));
+    CHECK_EQ(results("sample", editor), std::string("app "));
+    CHECK_EQ(results("fake", folder / "Fake.AppImage"), std::string("file "));
+
+    // Damaged files end in an error or in an answer, never in a crash.
+    const std::string whole = sample.build();
+    const fs::path damaged = tmp / "damaged";
+    const fs::path output = tmp / "output";
+    for (size_t at = 40; at < whole.size(); at += at < 170 ? 5 : whole.size() / 40) {
+        for (const bool cut : {false, true}) {
+            std::string data = cut ? whole.substr(0, at) : whole;
+            if (!cut)
+                data[at] = static_cast<char>(data[at] ^ 0xff);
+            write_text(damaged, data);
+            const int in = ::open(damaged.c_str(), O_RDONLY | O_CLOEXEC);
+            const int out = ::open(output.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+            const std::optional<int> code = run_isolated({*env("GALANTIS_SEARCH_THUMBNAILER"), "appimage-icon", "64"}, in, out,
+                                                        std::chrono::milliseconds(5000));
+            ::close(in);
+            ::close(out);
+            CHECK(code && (*code == 0 || *code == 1));
+        }
+    }
 }
 
 void test_filter_before_limit_and_preview()
@@ -1772,6 +1908,7 @@ int main()
     test_indexer_and_search();
     test_desktop_parsing_and_engine();
     test_reef_bundles();
+    test_appimages();
     test_filter_before_limit_and_preview();
     test_quick_key_and_draft();
     test_action_catalog();

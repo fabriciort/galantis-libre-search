@@ -451,7 +451,11 @@ void test_open_panel_follows_the_mode()
         for (const bool dark : modes) {
             child.send(obj({{"op", "theme"}, {"dark", dark}}));
             child.send(obj({{"op", "frame"}, {"time", 100000}, {"path", path}}));
-            CHECK(child.mustRead()["saved"].toBool());
+            // The search for the text may be asked before or after the frame.
+            Json reply = child.mustRead();
+            if (reply["op"].toString() == "query")
+                reply = child.mustRead();
+            CHECK(reply["saved"].toBool());
         }
         child.closeInput();
         CHECK_EQ(child.wait(), 0);
