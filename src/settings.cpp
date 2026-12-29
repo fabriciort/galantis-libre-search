@@ -14,6 +14,7 @@
 #include "core/shortcuts.h"
 #include "core/text.h"
 #include "core/thumbs.h"
+#include "core/update.h"
 #include "glass.h"
 #include "system_theme.h"
 
@@ -23,6 +24,7 @@
 #include <ui/application.h>
 #include <ui/button.h>
 #include <ui/canvas_2d.h>
+#include <ui/check_box.h>
 #include <ui/combo_box.h>
 #include <ui/dialog_window.h>
 #include <ui/event.h>
@@ -223,7 +225,8 @@ std::string vacuumError(const std::string& code)
     return tr("Try again in a moment.");
 }
 
-constexpr int kActionsIcon = 6; // not a section: used by the style previews
+constexpr int kUpdates = 6; // the section of the updates
+constexpr int kActionsIcon = 7; // not a section: used by the style previews
 void drawNavIcon(Painter& p, int index, PointF center, Color color, double size = 16.0)
 {
     const double s = size / 24.0;
@@ -271,6 +274,19 @@ void drawNavIcon(Painter& p, int index, PointF center, Color color, double size 
         g.moveTo(11 * s, 10 * s); g.lineTo(13 * s, 10 * s);
         g.moveTo(15 * s, 10 * s); g.lineTo(17 * s, 10 * s);
         g.moveTo(7.5 * s, 14 * s); g.lineTo(16.5 * s, 14 * s);
+        break;
+    case kUpdates: // Atualizações (arrow into a tray)
+        g.moveTo(12 * s, 3.6 * s);
+        g.lineTo(12 * s, 14.6 * s);
+        g.moveTo(7.6 * s, 10.4 * s);
+        g.lineTo(12 * s, 14.8 * s);
+        g.lineTo(16.4 * s, 10.4 * s);
+        g.moveTo(4 * s, 15.4 * s);
+        g.lineTo(4 * s, 17.4 * s);
+        g.quadTo(4 * s, 20 * s, 6.6 * s, 20 * s);
+        g.lineTo(17.4 * s, 20 * s);
+        g.quadTo(20 * s, 20 * s, 20 * s, 17.4 * s);
+        g.lineTo(20 * s, 15.4 * s);
         break;
     case kActionsIcon: // stacked diamonds
         g.moveTo(10.8 * s, 3.9 * s);
@@ -338,7 +354,7 @@ struct SectionInfo {
     const char* keywords; // the filter takes English and Portuguese in any language
 };
 
-constexpr std::array<SectionInfo, 6> kSections = {{
+constexpr std::array<SectionInfo, 7> kSections = {{
     {"aparencia", trNoop("Appearance"), trNoop("Choose the style, the theme and the strength of the blur."),
      trNoop("Appearance section"),
      "aparência aparencia estilo tema escuro claro desfoque tingimento dock transparência transparencia vidro elegante moderno idioma "
@@ -363,7 +379,17 @@ constexpr std::array<SectionInfo, 6> kSections = {{
      trNoop("Privacy section"),
      "privacidade histórico historico buscas limpar aprendizado sugestões sugestoes zerar otimizar "
      "privacy history searches clear learning suggestions reset optimize"},
+    {"atualizacoes", trNoop("Updates"), trNoop("Choose how new versions arrive and see what changed."),
+     trNoop("Updates section"),
+     "atualizações atualizacoes atualizar versão versao nova novidades baixar automático automatico "
+     "updates update version new news download automatic"},
 }};
+
+// An edition without the key of its releases has nothing to show in Updates.
+bool sectionExists(size_t index)
+{
+    return static_cast<int>(index) != kUpdates || search_core::updates_available();
+}
 
 bool isDarkUi() { return Theme::current().darkMode; }
 Color uiInk() { return isDarkUi() ? Color::rgb(0xffffff) : Color::rgb(0x16181d); }
@@ -1283,6 +1309,7 @@ public:
         // The quick keys also list the actions of galantis-libre-actions.
         m_actionCatalog.refresh(std::chrono::seconds(0));
         filterNav();
+        m_updateTimer.onTimeout = [this] { showUpdateState(); };
         m_actionTimer.onTimeout = [this] {
             if (!m_actionCatalog.refresh(std::chrono::seconds(30)))
                 return;
@@ -1294,7 +1321,7 @@ public:
 
         int startIdx = 0;
         for (size_t i = 0; i < kSections.size(); ++i) {
-            if (initialSection == kSections[i].key)
+            if (initialSection == kSections[i].key && sectionExists(i))
                 startIdx = static_cast<int>(i);
         }
 
@@ -1633,6 +1660,9 @@ private:
         case 5:
             next.save_search_history = m_defaults.save_search_history;
             break;
+        case kUpdates:
+            next.updates = m_defaults.updates;
+            break;
         }
         if (commitConfigChange(next, kSections[m_section].change, true, m_section == 2)) {
             rebuildSection();
@@ -1645,7 +1675,7 @@ private:
         const std::string q = search_core::casefold(search_core::strip(m_searchField->text()));
         int firstMatch = -1;
         for (size_t i = 0; i < kSections.size(); ++i) {
-            const bool match = (q.empty()
+            const bool match = sectionExists(i) && (q.empty()
                     || search_core::casefold(tr(kSections[i].title)).find(q) != std::string::npos
                     || search_core::casefold(kSections[i].keywords).find(q) != std::string::npos);
             m_navItems[i]->setVisible(match);
@@ -1670,6 +1700,10 @@ private:
         layout();
         if (m_section == 2)
             refreshIndexStatus();
+        if (m_section == kUpdates && !m_headless)
+            m_updateTimer.start(500ms);
+        else
+            m_updateTimer.stop();
     }
 
     void openConfirmDialog(std::string title, std::string body, std::string confirmText,
@@ -1776,6 +1810,7 @@ private:
         m_idxBar = nullptr;
         m_reindexBtn = nullptr;
         m_vacuumBtn = nullptr;
+        m_updateWidgets = {};
 
         auto* content = m_scroll->setContent<SettingsContentView>();
         switch (m_section) {
@@ -1784,6 +1819,7 @@ private:
         case 2: buildFiles(content); break;
         case 3: buildClipboard(content); break;
         case 4: buildShortcuts(content); break;
+        case kUpdates: buildUpdates(content); break;
         default: buildPrivacy(content); break;
         }
         content->requestLayout();
@@ -2822,6 +2858,131 @@ private:
         };
     }
 
+    // ---------- Section 6: Atualizações ----------
+    void buildUpdates(SettingsContentView* root)
+    {
+        auto* card = root->addChild<CardBox>();
+        auto* icon = card->addChild<ThemeIcon>(search_core::kPackage, 48);
+        auto* name = card->addChild<Label>(std::string(search_core::kProductName) + " " + search_core::kVersion);
+        name->setFontSize(14.5); name->setWeight(650); name->setColor(uiInk().withAlpha(0.95));
+        auto* state = card->addChild<Label>("");
+        state->setFontSize(11.8); state->setColor(uiMuted()); state->setWrap(true);
+        auto* act = card->addChild<PillButton>("", PillButton::Tone::Primary);
+        auto* bar = card->addChild<ProgressBar>();
+        bar->setIndeterminate(true);
+        bar->setVisible(false);
+        m_updateWidgets = {state, act, bar};
+
+        auto* modes = root->addChild<CardBox>();
+        auto* modesH = makeCardHeading(modes, tr("NEW VERSIONS"));
+        struct Mode { const char* key; RadioButton* button; Label* about; };
+        std::vector<Mode> rows;
+        m_updateModes = std::make_unique<ButtonGroup>();
+        const auto mode = [&](const char* key, const std::string& title, const std::string& about) {
+            auto* button = modes->addChild<RadioButton>(title);
+            button->setGroup(m_updateModes.get());
+            button->setChecked(m_config.updates == key);
+            auto* text = modes->addChild<Label>(about);
+            text->setFontSize(11.2); text->setColor(uiMuted()); text->setWrap(true);
+            rows.push_back({key, button, text});
+        };
+        mode("auto", tr("Install automatically"),
+             tr("Downloads and installs by itself, when you are not using Search, and then shows what is new."));
+        mode("download", tr("Download and ask"),
+             tr("Downloads by itself, shows what is new and installs when you choose."));
+        mode("off", tr("Do not look for updates"), tr("Nothing is checked. You can still check here when you want."));
+        for (const Mode& row : rows) {
+            row.button->onToggled = [this, key = row.key](bool on) {
+                if (!on || m_config.updates == key)
+                    return;
+                SearchConfig next = m_config;
+                next.updates = key;
+                commitConfigChange(next, trNoop("updates"));
+            };
+        }
+
+        auto* note = root->addChild<Label>(
+            tr("Search checks once a day on GitHub, without sending anything about you. A new version is only installed "
+               "with the signature of the project, and the previous one comes back if it does not open."));
+        note->setFontSize(11.4); note->setColor(uiMuted()); note->setWrap(true);
+
+        root->onLayout = [=, this] {
+            const double w = std::max(260.0, root->geometry().width - 12);
+            double y = 4;
+            const double button = act->sizeHint().width;
+            const double text = w - 80 - 16 - (act->isVisible() ? button + 16 : 0);
+            icon->setGeometry({16, 16, 48, 48});
+            name->setGeometry({80, 17, text, 22});
+            const double lines = std::ceil(state->heightForWidth(text));
+            state->setGeometry({80, 41, text, lines});
+            const double height = std::max(80.0, 41 + lines + 14) + (bar->isVisible() ? 12 : 0);
+            act->setGeometry({w - 16 - button, 25, button, 30});
+            bar->setGeometry({80, height - 18, w - 96, 4});
+            card->setGeometry({4, y, w, height});
+            y += height + 12;
+
+            modesH->setGeometry({16, 12, w - 32, 16});
+            double at = 36;
+            for (const Mode& row : rows) {
+                row.button->setGeometry({12, at, w - 28, 24});
+                const double about = std::ceil(row.about->heightForWidth(w - 61));
+                row.about->setGeometry({45, at + 24, w - 61, about});
+                at += 24 + about + 12;
+            }
+            modes->setGeometry({4, y, w, at + 2});
+            y += at + 14;
+            const double noteH = std::ceil(note->heightForWidth(w - 16));
+            note->setGeometry({8, y, w - 8, noteH});
+            root->setDesiredHeight(y + noteH + 12);
+        };
+        showUpdateState();
+    }
+
+    // What the update program wrote last, in words, and what can be done now.
+    void showUpdateState()
+    {
+        const auto& [label, act, bar] = m_updateWidgets;
+        if (!label)
+            return;
+        const auto state = search_core::UpdateState::load();
+        const bool working = state.phase == "checking" || state.phase == "downloading" || state.phase == "installing";
+        const bool ready = state.phase == "ready" && search_core::is_newer(state.version, search_core::kVersion);
+        std::string text;
+        if (state.phase == "checking")
+            text = tr("Looking for a new version…");
+        else if (state.phase == "downloading")
+            text = format(tr("Downloading version {version}…"), {{"version", state.version}});
+        else if (state.phase == "installing")
+            text = format(tr("Installing version {version}…"), {{"version", state.version}});
+        else if (ready)
+            text = format(tr("Version {version} is ready to be installed."), {{"version", state.version}});
+        else if (state.phase == "failed")
+            text = search_core::update_error(state.error);
+        else if (state.checked > 0)
+            text = format(tr("This is the latest version. Checked: {when}."),
+                          {{"when", search_core::format_moment(static_cast<std::time_t>(state.checked))}});
+        else
+            text = tr("No check was made yet.");
+        if (ready && !state.error.empty())
+            text += " " + search_core::update_error(state.error);
+        const std::string action = ready ? tr("See What’s New") : tr("Check Now");
+        if (label->text() == text && act->isVisible() != working && m_updateAction == action)
+            return;
+        m_updateAction = action;
+        label->setText(text);
+        act->setText(action);
+        act->setVisible(!working);
+        bar->setVisible(working);
+        act->onClicked = [this, ready] {
+            const std::string folder = search_core::kProgramFolder;
+            if (!m_headless)
+                search_core::spawn_detached(ready ? search_core::Argv{folder + "/update-window"}
+                                                  : search_core::Argv{folder + "/update", "--check"});
+        };
+        if (auto* content = m_scroll->contentView())
+            content->requestLayout();
+    }
+
     // ---------- Section 5: Privacidade ----------
     void buildPrivacy(SettingsContentView* root)
     {
@@ -2996,6 +3157,15 @@ private:
     search_core::ActionCatalog m_actionCatalog;
     base::Timer m_pollTimer;
     base::Timer m_actionTimer;
+    base::Timer m_updateTimer; // follows the update program while its section is open
+    struct UpdateWidgets {
+        Label* state = nullptr;
+        PillButton* act = nullptr;
+        ProgressBar* bar = nullptr;
+    };
+    UpdateWidgets m_updateWidgets;
+    std::unique_ptr<ButtonGroup> m_updateModes;
+    std::string m_updateAction;
     base::Timer m_languageTimer;
     std::string m_shownLanguage;
     Toast m_toast;
@@ -3077,7 +3247,10 @@ int main(int argc, char** argv)
     if (!renderDir.empty()) {
         std::error_code ec;
         std::filesystem::create_directories(renderDir, ec);
-        for (const auto& info : kSections) {
+        for (size_t i = 0; i < kSections.size(); ++i) {
+            const SectionInfo& info = kSections[i];
+            if (!sectionExists(i))
+                continue;
             root->selectSectionByKey(info.key);
             window.show();
             auto frame = window.grab(100000000);

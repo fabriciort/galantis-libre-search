@@ -1,0 +1,13 @@
+[Unit]
+Description=@GALANTIS_SEARCH_PRODUCT@ updates
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/@GALANTIS_SEARCH_PACKAGE@/update
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+LimitCORE=0
+TimeoutStartSec=1h
+# The window with the news stays open when the check ends.
+KillMode=process

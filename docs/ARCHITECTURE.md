@@ -13,6 +13,9 @@ shortcut / command line ──IPC──> galantis-libre-search (resident) ──
 | `overlay` | draws the pill, the cards and the preview; searches nothing | `src/overlay.cpp`, `src/elegant_panel.cpp`, `src/glass.cpp` |
 | `permission` | the window that asks whether an AppImage may open, gives the permission and opens it | `src/permission.cpp`, `src/permission_view.h`, `appimage_launch` |
 | `settings` | the Search Preferences window | `src/settings.cpp`, `src/glass.cpp` |
+| `update` | looks for a new version, downloads it and starts its installation; a `systemd --user` timer runs it ([steps](#updates)) | `main_update`, `update`, `release` |
+| `update-install` | the only program that runs as root: checks and installs a downloaded version ([limits](SECURITY.md#updates)) | `main_update_install`, `update_install` |
+| `update-window` | the window that presents a new version | `src/update_window.cpp`, `src/update_view.h` |
 | `galantis-libre-searchd` | index, `inotify` and thumbnail queue; a `systemd --user` service | `daemon`, `indexer`, `thumbs` |
 | `/usr/lib/galantis-libre-search/thumbnailer` | reads an image, an application icon, an AppImage, a PDF or a text away from everything else ([limits](SECURITY.md#thumbnails-and-preview)) | `main_thumbnailer`, `appimage`, `isolated`, `preview` |
 | `galantis-libre-actions` (optional) | runs custom actions and actions with fields ([contract](#actions-and-galantis-libre-actions)) | another project; here, only `action_service` |
@@ -26,7 +29,7 @@ The product name and the package identifier are the CMake options `GALANTIS_SEAR
 
 - One JSON message per line. The resident talks to the overlay through standard input and output.
 - The sockets are in `$XDG_RUNTIME_DIR`: `galantis-libre-search-ui.sock`, `galantis-libre-search-daemon.sock` and `galantis-libre-search-settings.sock`.
-- The resident accepts `op`: `show`, `toggle`, `close`, `reset`, `reload_config`, `reload_quick_keys`, `clear_history`, `prune_clipboard`.
+- The resident accepts `op`: `show`, `toggle`, `close`, `reset`, `idle`, `reload_config`, `reload_quick_keys`, `clear_history`, `prune_clipboard`.
 - The daemon accepts `cmd`: `ping`, `status`, `reindex`, `reload_config`, `thumb`, `prune_clipboard`, `clear_clipboard`, `vacuum`.
 - The access rules are in [SECURITY.md](SECURITY.md).
 
@@ -36,6 +39,19 @@ The product name and the package identifier are the CMake options `GALANTIS_SEAR
 - Names and pieces of text go to an FTS5 table. PDFs and binaries are indexed by name only.
 - The order combines similarity, usage, recency, time of day and earlier choices. Calculations and conversions come first.
 - `plocate`, when installed, completes searches by name that have few results.
+
+## Updates
+
+A release on GitHub has the package, `update.json` (version, hash of the package, news and pictures) and `update.json.sig`, its signature. How to make them is in [CONTRIBUTING.md](../CONTRIBUTING.md#releasing-a-version).
+
+1. The timer starts `update` 3 minutes after the session and then every hour. It checks once every 24 hours; without internet, it tries again in the next hour.
+2. A newer version is downloaded to the cache, with its pictures and with the package of the installed version, for the way back.
+3. With `download`, `update-window` presents it, at most once a day. With `auto`, it is installed when the panel has not been used for 2 minutes, and the window then shows what changed.
+4. `update --install` calls `update-install` through `pkexec`. It checks everything again on a copy that only root can change, simulates the installation, installs, and starts the command and the interface to see if they open. If they do not, the previous package is installed again.
+
+`update` writes how far it went in `update-state.json`, and the preferences and the window read it. Only one runs at a time.
+
+The updates exist only in a build with `GALANTIS_SEARCH_UPDATE_KEY`, the public key, and `GALANTIS_SEARCH_RELEASES`, the address. Without the key, the package has no timer, no program that runs as root and no Updates section.
 
 ## Languages
 
@@ -64,6 +80,7 @@ Known limits with Chinese, Japanese and Korean:
 | `galantis-libre-search --bind` / `--unbind` | registers / removes the global shortcut |
 | `galantis-libre-search --release-shortcut` | removes only the shortcut that Search created (used on uninstall) |
 | `galantis-libre-search --reset-position` | goes back to the default place |
+| `galantis-libre-search --version` | shows the installed version |
 | `galantis-libre-search --migrate` | copies the data of `cutefish-search` |
 | `galantis-libre-search 'galantis-libre-search://search?q=note&mode=files'` | opens with text and mode |
 
@@ -78,6 +95,8 @@ Known limits with Chinese, Japanese and Korean:
 | `~/.local/share/galantis-libre-search/index.db` | file index |
 | `~/.local/share/galantis-libre-search/state.db` | usage, search history, quick keys and allowed AppImages |
 | `~/.local/share/galantis-libre-search/clipboard.db` | copied items, only when there is no system history |
+| `~/.local/share/galantis-libre-search/update-state.json` | last check, version that is ready and version to skip |
+| `~/.cache/galantis-libre-search/updates` | the version that was downloaded, its pictures and the package of the installed one |
 | `~/.cache/galantis-libre-search/thumbs` | thumbnails |
 | `~/.cache/galantis-libre-search/app-icons` | icons of Reef applications and AppImages, in 32, 64 and 128 px, and the shortcut inside each AppImage |
 
@@ -101,6 +120,7 @@ Known limits with Chinese, Japanese and Korean:
 | `max_indexed_files` | `120000` | from 1,000 to 500,000 |
 | `enable_plocate_fallback`, `enable_reef_apps` | `true` | extra sources |
 | `appimage_action` | `open` | what `Enter` does with an allowed AppImage: `open` or `ask` |
+| `updates` | `download` | new versions: `auto` installs, `download` downloads and asks, `off` does not look for them |
 | `enable_clipboard_history`, `max_clipboard_items` | `true`, `200` | clipboard, from 20 to 1,000 |
 | `enable_web_search`, `web_search_url` | `true`, DuckDuckGo | the URL must contain `{query}` |
 | `enable_dictionary_online` | `true` | online dictionary |
@@ -177,6 +197,8 @@ ctest --test-dir build --output-on-failure
 | `language` | choice of language, fallback, plurals, numbers, dates, filters in both languages |
 | `search` | calculation, configuration, index, ranking, filters, IPC, actions with a fake service, migration |
 | `native` | clipboard, `inotify`, overlay protocol |
+| `update` | signature and limits of a release, checks, state, installation and the way back, with a fake network and a fake `apt` |
+| `update_window` | pages, answers and installation in the window of the news |
 | `elegant` | springs, geometry and navigation of the Elegant style; input method in both styles |
 
 `native` and `elegant` open the overlay without a screen; its path comes from `GALANTIS_SEARCH_OVERLAY`. `packaging/` holds the templates of the package.

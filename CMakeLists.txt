@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(search VERSION 0.6.2 LANGUAGES CXX)
+project(search VERSION 0.6.3 LANGUAGES CXX)
 
 # The identity of this edition. Everything that carries a name comes from these
 # two and from the version above: code, services, menu entry and package.
@@ -9,7 +9,18 @@ if(NOT GALANTIS_SEARCH_PACKAGE MATCHES "^[a-z][a-z0-9-]+$")
     message(FATAL_ERROR "GALANTIS_SEARCH_PACKAGE accepts only lowercase letters, digits and hyphens")
 endif()
 
+# Where the releases are, and the public key (64 hexadecimal digits) that signs
+# them. Without the key, this edition does not look for updates.
+set(GALANTIS_SEARCH_RELEASES "https://github.com/fabriciort/${GALANTIS_SEARCH_PACKAGE}/releases"
+    CACHE STRING "Address of the releases")
+set(GALANTIS_SEARCH_UPDATE_KEY "3b116fb304129a30d15dc24d8406319365bb01ef41f9b6389c508fd44dadf165"
+    CACHE STRING "Public key of the releases")
+if(NOT GALANTIS_SEARCH_UPDATE_KEY MATCHES "^([0-9a-f]*)$")
+    message(FATAL_ERROR "GALANTIS_SEARCH_UPDATE_KEY accepts only lowercase hexadecimal digits")
+endif()
+
 find_package(CutefishToolkit CONFIG REQUIRED)
+find_package(OpenSSL 3 REQUIRED COMPONENTS Crypto)
 find_package(Threads REQUIRED)
 find_package(LibLZMA REQUIRED)
 find_package(PkgConfig REQUIRED)
@@ -91,7 +102,10 @@ add_library(search_core STATIC
     src/core/sha256.cpp
     src/core/shortcuts.cpp
     src/core/sqlite.cpp
+    src/core/release.cpp
     src/core/thumbs.cpp
+    src/core/update.cpp
+    src/core/update_install.cpp
     src/core/url.cpp
     src/core/xml.cpp
 )
@@ -104,6 +118,7 @@ target_link_libraries(search_core PUBLIC
     search_i18n
     Cutefish::Toolkit
     PkgConfig::SQLite3
+    OpenSSL::Crypto
     Threads::Threads
 )
 
@@ -133,6 +148,22 @@ add_executable(permission src/permission.cpp src/glass.cpp)
 target_compile_features(permission PRIVATE cxx_std_20)
 target_compile_options(permission PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(permission PRIVATE search_core)
+
+# The window that presents a new version.
+add_executable(update-window src/update_window.cpp src/glass.cpp)
+target_compile_features(update-window PRIVATE cxx_std_20)
+target_compile_options(update-window PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(update-window PRIVATE search_core)
+
+# Updates: the program of the user, and the one of root, which only needs a few
+# libraries.
+add_executable(update src/core/main_update.cpp)
+target_compile_options(update PRIVATE -Wall -Wextra -Wpedantic -Werror)
+target_link_libraries(update PRIVATE search_core)
+add_executable(update-install src/core/main_update_install.cpp)
+target_compile_options(update-install PRIVATE -Wall -Wextra -Wpedantic -Werror)
+target_link_options(update-install PRIVATE -Wl,--as-needed)
+target_link_libraries(update-install PRIVATE search_core)
 
 # Reads untrusted images, PDFs and AppImages for the daemon, isolated from everything else.
 add_executable(thumbnailer src/core/main_thumbnailer.cpp src/core/appimage.cpp)
@@ -167,6 +198,14 @@ foreach(name ui migrate)
     configure_file(packaging/systemd/${name}.service.in
         ${package_tree}/usr/lib/systemd/user/${GALANTIS_SEARCH_PACKAGE}-${name}.service @ONLY)
 endforeach()
+if(GALANTIS_SEARCH_UPDATE_KEY)
+    foreach(kind service timer)
+        configure_file(packaging/systemd/update.${kind}.in
+            ${package_tree}/usr/lib/systemd/user/${GALANTIS_SEARCH_PACKAGE}-update.${kind} @ONLY)
+    endforeach()
+    configure_file(packaging/polkit/update.policy.in
+        ${package_tree}/usr/share/polkit-1/actions/io.github.fabriciort.${GALANTIS_SEARCH_PACKAGE}.policy @ONLY)
+endif()
 configure_file(packaging/icons/search.svg
     ${package_tree}/usr/share/icons/hicolor/scalable/apps/${GALANTIS_SEARCH_PACKAGE}.svg COPYONLY)
 foreach(size 16 22 24 32 48 64 96 128 256 512)
@@ -227,7 +266,12 @@ add_executable(build_deb tools/build_deb.cpp)
 target_compile_options(build_deb PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_link_libraries(build_deb PRIVATE LibLZMA::LibLZMA)
 
-foreach(test_name search language native elegant permission)
+# The news of a release, for the installed copies.
+add_executable(make_update tools/make_update.cpp)
+target_compile_options(make_update PRIVATE -Wall -Wextra -Wpedantic -Werror)
+target_link_libraries(make_update PRIVATE search_core)
+
+foreach(test_name search language native elegant permission update update_window)
     add_executable(test_${test_name} tests/test_${test_name}.cpp)
     target_include_directories(test_${test_name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
     target_compile_options(test_${test_name} PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -244,9 +288,9 @@ set_tests_properties(search PROPERTIES
     ENVIRONMENT "GALANTIS_SEARCH_THUMBNAILER=$<TARGET_FILE:thumbnailer>"
     TIMEOUT 180)
 # The same language on every computer; the tests choose the others themselves.
-set_property(TEST search language native elegant permission APPEND PROPERTY ENVIRONMENT
+set_property(TEST search language native elegant permission update update_window APPEND PROPERTY ENVIRONMENT
     "LANG=en_US.UTF-8" "LC_ALL=" "LANGUAGE=en_US" "GALANTIS_SEARCH_LOCALE_DIR=${GALANTIS_SEARCH_RUN_LOCALE}")
 if(GALANTIS_SEARCH_SANITIZE)
-    set_property(TEST search language native elegant permission APPEND PROPERTY ENVIRONMENT
+    set_property(TEST search language native elegant permission update update_window APPEND PROPERTY ENVIRONMENT
         "LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/tests/lsan.supp:print_suppressions=0")
 endif()

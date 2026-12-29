@@ -124,6 +124,7 @@ Json config_to_json(const SearchConfig& cfg)
     root.insert("enable_dictionary_online", cfg.enable_dictionary_online);
     root.insert("enable_reef_apps", cfg.enable_reef_apps);
     root.insert("appimage_action", cfg.appimage_action);
+    root.insert("updates", cfg.updates);
     root.insert("apps_view_mode", cfg.apps_view_mode);
     root.insert("max_results_per_category", cfg.max_results_per_category);
     return root;
@@ -205,6 +206,10 @@ void assign_field(SearchConfig& cfg, const std::string& key, const Json& value)
         set_string(cfg.appimage_action);
         if (cfg.appimage_action != "open" && cfg.appimage_action != "ask")
             cfg.appimage_action = "open";
+    } else if (key == "updates") {
+        set_string(cfg.updates);
+        if (cfg.updates != "auto" && cfg.updates != "off")
+            cfg.updates = "download";
     } else if (key == "apps_view_mode") {
         set_string(cfg.apps_view_mode);
         if (cfg.apps_view_mode != "grid" && cfg.apps_view_mode != "list")

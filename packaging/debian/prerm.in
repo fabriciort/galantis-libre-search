@@ -18,9 +18,9 @@ if [ "$1" = "remove" ]; then
             timeout 15 runuser -u "$USER_NAME" -- env HOME="$USER_HOME" XDG_RUNTIME_DIR="$RUNTIME" "$@"
         }
         # Closed first: the resident registers the shortcut when it starts.
-        as_user systemctl --user stop @GALANTIS_SEARCH_PACKAGE@-ui.service @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
+        as_user systemctl --user stop @GALANTIS_SEARCH_PACKAGE@-update.timer @GALANTIS_SEARCH_PACKAGE@-ui.service @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
         pkill -u "$USER_UID" -f '^/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --background' >/dev/null 2>&1 || true
-        pkill -u "$USER_UID" -f '^/usr/lib/@GALANTIS_SEARCH_PACKAGE@/(overlay|settings|permission)' >/dev/null 2>&1 || true
+        pkill -u "$USER_UID" -f '^/usr/lib/@GALANTIS_SEARCH_PACKAGE@/(overlay|settings|permission|update-window)' >/dev/null 2>&1 || true
         # The shortcut lives in the compositor's configuration: without this, it
         # would keep pointing to a command that no longer exists.
         if ! as_user /usr/bin/@GALANTIS_SEARCH_PACKAGE@ --release-shortcut >/dev/null 2>&1; then
@@ -29,6 +29,7 @@ if [ "$1" = "remove" ]; then
         fi
     done
     if command -v systemctl >/dev/null 2>&1; then
+        systemctl --global disable @GALANTIS_SEARCH_PACKAGE@-update.timer >/dev/null 2>&1 || true
         systemctl --global disable @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
     fi
 fi

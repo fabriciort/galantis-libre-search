@@ -22,6 +22,7 @@ Use o atalho, digite e abra aplicativos, arquivos, ações do sistema e itens co
 - **Ações:** bloquear a tela, capturar a tela, esvaziar a lixeira e outras.
 - **Área de transferência:** encontre e reutilize o que você copiou.
 - **Calculadora:** contas, conversão de unidades e dicionário.
+- **Atualizações:** as novas versões são baixadas e apresentadas em uma janela com o que mudou. Elas também podem ser instaladas automaticamente, ou não ser procuradas.
 
 <p align="center">
   <img src="docs/images/reef.pt-BR.png" width="527" alt="Ghostty e Rex, dois aplicativos do macOS instalados pelo Reef, nos resultados da busca">
@@ -39,7 +40,11 @@ Use o atalho, digite e abra aplicativos, arquivos, ações do sistema e itens co
   <img src="docs/images/appimage-list.pt-BR.png" width="620" alt="A lista dos AppImages permitidos nas preferências, cada um com o ícone, o lugar e um botão para remover">
 </p>
 
-O índice e o histórico ficam no seu computador. O dicionário on-line e a busca na web só usam a internet quando você pede, e ambos podem ser desativados. Veja [Segurança e privacidade](docs/SECURITY.md) (em inglês).
+<p align="center">
+  <img src="docs/images/update-window.pt-BR.png" width="600" alt="A janela que apresenta uma nova versão, com uma imagem, o que mudou e o botão de atualizar">
+</p>
+
+O índice e o histórico ficam no seu computador. O dicionário on-line e a busca na web só usam a internet quando você pede, e uma nova versão é procurada uma vez por dia. Tudo isso pode ser desativado. Veja [Segurança e privacidade](docs/SECURITY.md) (em inglês).
 
 ## Requisitos
 
@@ -50,10 +55,10 @@ Feita para o CutefishOS. Também funciona no Debian 13 (amd64) em uma sessão Wa
 Baixe o `.deb` em [Releases](https://github.com/fabriciort/galantis-libre-search/releases) e, na mesma pasta, execute:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.2_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.3_amd64.deb
 ```
 
-Saia da sessão, entre de novo e pressione `Super+Espaço`.
+Saia da sessão, entre de novo e pressione `Super+Espaço`. As próximas versões chegam pela própria busca.
 
 ## Atalhos
 
@@ -77,7 +82,7 @@ O estilo, o idioma, as pastas e o atalho global podem ser alterados em **Prefer�
 
 ```bash
 sudo apt install cutefish-toolkit cutefish-core cmake g++ gettext pkg-config \
-  libsqlite3-dev libsquashfs-dev liblzma-dev libegl-dev libgles-dev fonts-inter media-types
+  libsqlite3-dev libsquashfs-dev libssl-dev liblzma-dev libegl-dev libgles-dev fonts-inter media-types
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 ctest --test-dir build --output-on-failure

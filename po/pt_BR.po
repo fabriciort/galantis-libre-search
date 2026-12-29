@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-29 18:35-0300\n"
+"POT-Creation-Date: 2026-12-29 19:10-0300\n"
 "PO-Revision-Date: 2026-12-22 22:28-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -808,6 +808,38 @@ msgstr "Use pelo menos uma tecla modificadora (Super, Ctrl ou Alt)."
 msgid "another system shortcut"
 msgstr "outro atalho do sistema"
 
+#: src/core/update.cpp
+msgid "The updates could not be reached. Check the internet connection and try again."
+msgstr "Não foi possível consultar as atualizações. Confira a conexão com a internet e tente de novo."
+
+#: src/core/update.cpp
+msgid "The new version could not be confirmed as authentic, and was not installed. Try again later."
+msgstr "Não foi possível confirmar que a nova versão é autêntica, e ela não foi instalada. Tente de novo mais tarde."
+
+#: src/core/update.cpp
+msgid "The new version could not be downloaded. Check the internet connection and the free disk space."
+msgstr "Não foi possível baixar a nova versão. Confira a conexão com a internet e o espaço livre em disco."
+
+#: src/core/update.cpp
+msgid "Another program is installing software. Try again when it finishes."
+msgstr "Outro programa está instalando aplicativos. Tente de novo quando ele terminar."
+
+#: src/core/update.cpp
+msgid "The new version needs something that this system does not have yet. Update the system and try again."
+msgstr "A nova versão precisa de algo que este sistema ainda não tem. Atualize o sistema e tente de novo."
+
+#: src/core/update.cpp
+msgid "The installation was not authorized. Nothing was changed."
+msgstr "A instalação não foi autorizada. Nada foi alterado."
+
+#: src/core/update.cpp
+msgid "The new version did not open, so the previous one was put back."
+msgstr "A nova versão não abriu, então a anterior foi colocada de volta."
+
+#: src/core/update.cpp
+msgid "The new version could not be installed. Try again later."
+msgstr "Não foi possível instalar a nova versão. Tente de novo mais tarde."
+
 #: src/elegant_panel.cpp src/overlay.cpp src/settings.cpp
 msgid "Search"
 msgstr "Busca"
@@ -1047,7 +1079,7 @@ msgstr "Não abrir"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/permission_view.h
+#: src/permission_view.h src/update_view.h
 msgid "Close"
 msgstr "Fechar"
 
@@ -1187,6 +1219,18 @@ msgstr "Veja o que fica neste computador e limpe dados quando quiser."
 #: src/settings.cpp
 msgid "Privacy section"
 msgstr "seção Privacidade"
+
+#: src/settings.cpp
+msgid "Updates"
+msgstr "Atualizações"
+
+#: src/settings.cpp
+msgid "Choose how new versions arrive and see what changed."
+msgstr "Escolha como as novas versões chegam e veja o que mudou."
+
+#: src/settings.cpp
+msgid "Updates section"
+msgstr "seção Atualizações"
 
 #: src/settings.cpp
 msgid "Filter options…"
@@ -1865,6 +1909,78 @@ msgid "Quick key saved"
 msgstr "Tecla rápida salva"
 
 #: src/settings.cpp
+msgid "NEW VERSIONS"
+msgstr "NOVAS VERSÕES"
+
+#: src/settings.cpp
+msgid "Install automatically"
+msgstr "Instalar automaticamente"
+
+#: src/settings.cpp
+msgid "Downloads and installs by itself, when you are not using Search, and then shows what is new."
+msgstr "Baixa e instala sozinho, quando você não está usando a busca, e depois mostra as novidades."
+
+#: src/settings.cpp
+msgid "Download and ask"
+msgstr "Baixar e perguntar"
+
+#: src/settings.cpp
+msgid "Downloads by itself, shows what is new and installs when you choose."
+msgstr "Baixa sozinho, mostra as novidades e instala quando você escolher."
+
+#: src/settings.cpp
+msgid "Do not look for updates"
+msgstr "Não procurar atualizações"
+
+#: src/settings.cpp
+msgid "Nothing is checked. You can still check here when you want."
+msgstr "Nada é verificado. Você ainda pode verificar aqui quando quiser."
+
+#: src/settings.cpp
+msgid "updates"
+msgstr "atualizações"
+
+#: src/settings.cpp
+msgid "Search checks once a day on GitHub, without sending anything about you. A new version is only installed with the signature of the project, and the previous one comes back if it does not open."
+msgstr "A verificação é feita uma vez por dia no GitHub, sem enviar nada sobre você. Uma nova versão só é instalada com a assinatura do projeto, e a anterior volta se ela não abrir."
+
+#: src/settings.cpp
+msgid "Looking for a new version…"
+msgstr "Procurando uma nova versão…"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Downloading version {version}…"
+msgstr "Baixando a versão {version}…"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Installing version {version}…"
+msgstr "Instalando a versão {version}…"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Version {version} is ready to be installed."
+msgstr "A versão {version} está pronta para ser instalada."
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "This is the latest version. Checked: {when}."
+msgstr "Esta é a versão mais recente. Verificado: {when}."
+
+#: src/settings.cpp
+msgid "No check was made yet."
+msgstr "Nenhuma verificação foi feita ainda."
+
+#: src/settings.cpp
+msgid "See What’s New"
+msgstr "Ver novidades"
+
+#: src/settings.cpp
+msgid "Check Now"
+msgstr "Verificar agora"
+
+#: src/settings.cpp
 msgid "HOW YOUR DATA IS HANDLED"
 msgstr "COMO SEUS DADOS SÃO TRATADOS"
 
@@ -1979,6 +2095,77 @@ msgstr "Armazenamento otimizado"
 #: src/settings.cpp
 msgid "The search service did not respond."
 msgstr "O serviço de busca não respondeu."
+
+#: src/update_view.h
+msgid "New"
+msgstr "Novo"
+
+#: src/update_view.h
+msgid "Improved"
+msgstr "Melhorado"
+
+#: src/update_view.h
+msgid "Fixed"
+msgstr "Corrigido"
+
+#: src/update_view.h
+msgid "In this version"
+msgstr "Nesta versão"
+
+#: src/update_view.h
+msgid "Also in this version"
+msgstr "Também nesta versão"
+
+#: src/update_view.h
+msgid "See all changes"
+msgstr "Ver todas as mudanças"
+
+#: src/update_view.h
+msgid "Later"
+msgstr "Depois"
+
+#: src/update_view.h
+msgid "Skip This Version"
+msgstr "Pular esta versão"
+
+#: src/update_view.h
+msgid "Search closes for a moment. Your preferences, shortcuts and history stay the same."
+msgstr "A busca fecha por um instante. Suas preferências, atalhos e histórico continuam iguais."
+
+#: src/update_view.h
+msgid "Installing… This takes less than a minute."
+msgstr "Instalando… Leva menos de um minuto."
+
+#: src/update_view.h
+#, python-brace-format
+msgid "{product} was updated to {version}"
+msgstr "{product} foi atualizado para a {version}"
+
+#: src/update_view.h
+#, python-brace-format
+msgid "Updating {product} to {version}"
+msgstr "Atualizando {product} para a {version}"
+
+#: src/update_view.h
+#, python-brace-format
+msgid "{product} {version} is ready"
+msgstr "{product} {version} está pronto"
+
+#: src/update_view.h
+msgid "Done"
+msgstr "Concluir"
+
+#: src/update_view.h
+msgid "Try Again"
+msgstr "Tentar de novo"
+
+#: src/update_view.h
+msgid "Update Now"
+msgstr "Atualizar agora"
+
+#: src/update_window.cpp
+msgid "What’s New"
+msgstr "Novidades"
 
 #: packaging/desktop/search.desktop
 msgid "@GALANTIS_SEARCH_PRODUCT@"

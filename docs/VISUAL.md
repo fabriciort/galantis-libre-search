@@ -132,6 +132,15 @@ The veil keeps the sections readable when what is behind the window has the oppo
 
 The window buttons, the accent, the fonts and the icons are the ones of the system, and follow it while the window is open. Choosing the light or the dark theme changes only the colours of the mode (`src/system_theme.h`). A text that stays when the mode changes has a colour that follows it (`followingMode` in `src/settings.cpp`), not a fixed one.
 
+## The window of a new version
+
+A window of 640 px (`src/update_view.h`) with the same glass and the same light and dark colours as the one that asks about an AppImage.
+
+- Each change with a picture has a page: the picture in a 16:9 frame, a label (New, Improved or Fixed), a title and a text. The others share the last page.
+- The pages follow a spring (`ω = 20`, `ζ = 0.86`). The dots, the arrow keys and two fingers to the side change the page.
+- Only the picture of the page in front moves, from its first frame. A page without movement draws nothing.
+- The window comes without being asked for, so `Enter` does not install. `Esc` leaves it for later.
+
 ## Checking a visual change
 
 ```bash

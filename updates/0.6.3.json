@@ -1,0 +1,48 @@
+{
+  "version": "0.6.3",
+  "published": "2026-12-29",
+  "news": {
+    "en_US": {
+      "title": "Updates without leaving Search",
+      "notes": [
+        {
+          "kind": "new",
+          "title": "New versions come to you",
+          "text": "Search looks for a new version once a day, downloads it and shows what changed. You choose when to install it, or let it install by itself.",
+          "picture": "updates.webp"
+        },
+        {
+          "kind": "new",
+          "title": "A way back",
+          "text": "A version is only installed with the signature of the project. If it does not open, the previous one is put back."
+        },
+        {
+          "kind": "better",
+          "title": "Ready right after an update",
+          "text": "Search comes back by itself when the package is updated, without waiting for the next session."
+        }
+      ]
+    },
+    "pt_BR": {
+      "title": "Atualizações sem sair da busca",
+      "notes": [
+        {
+          "kind": "new",
+          "title": "As novas versões chegam até você",
+          "text": "A busca procura uma nova versão uma vez por dia, baixa e mostra o que mudou. Você escolhe quando instalar, ou deixa que ela se instale sozinha.",
+          "picture": "updates.pt-BR.webp"
+        },
+        {
+          "kind": "new",
+          "title": "Sempre dá para voltar",
+          "text": "Uma versão só é instalada com a assinatura do projeto. Se ela não abrir, a anterior é colocada de volta."
+        },
+        {
+          "kind": "better",
+          "title": "Pronta logo depois de atualizar",
+          "text": "A busca volta sozinha quando o pacote é atualizado, sem esperar a próxima sessão."
+        }
+      ]
+    }
+  }
+}

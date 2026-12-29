@@ -598,8 +598,15 @@ int run_overlay()
         return enriched;
     };
 
+    // When the panel was last used, for the update that closes it.
+    std::atomic<int64_t> used{0};
+    const auto uptime = [] {
+        return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    };
     auto deliver = [&](const Json& message) -> Json {
         const std::string op = json_string(message, "op");
+        if (op == "idle")
+            return Json::object({{"ok", true}, {"seconds", uptime() - used.load()}});
         if (op == "show" || op == "toggle" || op == "reset") {
             overlay.send(json_dump_line(enrich_config(message, true)));
             return Json::object({{"ok", true}});
@@ -686,6 +693,7 @@ int run_overlay()
                     engine.refresh_actions(std::chrono::seconds(0));
                 }
             } else if (op == "query") {
+                used.store(uptime());
                 last_id = message["id"];
                 has_last_id = true;
                 text = json_string(message, "text");
@@ -968,7 +976,11 @@ int controller_main(int argc, char** argv)
                 std::cout << tr("Usage:") << " " << kPackage << " [-h] [--background] [--toggle] [--close]\n"
                              "                          [--reset-position] [--status] [--reindex]\n"
                              "                          [--settings] [--bind] [--unbind] [--release-shortcut]\n"
-                             "                          [--migrate] [uri]\n";
+                             "                          [--migrate] [--version] [uri]\n";
+                return 0;
+            }
+            if (name == "version") {
+                std::cout << kPackage << " " << kVersion << "\n";
                 return 0;
             }
             // argparse accepts any unambiguous prefix of a long option.

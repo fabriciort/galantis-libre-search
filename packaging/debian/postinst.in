@@ -10,6 +10,10 @@ if [ "$1" = "configure" ]; then
     fi
     if command -v systemctl >/dev/null 2>&1; then
         systemctl --global enable @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
+        # Only in an edition that looks for updates.
+        if [ -e /usr/lib/systemd/user/@GALANTIS_SEARCH_PACKAGE@-update.timer ]; then
+            systemctl --global enable @GALANTIS_SEARCH_PACKAGE@-update.timer >/dev/null 2>&1 || true
+        fi
     fi
     # Every open session, no matter who asked: sudo, polkit or a software
     # centre. The resident closes, and the service starts again in the new
@@ -30,9 +34,21 @@ if [ "$1" = "configure" ]; then
         if command -v systemctl >/dev/null 2>&1; then
             as_user systemctl --user daemon-reload >/dev/null 2>&1 || true
         fi
+        RESIDENT=no
+        if as_user systemctl --user is-active --quiet @GALANTIS_SEARCH_PACKAGE@-ui.service >/dev/null 2>&1; then
+            RESIDENT=yes
+        fi
         pkill -u "$USER_UID" -f '^/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --background' >/dev/null 2>&1 || true
         if command -v systemctl >/dev/null 2>&1; then
             as_user systemctl --user restart @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
+            # It was running in this session, so it comes back, without waiting
+            # for the next one.
+            if [ "$RESIDENT" = yes ]; then
+                as_user systemctl --user restart @GALANTIS_SEARCH_PACKAGE@-ui.service >/dev/null 2>&1 || true
+            fi
+            if [ -e /usr/lib/systemd/user/@GALANTIS_SEARCH_PACKAGE@-update.timer ]; then
+                as_user systemctl --user start @GALANTIS_SEARCH_PACKAGE@-update.timer >/dev/null 2>&1 || true
+            fi
         fi
     done
     echo ""

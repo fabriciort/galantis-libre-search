@@ -22,6 +22,7 @@ Press a shortcut, type, and open apps, files, system actions and clipboard items
 - **Actions:** lock the screen, take a screenshot, empty the trash and more.
 - **Clipboard:** find and reuse what you copied.
 - **Calculator:** math, unit conversion and dictionary.
+- **Updates:** new versions are downloaded and presented in a window with what changed. They can also be installed automatically, or not at all.
 
 <p align="center">
   <img src="docs/images/reef.png" width="527" alt="Ghostty and Rex, two macOS applications installed by Reef, in the search results">
@@ -39,7 +40,11 @@ Press a shortcut, type, and open apps, files, system actions and clipboard items
   <img src="docs/images/appimage-list.png" width="620" alt="The list of allowed AppImages in the preferences, each with its icon, its place and a button to remove it">
 </p>
 
-The index and history stay on your computer. The online dictionary and web search use the internet only when you request them, and both can be turned off. See [Security and privacy](docs/SECURITY.md).
+<p align="center">
+  <img src="docs/images/update-window.png" width="600" alt="The window that presents a new version, with a picture, what changed and the button to update">
+</p>
+
+The index and history stay on your computer. The online dictionary and web search use the internet only when you request them, and Search looks for a new version once a day. All of them can be turned off. See [Security and privacy](docs/SECURITY.md).
 
 ## Requirements
 
@@ -50,10 +55,10 @@ Built for CutefishOS. It also runs on Debian 13 (amd64) in a Cutefish Wayland se
 Download the `.deb` from [Releases](https://github.com/fabriciort/galantis-libre-search/releases) and, in the same folder, run:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.2_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.3_amd64.deb
 ```
 
-Log out and back in, then press `Super+Space`.
+Log out and back in, then press `Super+Space`. The next versions arrive in Search itself.
 
 ## Shortcuts
 
@@ -77,7 +82,7 @@ Style, language, folders and the global shortcut can be changed in **Search Pref
 
 ```bash
 sudo apt install cutefish-toolkit cutefish-core cmake g++ gettext pkg-config \
-  libsqlite3-dev libsquashfs-dev liblzma-dev libegl-dev libgles-dev fonts-inter media-types
+  libsqlite3-dev libsquashfs-dev libssl-dev liblzma-dev libegl-dev libgles-dev fonts-inter media-types
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 ctest --test-dir build --output-on-failure

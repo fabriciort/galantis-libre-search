@@ -35,6 +35,10 @@ jobs:
         run: |
           mkdir out
           ./build/build_deb --output-dir out
+          # The news that the installed copies show. The signature is added to
+          # the draft by hand, with a key that is not on GitHub.
+          version=${GITHUB_REF_NAME#v}
+          ./build/make_update --package out/*.deb --news "updates/$version.json" --output-dir out
           cd out
           for package in *.deb; do sha256sum "$package" > "$package.sha256"; done
           cat ./*.sha256
@@ -69,5 +73,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" out/* --draft --verify-tag \
             --title "$product ${GITHUB_REF_NAME#v}" \
             --notes "Changes: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md
+
+          Before publishing, sign update.json: see CONTRIBUTING.md.
 
           To check the package: \`sha256sum --check $package.sha256\`"

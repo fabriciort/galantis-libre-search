@@ -390,6 +390,12 @@ int main(int argc, char** argv)
         payload.push_back({"usr/bin/" + name + "d",
                            read_bytes(build_dir / (name + "d")), 0755});
 
+        // Only in an edition with the key that signs its releases.
+        if (fs::exists(packaging / "usr/lib/systemd/user" / (name + "-update.timer"))) {
+            for (const char* program : {"update", "update-install", "update-window"})
+                payload.push_back({"usr/lib/" + name + "/" + program, read_bytes(build_dir / program), 0755});
+        }
+
         for (const char* top : {"usr", "etc"}) {
             const fs::path base = packaging / top;
             for (const fs::path& file : sorted_files(base)) {

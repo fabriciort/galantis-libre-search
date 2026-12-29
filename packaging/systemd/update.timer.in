@@ -1,0 +1,12 @@
+[Unit]
+Description=@GALANTIS_SEARCH_PRODUCT@ updates, once a day
+
+# It runs every hour and checks once a day: a computer that was off or without
+# internet checks a little after it is back.
+[Timer]
+OnStartupSec=3min
+OnUnitInactiveSec=1h
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

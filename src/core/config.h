@@ -86,6 +86,9 @@ struct SearchConfig {
     bool enable_reef_apps = true;
     // What Enter does with an AppImage: "open" it or "ask" every time.
     std::string appimage_action = "open";
+    // New versions: "auto" installs them, "download" downloads and asks, and
+    // "off" does not look for them.
+    std::string updates = "download";
     // Remembered by Ctrl+L (not shown in Settings UI).
     std::string apps_view_mode = "grid";
     int max_results_per_category = 6;

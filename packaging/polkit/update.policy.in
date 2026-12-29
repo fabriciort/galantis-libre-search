@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>@GALANTIS_SEARCH_PRODUCT@</vendor>
+  <vendor_url>https://github.com/fabriciort/@GALANTIS_SEARCH_PACKAGE@</vendor_url>
+  <!-- No password for who is using the computer: the program accepts only a
+       newer version of this package, signed by the project. -->
+  <action id="io.github.fabriciort.@GALANTIS_SEARCH_PACKAGE@.update">
+    <description>Update @GALANTIS_SEARCH_PRODUCT@</description>
+    <description xml:lang="pt_BR">Atualizar o @GALANTIS_SEARCH_PRODUCT@</description>
+    <message>Authentication is required to update @GALANTIS_SEARCH_PRODUCT@</message>
+    <message xml:lang="pt_BR">É preciso autenticar para atualizar o @GALANTIS_SEARCH_PRODUCT@</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/@GALANTIS_SEARCH_PACKAGE@/update-install</annotate>
+  </action>
+</policyconfig>

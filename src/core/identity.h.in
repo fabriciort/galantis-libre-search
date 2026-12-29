@@ -14,5 +14,10 @@ inline constexpr const char* kProgram = "/usr/bin/@GALANTIS_SEARCH_PACKAGE@";
 // The command that the global shortcut runs. It marks the shortcuts of Search.
 inline constexpr const char* kShortcutCommand = "/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --toggle";
 inline constexpr const char* kProgramFolder = "/usr/lib/@GALANTIS_SEARCH_PACKAGE@";
+inline constexpr const char* kVersion = "@PROJECT_VERSION@";
+// Where the releases are and the key that signs them. Without them, this
+// edition does not look for updates.
+inline constexpr const char* kReleases = "@GALANTIS_SEARCH_RELEASES@";
+inline constexpr const char* kUpdateKey = "@GALANTIS_SEARCH_UPDATE_KEY@";
 
 } // namespace search_core

@@ -2,7 +2,27 @@
 
 What is new in each version. The packages are in the [releases](https://github.com/fabriciort/galantis-libre-search/releases).
 
-## 0.6.2 · 2026-12-29
+## 0.6.3 · 2026-12-29
+
+**Updates without leaving Search.**
+
+<p align="center">
+  <img src="docs/images/update-window.png" width="600" alt="The window that presents a new version, with a picture, what changed and the button to update">
+</p>
+
+<p align="center">
+  <img src="docs/images/update-preferences.png" width="620" alt="The Updates section of the preferences, with the installed version and the three choices for new versions">
+</p>
+
+- Search looks for a new version once a day, downloads it and presents it in a window, with pictures and text about each change. The window installs it, leaves it for later or skips that version.
+- Preferences: the new Updates section chooses between installing automatically, downloading and asking, and not looking for updates. It shows the state and checks when asked.
+- A version is only installed when it has the signature of the project. The installation is tried first without changing anything, never removes other packages, and puts the previous version back if the new one does not open.
+- Who is using the computer installs a signed update without a password. Nobody else can, and nothing but a newer version of this package is accepted.
+- After the package is updated, Search is running again right away, instead of only in the next session.
+- `galantis-libre-search --version` shows the installed version.
+- The package depends on `libssl3t64`, which checks the signatures, and recommends `curl` and `pkexec`, which download and install the updates.
+
+## [0.6.2](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.6.2) · 2026-12-29
 
 **AppImages open from the search, with your permission.**
 

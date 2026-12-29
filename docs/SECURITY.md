@@ -1,11 +1,31 @@
 # Security and privacy
 
+## Updates
+
+A new version comes from the releases on GitHub, but it is the signature that says whether it is accepted. Whoever controls the network, the account or the files of a release cannot make a version that the installed copies install.
+
+- **Signature:** `update.json` is signed with Ed25519. The public key is in the program. The private one has a password and is not on GitHub. Nothing in the file is read before the signature is right, and it has the size and the SHA-256 of the package and of each picture.
+- **Transport:** `curl`, only HTTPS, with a limit of size and time for each file.
+- **Pictures:** the interface opens the pictures of a release, because they are signed. They are not files of the user.
+- **Order:** only a newer version is accepted, so an old one, with a known problem, cannot be offered again.
+
+`update-install` is the only program of Search that runs as root. The polkit rule lets the person in the active local session start it without a password; remote and inactive sessions cannot. It takes one folder, and:
+
+1. clears the environment and opens the files as the user who asked, without following links;
+2. copies them to a folder in `/run` that only root can change, and checks the signature, the hash, the name and the version there;
+3. refuses while another program uses `dpkg`;
+4. simulates the installation, with `--no-remove`: a version that needs to remove a package, or that lacks something, is not installed;
+5. installs it and starts the command and the interface as the user. If they do not open, installs the previous package, which went through the same checks.
+
+It does not accept an address, a package name or options. A program of the same user can only make it install a newer version signed by the project, which is what the timer does.
+
 ## What stays on the computer
 
-Index, history, usage and quick keys stay in the user's folders only. Nothing is sent, with two exceptions that you can turn off in the preferences:
+Index, history, usage and quick keys stay in the user's folders only. Nothing is sent, with three exceptions that you can turn off in the preferences:
 
 - **Web search:** opens the browser when you choose that result.
 - **Online dictionary:** uses the network only when you type `define`, `definir` or `significado`.
+- **Updates:** once a day, asks GitHub for the latest version, and downloads it when it is newer. The request has the name of the package and nothing about the user or the computer. As with any site, GitHub sees the IP address.
 
 The search history only keeps what was confirmed with `Enter`, never the contents of the clipboard.
 
