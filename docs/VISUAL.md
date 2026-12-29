@@ -11,7 +11,7 @@ The final values are in `src/elegant_panel.h` (Elegant) and at the top of `src/o
 
 - The glass is the compositor's and is **always on**, animations included. The client never replaces it with an opaque background. In the preferences, it is in the sidebar; the content is solid, as in the settings of the system.
 - `Space` always types. The preview opens with `Ctrl+Y`.
-- Icons are drawn in the project or come from the theme. Applications is a grid of four rounded squares (`src/apps_glyph.h`).
+- Icons are drawn in the project or come from the icon theme of the system, which the panel follows in the light and in the dark theme. An icon that is missing, damaged or in an unknown format gives way to the generic one. When one is missing and the icon folders changed, the theme is read again (`src/icon_file.h`). Applications is a grid of four rounded squares (`src/apps_glyph.h`).
 - With the default settings, text has a minimum contrast of 4.5:1 over a background of the same tone as the theme. The glass is translucent: over the opposite tone, the contrast is lower. Text also has room for languages about 40% longer than Portuguese: labels and buttons follow their text, and descriptions wrap.
 - Data, keyboard and IPC are in a shared base. Each style only draws.
 

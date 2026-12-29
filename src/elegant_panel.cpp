@@ -1,6 +1,7 @@
 #include "elegant_panel.h"
 #include "apps_glyph.h"
 #include "gpu_probe.h"
+#include "icon_file.h"
 #include "preview_pixels.h"
 #include "core/app_icon.h"
 #include "core/config.h"
@@ -2395,9 +2396,7 @@ void ElegantPanel::layoutListRows(const RectF& cr)
                 const std::string iconKey = iconName + '\n' + fallback;
                 if (rowIconKeys[poolIdx] != iconKey) {
                     rowIconKeys[poolIdx] = iconKey;
-                    rw.icon->setIconName(iconName);
-                    if (rw.icon->path(1).empty())
-                        rw.icon->setIconName(fallback);
+                    showIcon(*rw.icon, iconName, fallback);
                 }
             }
             rw.icon->setVisible(true);
@@ -2529,9 +2528,7 @@ void ElegantPanel::layoutGridCells(const RectF& cr)
             const std::string iconKey = iconName + '\n' + fallback;
             if (rowIconKeys[i] != iconKey) {
                 rowIconKeys[i] = iconKey;
-                rw.icon->setIconName(iconName);
-                if (rw.icon->path(1).empty())
-                    rw.icon->setIconName(fallback);
+                showIcon(*rw.icon, iconName, fallback);
             }
         }
         rw.icon->setVisible(true);
@@ -2727,11 +2724,8 @@ void ElegantPanel::refresh()
             pillIcon->setGeometry({pr.right() - px(34.6) - iconSz * 0.5,
                                    pr.y + (m.pillH - iconSz) * 0.5, iconSz, iconSz});
             pillIcon->setSize(static_cast<int>(iconSz));
-            if (pillIcon->iconName() != iconName) {
-                pillIcon->setIconName(iconName);
-                if (pillIcon->path(1).empty())
-                    pillIcon->setIconName(topRow["fallback"].toString("application-x-executable"));
-            }
+            if (pillIcon->iconName() != iconName)
+                showIcon(*pillIcon, iconName, topRow["fallback"].toString("application-x-executable"));
             pillIcon->setVisible(true);
         } else {
             pillIcon->setVisible(false);

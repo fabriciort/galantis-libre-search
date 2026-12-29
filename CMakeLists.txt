@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(search VERSION 0.5.2 LANGUAGES CXX)
+project(search VERSION 0.5.3 LANGUAGES CXX)
 
 # The identity of this edition. Everything that carries a name comes from these
 # two and from the version above: code, services, menu entry and package.

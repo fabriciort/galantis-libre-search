@@ -89,6 +89,22 @@ std::string bundle_category(std::string_view type)
     return found == table.end() ? std::string() : found->second;
 }
 
+// Shortcuts written by hand or by an installer often have "example.png", which is
+// no name for an icon theme, or the path of a version that is gone. The name of
+// the file is then the best guess.
+std::string desktop_icon(const std::string& icon)
+{
+    const bool path = starts_with(icon, "/");
+    if (path && path_exists(icon))
+        return icon;
+    const std::string name = path ? fs::path(icon).filename().string() : icon;
+    for (const std::string_view extension : {".png", ".svg", ".xpm"}) {
+        if (name.size() > extension.size() && lower(name).ends_with(extension))
+            return name.substr(0, name.size() - extension.size());
+    }
+    return name;
+}
+
 // The .icns that the bundle names for itself. The names come from the bundle,
 // so they may not lead out of its Resources folder.
 std::string bundle_icon(const fs::path& bundle, const std::vector<std::string>& names)
@@ -257,7 +273,7 @@ std::optional<AppEntry> parse_desktop_file(const fs::path& path, const std::stri
     const std::string exec_cmd = strip(get("Exec"));
     if (exec_cmd.empty())
         return std::nullopt;
-    const std::string icon = strip(get("Icon"));
+    const std::string icon = desktop_icon(strip(get("Icon")));
 
     std::vector<std::string> categories;
     for (const std::string& category : split(get("Categories"), ";")) {

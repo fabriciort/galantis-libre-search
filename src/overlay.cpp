@@ -31,8 +31,10 @@
 #include <ui/window.h>
 #include "app_grid.h"
 #include "elegant_panel.h"
+#include "icon_file.h"
 #include "overlay_panel.h"
 #include "preview_pixels.h"
+#include "system_theme.h"
 #include "core/app_icon.h"
 #include "core/filters.h"
 #include "core/i18n.h"
@@ -1003,9 +1005,8 @@ class Panel : public OverlayPanel {
             rw.title->setVisible(true);
             if (!hasThumb || tiles) {
                 const double iconSize = ftiles ? 52 : tiles ? 56 : listThumbSize;
-                rw.icon->setIconName(search_core::app_icon_for(r["icon"].toString(), iconSize * host.scale()));
-                if (rw.icon->path(1).empty())
-                    rw.icon->setIconName(r["fallback"].toString("application-x-executable"));
+                showIcon(*rw.icon, search_core::app_icon_for(r["icon"].toString(), iconSize * host.scale()),
+                         r["fallback"].toString("application-x-executable"));
             }
             rw.title->setText(r["title"].toString());
             bool active = grouped() ? i==catalog.slot() : idx==selected;
@@ -2417,15 +2418,22 @@ int main(int argc, char** argv)
     Application app(argc, argv, test ? Application::Platform::Headless : Application::Platform::Wayland);
     if (!test && !app.hasConnection()) return 1;
     app.setApplicationId(search_core::kPackage);
-    const bool systemDark = Theme::current().darkMode;
-    auto applyConfiguredTheme = [&](std::string_view pref) {
-        if (pref == "dark")
-            Theme::setCurrent(Theme::dark());
-        else if (pref == "light")
-            Theme::setCurrent(Theme::light());
-        else
-            Theme::setCurrent(systemDark ? Theme::dark() : Theme::light());
+    findNewIcons();
+    Theme systemTheme = Theme::current();
+    std::string themeChoice = "auto";
+    bool applyingTheme = false;
+    auto applyTheme = [&] {
+        applyingTheme = true;
+        Theme::setCurrent(themeForPanel(systemTheme, themeChoice));
+        applyingTheme = false;
     };
+    // The system changed its mode or its icons.
+    const auto themeWatch = Theme::changed().connect([&] {
+        if (applyingTheme || test)
+            return;
+        systemTheme = Theme::current();
+        applyTheme();
+    });
     search_core::use_language(language);
     if (!renderDir.empty())
         return renderStates(renderDir, defaultStyle, glassAvailable);
@@ -2521,8 +2529,10 @@ int main(int argc, char** argv)
                 // An open panel keeps its text; the next one is in the new language.
                 if ((*msg)["ui_language"].isString())
                     search_core::use_language((*msg)["ui_language"].toString());
-                if ((*msg).contains("theme") && (*msg)["theme"].isString())
-                    applyConfiguredTheme((*msg)["theme"].toString());
+                if ((*msg).contains("theme") && (*msg)["theme"].isString()) {
+                    themeChoice = (*msg)["theme"].toString();
+                    applyTheme();
+                }
                 if (op == "reload_config") {
                     if (view) view->receive(*msg);
                     buffer.erase(0, end+1);
@@ -2538,7 +2548,7 @@ int main(int argc, char** argv)
                     open();
                 }
                 if (test && op == "theme") {
-                    Theme::setCurrent((*msg)["dark"].toBool() ? Theme::dark() : Theme::light());
+                    Theme::setCurrent(themeForPanel(systemTheme, (*msg)["dark"].toBool() ? "dark" : "light"));
                 } else if (test && op == "glass") {
                     TestInput::setGlassAvailable((*msg)["available"].toBool());
                 } else if (test && op == "state") {

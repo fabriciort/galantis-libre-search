@@ -223,6 +223,19 @@ void test_desktop_parsing_and_engine()
         CHECK_EQ(app->source, std::string("xdg"));
     }
 
+    const std::string picture = (tmp / "example.png").string();
+    write_text(picture, "picture");
+    const std::string gone = (tmp / "old version/example.app.png").string();
+    for (const auto& [written, icon] : std::vector<std::pair<std::string, std::string>> {
+             {"firefox", "firefox"}, {"firefox.png", "firefox"}, {"Example.SVG", "Example"},
+             {"org.example.App", "org.example.App"}, {picture, picture}, {gone, "example.app"}, {"", ""}}) {
+        write_text(tmp / "icon.desktop", "[Desktop Entry]\nType=Application\nName=Example\nExec=example\nIcon=" + written + "\n");
+        const auto entry = parse_desktop_file(tmp / "icon.desktop", "xdg");
+        CHECK(entry.has_value());
+        if (entry)
+            CHECK_EQ(entry->icon, icon);
+    }
+
     SearchConfig config;
     config.indexed_dirs = {tmp.path().string()};
     config.enable_plocate_fallback = false;

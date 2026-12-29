@@ -1,5 +1,12 @@
 # Changes
 
+## 0.5.3
+
+- The panel uses the icon theme of the system, in the light and in the dark theme, and follows a change of it. Applications whose icon is only in that theme no longer have the generic icon.
+- An application installed while the search is running has its icon as soon as it is in the results, without starting the session again.
+- A shortcut whose icon has a file extension, or is the path of a file that is gone, gets the icon with that name in the icon theme.
+- An icon that is damaged, or in a format that cannot be drawn, gives way to the generic icon instead of an empty space.
+
 ## 0.5.2
 
 - Reef applications have their own icon in the results, in the field and in the grid.

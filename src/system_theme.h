@@ -21,3 +21,14 @@ inline cutefish::ui::Theme themeForChoice(const cutefish::ui::Theme& system, std
     theme.disabledText = mode.disabledText;
     return theme;
 }
+
+// The theme of the search panel: the plain colors of the mode, which its styles
+// are drawn for, with the icon theme of the system.
+inline cutefish::ui::Theme themeForPanel(const cutefish::ui::Theme& system, std::string_view choice)
+{
+    using cutefish::ui::Theme;
+    const bool dark = choice == "dark" || (choice != "light" && system.darkMode);
+    Theme theme = dark ? Theme::dark() : Theme::light();
+    theme.iconTheme = system.iconTheme;
+    return theme;
+}

@@ -9,6 +9,7 @@
 //   7. Keyboard and JSON IPC parity in the Elegante style.
 #include "test_main.h"
 #include "transition.h"
+#include "icon_file.h"
 #include "system_theme.h"
 #include "flow_grid.h"
 
@@ -327,6 +328,60 @@ void test_theme_choice_keeps_system()
     }
     system.coloredWindowControls = false;
     CHECK_FALSE(themeForChoice(system, "dark").coloredWindowControls);
+}
+
+// The panel has its own colors, but an application may only have its icon in
+// the icon theme of the system.
+void test_panel_keeps_the_icon_theme()
+{
+    using cutefish::ui::Theme;
+    Theme system = Theme::dark();
+    system.iconTheme = "Example";
+    for (const char* choice : {"auto", "light", "dark"}) {
+        const Theme theme = themeForPanel(system, choice);
+        CHECK_EQ(theme.iconTheme, system.iconTheme);
+        CHECK_EQ(theme.darkMode, std::string(choice) != "light");
+    }
+    system.darkMode = false;
+    CHECK_FALSE(themeForPanel(system, "auto").darkMode);
+}
+
+void test_damaged_icon_is_not_drawable()
+{
+    TempDir root;
+    const auto write = [&](const char* name, std::string_view bytes) {
+        const std::string path = (root.path() / name).string();
+        std::ofstream(path, std::ios::binary).write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+        return path;
+    };
+    using namespace std::string_literals;
+    const std::string png = "\x89PNG\r\n\x1a\n";
+    CHECK(iconFileDrawable(write("good.png", png + "rest")));
+    CHECK(iconFileDrawable(write("photo.png", "\xff\xd8\xff\xe0")));
+    CHECK(iconFileDrawable(write("window.ico", "\0\0\1\0"s)));
+    CHECK(iconFileDrawable(write("no-extension", png)));
+    CHECK(iconFileDrawable(write("drawing.svg", "\xef\xbb\xbf\n <svg/>")));
+    CHECK_FALSE(iconFileDrawable(write("shifted.png", "\n}\n" + png)));
+    CHECK_FALSE(iconFileDrawable(write("short.png", "\x89PNG")));
+    CHECK_FALSE(iconFileDrawable(write("empty.png", "")));
+    CHECK_FALSE(iconFileDrawable(write("old.xpm", "/* XPM */")));
+    CHECK_FALSE(iconFileDrawable(write("words.svg", "words")));
+    CHECK_FALSE(iconFileDrawable(root.path().string()));
+    CHECK_FALSE(iconFileDrawable((root.path() / "missing.png").string()));
+    CHECK_FALSE(iconFileDrawable(""));
+}
+
+void test_installed_icons_change_the_stamp()
+{
+    TempDir root;
+    const fs::path apps = root.path() / "hicolor/64x64/apps";
+    fs::create_directories(apps);
+    const std::vector<std::string> folders = {root.path().string()};
+    const uint64_t before = iconFoldersStamp(folders);
+    CHECK_EQ(iconFoldersStamp(folders), before);
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    std::ofstream(apps / "example.png") << "picture";
+    CHECK(iconFoldersStamp(folders) != before);
 }
 
 void test_simulated_answer()
@@ -1619,6 +1674,9 @@ int main()
     test_output_scale();
     test_classic_highlight_scale();
     test_theme_choice_keeps_system();
+    test_panel_keeps_the_icon_theme();
+    test_damaged_icon_is_not_drawable();
+    test_installed_icons_change_the_stamp();
     test_capsule_radii();
     test_simulated_answer();
     test_config_visual_style();
