@@ -8,6 +8,7 @@
 
 #include <fcntl.h>
 #include <openssl/evp.h>
+#include <sys/prctl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -363,6 +364,9 @@ int main()
     test_check();
     test_state();
     test_install();
+    // As root, opening the files as somebody else makes the process one that
+    // cannot be inspected, and then LeakSanitizer cannot do its work.
+    ::prctl(PR_SET_DUMPABLE, 1);
     std::error_code ignored;
     fs::remove_all(folder, ignored);
     return search_test::report("test_update");
