@@ -1,0 +1,68 @@
+{
+  "version": "0.6.4",
+  "published": "2026-12-29",
+  "news": {
+    "en_US": {
+      "title": "Preferences that look like the rest of the system",
+      "notes": [
+        {
+          "kind": "better",
+          "title": "New preferences",
+          "text": "Colored icons, options in groups and arrows to go back and forward, as in the settings of the system. The preview still changes with each choice.",
+          "picture": "preferences.webp"
+        },
+        {
+          "kind": "new",
+          "title": "Lists that are easier to manage",
+          "text": "The allowed AppImages, the ignored folders and types, and the quick keys have pages of their own. What you added can be removed one by one."
+        },
+        {
+          "kind": "better",
+          "title": "One click to go back",
+          "text": "Every option that you change has a button beside it that puts it back, and the last change can be undone in the header."
+        },
+        {
+          "kind": "new",
+          "title": "New icon",
+          "text": "Search has a new icon, from the new visual identity of Galantis."
+        },
+        {
+          "kind": "fixed",
+          "title": "Undo with Ctrl+Z",
+          "text": "It now works as many times in a row as you need."
+        }
+      ]
+    },
+    "pt_BR": {
+      "title": "Preferências com a cara do sistema",
+      "notes": [
+        {
+          "kind": "better",
+          "title": "Novas preferências",
+          "text": "Ícones coloridos, opções em grupos e setas para voltar e avançar, como nas configurações do sistema. A prévia continua mudando a cada escolha.",
+          "picture": "preferences.pt-BR.webp"
+        },
+        {
+          "kind": "new",
+          "title": "Listas mais fáceis de cuidar",
+          "text": "Os AppImages permitidos, as pastas e os tipos ignorados e as teclas rápidas têm páginas próprias. O que você adicionou pode ser removido um por um."
+        },
+        {
+          "kind": "better",
+          "title": "Um clique para voltar atrás",
+          "text": "Cada opção que você muda tem um botão ao lado que a devolve ao padrão, e a última mudança pode ser desfeita no cabeçalho."
+        },
+        {
+          "kind": "new",
+          "title": "Novo ícone",
+          "text": "A busca tem um novo ícone, da nova identidade visual da Galantis."
+        },
+        {
+          "kind": "fixed",
+          "title": "Desfazer com Ctrl+Z",
+          "text": "Agora funciona quantas vezes seguidas você precisar."
+        }
+      ]
+    }
+  }
+}

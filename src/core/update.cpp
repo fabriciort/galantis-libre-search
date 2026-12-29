@@ -25,7 +25,11 @@ bool fetch_https(const std::string& address, const fs::path& path, uint64_t limi
         std::chrono::seconds(620));
     const auto info = file_status(path);
     // The limit of curl needs the server to tell the size first.
-    return status == 0 && info && info->regular && info->size > 0 && info->size <= limit;
+    if (status != 0 || !info || !info->regular || info->size == 0 || info->size > limit)
+        return false;
+    std::error_code error;
+    fs::permissions(path, fs::perms::owner_read | fs::perms::owner_write, error);
+    return !error;
 }
 
 UpdateState UpdateState::load()

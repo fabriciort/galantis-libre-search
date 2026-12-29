@@ -120,17 +120,25 @@ Buttons and panel use the same spring, `(22; 0.84)`.
 
 ## Preferences
 
-A window with the header of the system (`src/settings.cpp`).
+A window with the header, the colours and the measures of the settings of the system. `src/settings_view.h` has the parts and `src/settings.cpp`, the sections.
 
 | Part | Background |
 |---|---|
-| Sidebar, 228 wide and the full height | the glass of the search, under a veil: `#1E1E22` at 45% in the dark theme, `#F8FAFF` at 62% in the light one |
-| Content and footer | the background colour of the theme, solid |
+| Sidebar, 214 wide and the full height | the glass of the search, under a veil: `#1E1E22` at 45% in the dark theme, `#F8FAFF` at 62% in the light one |
+| Page | the background colour of the theme, solid |
+| Groups | the second background colour of the theme, radius 12, no border |
 | Sidebar without glass in the compositor | the alternate background colour of the theme, solid |
+
+- **Sidebar:** a white glyph on a coloured tile of 24, and the name. Sections of the same family are together, 16 apart from the others.
+- **Header, 40 high:** back and forward, the title of the page and, at the right, what was just saved and the button to undo it. The page scrolls under it and is blurred there. What went well leaves after 5 s; a problem stays.
+- **Page:** groups with a margin of 24, at most 820 wide and then centred.
+- **Row:** the title at the left, a text under it only when it helps, and the control at the right. At least 44 high, and as high as its text needs. A thin line separates the rows. A row with an arrow opens a page inside the section.
+- **Default values:** a control that is not at its default has a round button at its left, which takes it back. The place of the button is always kept, so nothing moves.
+- **Sliders** say what each end means, and show the value while they are held. They save when released.
 
 The veil keeps the sections readable when what is behind the window has the opposite tone. The glass uses `rim = 0`: the outline is the one that the system gives to every window.
 
-The window buttons, the accent, the fonts and the icons are the ones of the system, and follow it while the window is open. Choosing the light or the dark theme changes only the colours of the mode (`src/system_theme.h`). A text that stays when the mode changes has a colour that follows it (`followingMode` in `src/settings.cpp`), not a fixed one.
+The window buttons, the accent, the fonts and the icons are the ones of the system, and follow it while the window is open. Choosing the light or the dark theme changes only the colours of the mode (`src/system_theme.h`). A text that stays when the mode changes has a colour that follows it (`followingMode` in `src/settings_view.h`), not a fixed one.
 
 ## The window of a new version
 
@@ -149,6 +157,6 @@ build/overlay --render-states /tmp/states --style classic --language pt_BR
 build/settings --headless --render-dir /tmp/preferences --language pt_BR
 ```
 
-Without `--language`, they follow the configuration. `--render-size 760 700` captures the preferences in another window size. `--render-theme light` captures them in the light mode, and `--render-theme dark,light` after a change with the window open.
+Without `--language`, they follow the configuration. `--render-size 760 700` captures the preferences in another window size. `--render-theme light` captures them in the light mode, and `--render-theme dark,light` after a change with the window open. Each section and each page inside one has its picture.
 
 These frames do not show the glass, which is the compositor's. To see it, use a Wayland session with a neutral wallpaper and made-up data.

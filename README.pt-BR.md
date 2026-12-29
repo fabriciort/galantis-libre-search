@@ -1,8 +1,9 @@
-<p align="center">
-  <img src="docs/images/logo.png" width="420" alt="Galantis">
-</p>
-
-<h1 align="center">Galantis Libre Search</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo-light.svg" width="420" alt="Galantis Libre Search">
+  </picture>
+</h1>
 
 <p align="center">Busca nativa para o CutefishOS.</p>
 
@@ -37,11 +38,11 @@ Use o atalho, digite e abra aplicativos, arquivos, ações do sistema e itens co
 </p>
 
 <p align="center">
-  <img src="docs/images/appimage-list.pt-BR.png" width="620" alt="A lista dos AppImages permitidos nas preferências, cada um com o ícone, o lugar e um botão para remover">
+  <img src="docs/images/preferences-appimages.pt-BR.png" width="620" alt="A lista dos AppImages permitidos nas preferências, cada um com o ícone, o lugar e um botão para remover">
 </p>
 
 <p align="center">
-  <img src="docs/images/update-window.pt-BR.png" width="600" alt="A janela que apresenta uma nova versão, com uma imagem, o que mudou e o botão de atualizar">
+  <img src="docs/images/news-window.pt-BR.png" width="600" alt="A janela que apresenta uma nova versão, com uma imagem, o que mudou e o botão de atualizar">
 </p>
 
 O índice e o histórico ficam no seu computador. O dicionário on-line e a busca na web só usam a internet quando você pede, e uma nova versão é procurada uma vez por dia. Tudo isso pode ser desativado. Veja [Segurança e privacidade](docs/SECURITY.md) (em inglês).
@@ -55,7 +56,7 @@ Feita para o CutefishOS. Também funciona no Debian 13 (amd64) em uma sessão Wa
 Baixe o `.deb` em [Releases](https://github.com/fabriciort/galantis-libre-search/releases) e, na mesma pasta, execute:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.3_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.4_amd64.deb
 ```
 
 Saia da sessão, entre de novo e pressione `Super+Espaço`. As próximas versões chegam pela própria busca.
@@ -77,6 +78,10 @@ Saia da sessão, entre de novo e pressione `Super+Espaço`. As próximas versõe
 | `Esc` | Voltar ou fechar |
 
 O estilo, o idioma, as pastas e o atalho global podem ser alterados em **Preferências da Busca**.
+
+<p align="center">
+  <img src="docs/images/preferences.pt-BR.png" width="620" alt="A seção Aparência das preferências, com uma prévia da busca e as opções em grupos">
+</p>
 
 ## Compilação
 

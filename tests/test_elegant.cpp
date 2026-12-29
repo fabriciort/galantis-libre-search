@@ -140,6 +140,10 @@ public:
         }
         m_input = ::fdopen(input[1], "w");
         m_output = ::fdopen(output[0], "r");
+        // Two answers may come together. Without a buffer, the second one stays
+        // where poll() can see it.
+        if (m_output)
+            std::setvbuf(m_output, nullptr, _IONBF, 0);
     }
 
     ~OverlayChild()

@@ -2,7 +2,25 @@
 
 What is new in each version. The packages are in the [releases](https://github.com/fabriciort/galantis-libre-search/releases).
 
-## 0.6.3 · 2026-12-29
+## 0.6.4 · 2026-12-29
+
+**Preferences that look like the rest of the system.**
+
+<p align="center">
+  <img src="docs/images/preferences.png" width="620" alt="The Appearance section of the preferences, with colored icons in the sidebar, a preview of the search and the options in groups">
+</p>
+
+- The preferences follow the settings of the system: colored icons in the sidebar, options in groups with one line each, the title in the header with the arrows to go back and forward, and the page scrolling under it. The glass of the search is still in the sidebar, and the preview still changes with each choice.
+- The allowed AppImages, the ignored folders and types, and the quick keys have pages of their own.
+- Ignored folders and types: what was added is in a list, and each item can be removed.
+- Every option that is not at its default has a button beside it to take it back. What was saved, and the button to undo it, are in the header.
+- Shortcuts: the usual combinations are in a list, and another one is recorded in the same place.
+- Keyboard: `Ctrl+F` goes to the field that finds an option, and `Alt` with the left and right arrows goes back and forward.
+- New icon, from the new visual identity of Galantis.
+- Fixed: `Ctrl+Z` only worked while a control had the focus, so a second undo in a row did nothing.
+- Fixed: the files of a downloaded update could be read by the group of the user. Their folder was already closed to everyone else.
+
+## [0.6.3](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.6.3) · 2026-12-29
 
 **Updates without leaving Search.**
 

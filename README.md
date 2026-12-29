@@ -1,8 +1,9 @@
-<p align="center">
-  <img src="docs/images/logo.png" width="420" alt="Galantis">
-</p>
-
-<h1 align="center">Galantis Libre Search</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo-light.svg" width="420" alt="Galantis Libre Search">
+  </picture>
+</h1>
 
 <p align="center">Native desktop search for CutefishOS.</p>
 
@@ -37,11 +38,11 @@ Press a shortcut, type, and open apps, files, system actions and clipboard items
 </p>
 
 <p align="center">
-  <img src="docs/images/appimage-list.png" width="620" alt="The list of allowed AppImages in the preferences, each with its icon, its place and a button to remove it">
+  <img src="docs/images/preferences-appimages.png" width="620" alt="The list of allowed AppImages in the preferences, each with its icon, its place and a button to remove it">
 </p>
 
 <p align="center">
-  <img src="docs/images/update-window.png" width="600" alt="The window that presents a new version, with a picture, what changed and the button to update">
+  <img src="docs/images/news-window.png" width="600" alt="The window that presents a new version, with a picture, what changed and the button to update">
 </p>
 
 The index and history stay on your computer. The online dictionary and web search use the internet only when you request them, and Search looks for a new version once a day. All of them can be turned off. See [Security and privacy](docs/SECURITY.md).
@@ -55,7 +56,7 @@ Built for CutefishOS. It also runs on Debian 13 (amd64) in a Cutefish Wayland se
 Download the `.deb` from [Releases](https://github.com/fabriciort/galantis-libre-search/releases) and, in the same folder, run:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.3_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.4_amd64.deb
 ```
 
 Log out and back in, then press `Super+Space`. The next versions arrive in Search itself.
@@ -77,6 +78,10 @@ Log out and back in, then press `Super+Space`. The next versions arrive in Searc
 | `Esc` | Go back or close |
 
 Style, language, folders and the global shortcut can be changed in **Search Preferences**.
+
+<p align="center">
+  <img src="docs/images/preferences.png" width="620" alt="The Appearance section of the preferences, with a preview of the search and the options in groups">
+</p>
 
 ## Build
 

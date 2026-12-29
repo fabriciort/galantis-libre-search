@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(search VERSION 0.6.3 LANGUAGES CXX)
+project(search VERSION 0.6.4 LANGUAGES CXX)
 
 # The identity of this edition. Everything that carries a name comes from these
 # two and from the version above: code, services, menu entry and package.
@@ -271,13 +271,14 @@ add_executable(make_update tools/make_update.cpp)
 target_compile_options(make_update PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_link_libraries(make_update PRIVATE search_core)
 
-foreach(test_name search language native elegant permission update update_window)
+foreach(test_name search language native elegant permission update update_window settings)
     add_executable(test_${test_name} tests/test_${test_name}.cpp)
     target_include_directories(test_${test_name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
     target_compile_options(test_${test_name} PRIVATE -Wall -Wextra -Wpedantic -Werror)
     target_link_libraries(test_${test_name} PRIVATE search_core)
     add_test(NAME ${test_name} COMMAND test_${test_name})
 endforeach()
+target_sources(test_settings PRIVATE src/glass.cpp)
 set_tests_properties(native PROPERTIES
     ENVIRONMENT "GALANTIS_SEARCH_OVERLAY=$<TARGET_FILE:overlay>"
     TIMEOUT 180)
@@ -288,9 +289,9 @@ set_tests_properties(search PROPERTIES
     ENVIRONMENT "GALANTIS_SEARCH_THUMBNAILER=$<TARGET_FILE:thumbnailer>"
     TIMEOUT 180)
 # The same language on every computer; the tests choose the others themselves.
-set_property(TEST search language native elegant permission update update_window APPEND PROPERTY ENVIRONMENT
+set_property(TEST search language native elegant permission update update_window settings APPEND PROPERTY ENVIRONMENT
     "LANG=en_US.UTF-8" "LC_ALL=" "LANGUAGE=en_US" "GALANTIS_SEARCH_LOCALE_DIR=${GALANTIS_SEARCH_RUN_LOCALE}")
 if(GALANTIS_SEARCH_SANITIZE)
-    set_property(TEST search language native elegant permission update update_window APPEND PROPERTY ENVIRONMENT
+    set_property(TEST search language native elegant permission update update_window settings APPEND PROPERTY ENVIRONMENT
         "LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/tests/lsan.supp:print_suppressions=0")
 endif()

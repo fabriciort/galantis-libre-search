@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-29 19:10-0300\n"
+"POT-Creation-Date: 2026-12-29 20:17-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -215,7 +215,7 @@ msgstr ""
 msgid "Communication"
 msgstr ""
 
-#: src/core/apps.cpp
+#: src/core/apps.cpp src/settings.cpp
 msgid "Internet"
 msgstr ""
 
@@ -1154,15 +1154,7 @@ msgid "Appearance"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Choose the style, the theme and the strength of the blur."
-msgstr ""
-
-#: src/settings.cpp
 msgid "Appearance section"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Control the results shown and the internet features."
 msgstr ""
 
 #: src/settings.cpp
@@ -1174,15 +1166,7 @@ msgid "Files & Index"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Choose which folders are searched and follow the updates."
-msgstr ""
-
-#: src/settings.cpp
 msgid "Files & Index section"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Adjust the copied items shown in the search."
 msgstr ""
 
 #: src/settings.cpp
@@ -1194,19 +1178,11 @@ msgid "Shortcuts"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Choose how to open the search and set quick keys for actions."
-msgstr ""
-
-#: src/settings.cpp
 msgid "Shortcuts section"
 msgstr ""
 
 #: src/settings.cpp
 msgid "Privacy"
-msgstr ""
-
-#: src/settings.cpp
-msgid "See what stays on this computer and clear data when you want."
 msgstr ""
 
 #: src/settings.cpp
@@ -1218,23 +1194,23 @@ msgid "Updates"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Choose how new versions arrive and see what changed."
-msgstr ""
-
-#: src/settings.cpp
 msgid "Updates section"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Filter options…"
+msgid "Ignored Folders and Types"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Restore Section"
+msgid "Allowed AppImages"
 msgstr ""
 
 #: src/settings.cpp
-msgid "All saved"
+msgid "Quick Keys"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Press the new combination (Esc cancels)"
 msgstr ""
 
 #: src/settings.cpp
@@ -1242,7 +1218,11 @@ msgid "Undo"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Restore Defaults"
+msgid "Search preferences"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Nothing found"
 msgstr ""
 
 #: src/settings.cpp
@@ -1284,11 +1264,6 @@ msgstr ""
 
 #: src/settings.cpp
 #, python-brace-format
-msgid "Change undone: {change}"
-msgstr ""
-
-#: src/settings.cpp
-#, python-brace-format
 msgid "Undone: {change}"
 msgstr ""
 
@@ -1310,10 +1285,6 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "Defaults restored"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Use the clear and remove buttons in this section."
 msgstr ""
 
 #: src/settings.cpp
@@ -1353,67 +1324,11 @@ msgid "Updating now… ({done})"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Reindex Now"
+msgid "Restore Section"
 msgstr ""
 
 #: src/settings.cpp
-msgid "VISUAL STYLE"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Elegant (default)"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Floating capsule with a separate card."
-msgstr ""
-
-#: src/settings.cpp
-msgid "Modern"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Capsule with mode buttons beside it and a single panel."
-msgstr ""
-
-#: src/settings.cpp
-msgid "Elegant style"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Modern style"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Theme"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Follow the system, or always light or dark."
-msgstr ""
-
-#: src/settings.cpp
-msgid "Dark"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Light"
-msgstr ""
-
-#: src/settings.cpp
-msgid "default theme"
-msgstr ""
-
-#: src/settings.cpp
-msgid "theme"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Background blur"
-msgstr ""
-
-#: src/settings.cpp
-msgid "How much the background is softened behind the window."
+msgid "Restore All…"
 msgstr ""
 
 #: src/settings.cpp
@@ -1422,7 +1337,51 @@ msgid "{percent}%"
 msgstr ""
 
 #: src/settings.cpp
-msgid "default blur"
+msgid "Style"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Elegant"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Modern"
+msgstr ""
+
+#: src/settings.cpp
+msgid "style"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Theme"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Light"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Dark"
+msgstr ""
+
+#: src/settings.cpp
+msgid "theme"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Glass"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Background blur"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Sharp"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Blurred"
 msgstr ""
 
 #: src/settings.cpp
@@ -1434,11 +1393,11 @@ msgid "Glass tint"
 msgstr ""
 
 #: src/settings.cpp
-msgid "From more transparent to more tinted. More tint makes the text easier to read."
+msgid "More transparent"
 msgstr ""
 
 #: src/settings.cpp
-msgid "default tint"
+msgid "More tinted"
 msgstr ""
 
 #: src/settings.cpp
@@ -1462,69 +1421,11 @@ msgid "Language"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Follow the system, or always use the same language."
-msgstr ""
-
-#: src/settings.cpp
 msgid "language"
 msgstr ""
 
 #: src/settings.cpp
 msgid "default language"
-msgstr ""
-
-#: src/settings.cpp
-msgid "The glass is the native one of the system and is always on."
-msgstr ""
-
-#: src/settings.cpp
-msgid "ALLOWED APPIMAGES"
-msgstr ""
-
-#: src/settings.cpp
-msgid "No AppImage is allowed yet. Search asks the first time you open one."
-msgstr ""
-
-#: src/settings.cpp
-msgid "They open without asking. When you remove one, the file stays where it is and Search asks again before opening it."
-msgstr ""
-
-#: src/settings.cpp
-msgid "Remove All"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Remove all permissions?"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Search asks again before opening each AppImage. No file is deleted."
-msgstr ""
-
-#: src/settings.cpp
-msgid "Permissions removed"
-msgstr ""
-
-#: src/settings.cpp
-#, python-brace-format
-msgid "No longer in {folder}"
-msgstr ""
-
-#: src/settings.cpp
-msgid "The file changed. Search asks again before opening it."
-msgstr ""
-
-#: src/settings.cpp
-msgid "Remove"
-msgstr ""
-
-#: src/settings.cpp
-#, python-brace-format
-msgid "Search asks again before opening {name}"
-msgstr ""
-
-#: src/settings.cpp
-msgid "SOURCES AND LIMITS"
 msgstr ""
 
 #: src/settings.cpp
@@ -1552,22 +1453,6 @@ msgid "applications of Reef"
 msgstr ""
 
 #: src/settings.cpp
-msgid "AppImages"
-msgstr ""
-
-#: src/settings.cpp
-msgid "What Enter does. The first time, Search always asks before opening."
-msgstr ""
-
-#: src/settings.cpp
-msgid "Always Ask"
-msgstr ""
-
-#: src/settings.cpp
-msgid "opening of AppImages"
-msgstr ""
-
-#: src/settings.cpp
 msgid "Extra system search"
 msgstr ""
 
@@ -1580,7 +1465,27 @@ msgid "extra system search"
 msgstr ""
 
 #: src/settings.cpp
-msgid "INTERNET FEATURES"
+msgid "AppImages"
+msgstr ""
+
+#: src/settings.cpp
+msgid "When you press Enter"
+msgstr ""
+
+#: src/settings.cpp
+msgid "The first time, Search always asks before opening."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Always Ask"
+msgstr ""
+
+#: src/settings.cpp
+msgid "opening of AppImages"
+msgstr ""
+
+#: src/settings.cpp
+msgid "None"
 msgstr ""
 
 #: src/settings.cpp
@@ -1618,10 +1523,6 @@ msgid "search engine address"
 msgstr ""
 
 #: src/settings.cpp
-msgid "default search engine"
-msgstr ""
-
-#: src/settings.cpp
 msgid "Online dictionary"
 msgstr ""
 
@@ -1638,11 +1539,69 @@ msgid "Nothing is sent to the internet automatically while you type."
 msgstr ""
 
 #: src/settings.cpp
+msgid "No AppImage is allowed yet"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Search asks the first time you open one."
+msgstr ""
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "No longer in {folder}"
+msgstr ""
+
+#: src/settings.cpp
+msgid "The file changed. Search asks again before opening it."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Remove"
+msgstr ""
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Search asks again before opening {name}"
+msgstr ""
+
+#: src/settings.cpp
+msgid "They open without asking. When you remove one, the file stays where it is and Search asks again before opening it."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Remove All…"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Remove all permissions?"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Search asks again before opening each AppImage. No file is deleted."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Remove All"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Permissions removed"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Reindex Now"
+msgstr ""
+
+#: src/settings.cpp
 msgid "Index update started"
 msgstr ""
 
 #: src/settings.cpp
-msgid "INCLUDED FOLDERS"
+msgid "Included Folders"
+msgstr ""
+
+#: src/settings.cpp
+msgid "folder removed"
 msgstr ""
 
 #: src/settings.cpp
@@ -1658,78 +1617,7 @@ msgid "folder added"
 msgstr ""
 
 #: src/settings.cpp
-msgid "folder removed"
-msgstr ""
-
-#: src/settings.cpp
-msgid "IGNORED FOLDERS AND TYPES"
-msgstr ""
-
-#: src/settings.cpp
-#, python-brace-format
-msgid "Ignored folder names: {names}"
-msgstr ""
-
-#: src/settings.cpp
-msgid "E.g. build, dist"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Add Name"
-msgstr ""
-
-#: src/settings.cpp
-msgid "ignored folder"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Clear Extras"
-msgstr ""
-
-#: src/settings.cpp
-msgid "default ignored folders"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Specific places ignored: none"
-msgstr ""
-
-#: src/settings.cpp
-#, python-brace-format
-msgid "Specific places ignored: {places}"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Ignore Folder…"
-msgstr ""
-
-#: src/settings.cpp
-msgid "ignored place"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Clear"
-msgstr ""
-
-#: src/settings.cpp
-msgid "ignored places cleared"
-msgstr ""
-
-#: src/settings.cpp
-#, python-brace-format
-msgid "Ignored extensions: {extensions}"
-msgstr ""
-
-#: src/settings.cpp
-msgid "E.g. .bak"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Add Type"
-msgstr ""
-
-#: src/settings.cpp
-msgid "ignored extension"
+msgid "What Is Indexed"
 msgstr ""
 
 #: src/settings.cpp
@@ -1757,11 +1645,11 @@ msgid "contents of text files"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Safety limits"
+msgid "Ignored folders and types"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Maximum size of each text (KB) and total of files."
+msgid "Safety Limits"
 msgstr ""
 
 #: src/settings.cpp
@@ -1770,6 +1658,78 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "file limits"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Largest text file read, in KB"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Most files in the index"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Add another"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Folder Names"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Always ignored"
+msgstr ""
+
+#: src/settings.cpp
+msgid "E.g. build, dist"
+msgstr ""
+
+#: src/settings.cpp
+msgid "ignored folder"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Places"
+msgstr ""
+
+#: src/settings.cpp
+msgid "No place is ignored"
+msgstr ""
+
+#: src/settings.cpp
+msgid "ignored place"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Ignore Folder…"
+msgstr ""
+
+#: src/settings.cpp
+msgid "File Types"
+msgstr ""
+
+#: src/settings.cpp
+msgid "E.g. .bak"
+msgstr ""
+
+#: src/settings.cpp
+msgid "ignored extension"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Clear the clipboard history?"
+msgstr ""
+
+#: src/settings.cpp
+msgid "All copied items saved on this computer will be erased. This cannot be undone."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Clear Now"
+msgstr ""
+
+#: src/settings.cpp
+msgid "History cleared"
 msgstr ""
 
 #: src/settings.cpp
@@ -1810,58 +1770,11 @@ msgid "Clear History…"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Clear the clipboard history?"
-msgstr ""
-
-#: src/settings.cpp
-msgid "All copied items saved on this computer will be erased. This cannot be undone."
-msgstr ""
-
-#: src/settings.cpp
-msgid "Clear Now"
-msgstr ""
-
-#: src/settings.cpp
-msgid "History cleared"
-msgstr ""
-
-#: src/settings.cpp
-msgid "SHORTCUT TO OPEN THE SEARCH"
-msgstr ""
-
-#: src/settings.cpp
-msgid "None set"
-msgstr ""
-
-#: src/settings.cpp
-#, python-brace-format
-msgid "Current shortcut: {keys}"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Custom…"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Press the new combination (Esc cancels)"
-msgstr ""
-
-#: src/settings.cpp
-#, python-brace-format
-msgid "Shortcut changed to {keys}"
-msgstr ""
-
-#: src/settings.cpp
-#, python-brace-format
-msgid "Shortcut set: {keys}"
+msgid "Open the search"
 msgstr ""
 
 #: src/settings.cpp
 msgid "Another system shortcut already uses this combination. Choose another one."
-msgstr ""
-
-#: src/settings.cpp
-msgid "Combination already in use"
 msgstr ""
 
 #: src/settings.cpp
@@ -1870,6 +1783,51 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "The shortcut could not be changed now."
+msgstr ""
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Shortcut changed to {keys}"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Another combination"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Record the keys that you prefer."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Record…"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Quick keys"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Short words that bring an action first in the search."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Always Available"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Change the mode"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Ctrl+1 to Ctrl+4"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Open the preview"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Space always types."
 msgstr ""
 
 #: src/settings.cpp
@@ -1886,14 +1844,6 @@ msgid "Shortcut removed"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Fixed shortcuts: Ctrl+1..4 change the mode · Ctrl+Y opens the preview · Space always types."
-msgstr ""
-
-#: src/settings.cpp
-msgid "QUICK KEYS OF THE ACTIONS (1 TO 8 LETTERS)"
-msgstr ""
-
-#: src/settings.cpp
 msgid "set…"
 msgstr ""
 
@@ -1902,7 +1852,15 @@ msgid "Quick key saved"
 msgstr ""
 
 #: src/settings.cpp
-msgid "NEW VERSIONS"
+msgid "A quick key has 1 to 8 letters."
+msgstr ""
+
+#: src/settings.cpp
+msgid "New Versions"
+msgstr ""
+
+#: src/settings.cpp
+msgid "updates"
 msgstr ""
 
 #: src/settings.cpp
@@ -1927,10 +1885,6 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "Nothing is checked. You can still check here when you want."
-msgstr ""
-
-#: src/settings.cpp
-msgid "updates"
 msgstr ""
 
 #: src/settings.cpp
@@ -1974,10 +1928,6 @@ msgid "Check Now"
 msgstr ""
 
 #: src/settings.cpp
-msgid "HOW YOUR DATA IS HANDLED"
-msgstr ""
-
-#: src/settings.cpp
 msgid "Your folders, applications, quick keys and daily usage stay only on this computer."
 msgstr ""
 
@@ -1986,7 +1936,7 @@ msgid "Web search and the online dictionary only use the internet when you choos
 msgstr ""
 
 #: src/settings.cpp
-msgid "HISTORY AND CLEANUP"
+msgid "Search History"
 msgstr ""
 
 #: src/settings.cpp
@@ -2002,7 +1952,7 @@ msgid "search history"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Search history"
+msgid "Saved searches"
 msgstr ""
 
 #: src/settings.cpp
@@ -2022,11 +1972,11 @@ msgid "The saved searches will be erased now. This cannot be undone."
 msgstr ""
 
 #: src/settings.cpp
-msgid "Search history erased"
+msgid "Search history cleared"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Search history cleared"
+msgid "Other Data"
 msgstr ""
 
 #: src/settings.cpp
@@ -2039,10 +1989,6 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "Reset Suggestions…"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Suggestions by usage reset"
 msgstr ""
 
 #: src/settings.cpp
@@ -2059,18 +2005,6 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "Clear Items…"
-msgstr ""
-
-#: src/settings.cpp
-msgid "All saved copied items will be erased. This cannot be undone."
-msgstr ""
-
-#: src/settings.cpp
-msgid "Clipboard history cleared"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Copied items erased"
 msgstr ""
 
 #: src/settings.cpp

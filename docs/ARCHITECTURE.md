@@ -12,7 +12,7 @@ shortcut / command line ──IPC──> galantis-libre-search (resident) ──
 | `galantis-libre-search` | command line and resident process: search, ranking, activation | `controller`, `engine` |
 | `overlay` | draws the pill, the cards and the preview; searches nothing | `src/overlay.cpp`, `src/elegant_panel.cpp`, `src/glass.cpp` |
 | `permission` | the window that asks whether an AppImage may open, gives the permission and opens it | `src/permission.cpp`, `src/permission_view.h`, `appimage_launch` |
-| `settings` | the Search Preferences window | `src/settings.cpp`, `src/glass.cpp` |
+| `settings` | the Search Preferences window | `src/settings.cpp`, `src/settings_view.h`, `src/glass.cpp` |
 | `update` | looks for a new version, downloads it and starts its installation; a `systemd --user` timer runs it ([steps](#updates)) | `main_update`, `update`, `release` |
 | `update-install` | the only program that runs as root: checks and installs a downloaded version ([limits](SECURITY.md#updates)) | `main_update_install`, `update_install` |
 | `update-window` | the window that presents a new version | `src/update_window.cpp`, `src/update_view.h` |
