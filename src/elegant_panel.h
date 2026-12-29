@@ -131,8 +131,6 @@ void paintCardSurface(cutefish::ui::Painter& p, const cutefish::ui::RectF& cardR
 // Vector glyph renderers of the mode icons.
 void drawModeIcon(cutefish::ui::Painter& p, int modeIndex, cutefish::ui::PointF center,
                   cutefish::ui::Color color, double size = 18.0);
-void drawMicrophoneIcon(cutefish::ui::Painter& p, cutefish::ui::PointF center,
-                        cutefish::ui::Color color, double scale);
 void drawEllipsisIcon(cutefish::ui::Painter& p, cutefish::ui::PointF center,
                       cutefish::ui::Color color, double scale);
 

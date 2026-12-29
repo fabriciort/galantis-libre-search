@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-29 13:37-0300\n"
+"POT-Creation-Date: 2026-12-29 14:15-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -777,8 +777,8 @@ msgstr ""
 msgid "another system shortcut"
 msgstr ""
 
-#: src/elegant_panel.cpp
-msgid "Search or ask"
+#: src/elegant_panel.cpp src/overlay.cpp src/settings.cpp
+msgid "Search"
 msgstr ""
 
 #: src/elegant_panel.cpp
@@ -894,10 +894,6 @@ msgstr ""
 
 #: src/elegant_panel.cpp src/overlay.cpp
 msgid "Running…"
-msgstr ""
-
-#: src/overlay.cpp src/settings.cpp
-msgid "Search"
 msgstr ""
 
 #: src/overlay.cpp

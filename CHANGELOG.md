@@ -4,6 +4,7 @@
 
 - Reef applications have their own icon in the results, in the field and in the grid.
 - Reef applications are described as macOS applications with their version, instead of by their folder. They appear in their category and are found by the keywords they declare.
+- Elegant style: the empty field says “Search” and no longer shows a microphone, because Search has no questions or voice input.
 
 ## 0.5.1
 

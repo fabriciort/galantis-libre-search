@@ -62,7 +62,7 @@ bool isThumbCandidatePath(std::string_view path)
 }
 
 constexpr std::array<const char*, 5> kModeHints = {
-    trNoop("Search or ask"),
+    trNoop("Search"),
     trNoop("Applications"),
     trNoop("Files"),
     trNoop("Actions"),
@@ -486,30 +486,6 @@ void drawModeIcon(Painter& p, int modeIndex, PointF center, Color color, double 
     c.save();
     c.setStrokeColor(stroke);
     c.setLineWidth(lw);
-    c.setLineCap(LineCap::Round);
-    c.setLineJoin(LineJoin::Round);
-    c.strokePath(glyph);
-    c.restore();
-}
-
-void drawMicrophoneIcon(Painter& p, PointF center, Color color, double scale)
-{
-    // Proportions for a pill 64 px high: 10.5 x 15.7 px.
-    Path glyph;
-    glyph.addRoundedRect({-2.75, -7.85, 5.5, 9.5}, 2.75, 2.75);
-    glyph.arcTo({-5.25, -4.3, 10.5, 8.4}, 180.0, 180.0);
-    glyph.moveTo(0.0, 4.1);
-    glyph.lineTo(0.0, 7.6);
-    glyph.moveTo(-2.7, 7.6);
-    glyph.lineTo(2.7, 7.6);
-    glyph = glyph.transformed(base::AffineTransform::fromScale(scale, scale));
-    glyph.translate(center.x, center.y);
-
-    const ColorF stroke{color.r / 255.0, color.g / 255.0, color.b / 255.0, color.a / 255.0};
-    Canvas2D c(p);
-    c.save();
-    c.setStrokeColor(stroke);
-    c.setLineWidth(1.38 * scale);
     c.setLineCap(LineCap::Round);
     c.setLineJoin(LineJoin::Round);
     c.strokePath(glyph);
@@ -1629,7 +1605,7 @@ void ElegantPanel::updateWindowGeometry(double cardW, double cardH, bool hasCard
     } else if (chipPillLabel) {
         chipPillLabel->setVisible(false);
     }
-    const bool hasRightIcon = (form == Form::None && !looking && field->text().empty() && chipPrefix.empty() && mode != 3)
+    const bool hasRightIcon = (form == Form::None && !looking && field->text().empty() && chipPrefix.empty() && mode != 0 && mode != 3)
         || showingPillIcon();
     const double rightReserve = hasRightIcon ? m.fieldRightReserve + px(10.0) : px(20.0);
     double fieldWidth = m.pillW - fieldLeft - rightReserve;
@@ -2728,7 +2704,7 @@ void ElegantPanel::refresh()
         measure.setText(displaySuffix);
         offset = std::min(offset, m.pillW - fieldLeft - px(20) - measure.sizeHint().width);
     }
-    const bool hasRightIcon = (form == Form::None && !looking && field->text().empty() && mode != 3)
+    const bool hasRightIcon = (form == Form::None && !looking && field->text().empty() && mode != 0 && mode != 3)
         || showIconRight;
     const double rightReserve = hasRightIcon ? m.fieldRightReserve + px(10.0) : px(20.0);
     const double gapBefore = separatedSuffix ? px(7.0) : 0.0;
@@ -3276,12 +3252,10 @@ void ElegantPanel::paintAnswer(Painter& p)
         p.drawLine(tip, {tip.x-sign*3*unit, tip.y}, ink, 1.5);
         p.drawLine(tip, {tip.x, tip.y+sign*3*unit}, ink, 1.5);
     }
-    p.fillRoundedRect({31*unit, y-8*unit, r.width-62*unit, 16*unit}, 8*unit, dark);
-    for (double x : {17*unit, right})
-        p.fillEllipse({x-9*unit, y-8*unit, 18*unit, 16*unit}, dark);
+    p.fillRoundedRect({31*unit, y-8*unit, r.width-39*unit, 16*unit}, 8*unit, dark);
+    p.fillEllipse({8*unit, y-8*unit, 18*unit, 16*unit}, dark);
     p.drawLine({14*unit,y}, {20*unit,y}, ink, 1.5);
     p.drawLine({17*unit,y-3*unit}, {17*unit,y+3*unit}, ink, 1.5);
-    elegant::drawMicrophoneIcon(p, {right,y}, ink, m.scale);
     const RectF box{8*unit, 56*unit, r.width-16*unit, 55*unit};
     p.multiplyOpacity(reveal(elapsed-assistant::Demo::response, .857, 1.165));
     p.fillRoundedRect(box, 14*unit, LinearGradient::vertical(box, Color::rgb(0x365670), Color::rgb(0x10324f)));
@@ -4400,14 +4374,11 @@ void ElegantPanel::paint(Painter& p)
     }
 
     // Right pill icon rules:
-    // - Microphone: ONLY in mode 0 empty (no form, not looking).
     // - Ellipsis (…): modes 1 (Apps), 2 (Files), 4 (Clipboard) when empty & not looking.
-    // - Nothing: mode 3 (Actions) or while typing.
+    // - Nothing: mode 0 (everything), mode 3 (Actions) or while typing.
     if (form == Form::None && !looking && field->text().empty()) {
         const PointF rightCenter{pr.right() - px(34.6), pr.y + m.pillH * 0.5};
-        if (mode == 0)
-            elegant::drawMicrophoneIcon(p, rightCenter, iconInk, m.scale);
-        else if (mode == 1 || mode == 2 || mode == 4)
+        if (mode == 1 || mode == 2 || mode == 4)
             elegant::drawEllipsisIcon(p, rightCenter, iconInk, m.scale);
     }
 }

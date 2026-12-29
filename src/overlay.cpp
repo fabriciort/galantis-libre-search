@@ -2184,7 +2184,7 @@ int renderStates(const std::string& outputDir, const std::string& style, bool gl
 
     bool ok = true;
 
-    // 1. Vazio (empty pill, glowing caret, placeholder, microphone).
+    // 1. Vazio (empty pill, glowing caret, placeholder).
     create();
     view->receive(Json::object({{"op", "show"}, {"mode", 0}, {"text", ""}}));
     TestInput::setKeyboardFocus(*window, true);

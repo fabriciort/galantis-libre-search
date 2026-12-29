@@ -831,17 +831,15 @@ void test_right_pill_icon_rules()
     OverlayChild child(overlay, {"--style", "golden-gate"});
     child.send(obj({{"op", "theme"}, {"dark", true}}));
 
-    // Mode 0 empty: microphone visible at pr.right() - 34.6 (x≈349), spanning y=24..40.
+    // Mode 0 empty: NO right icon at all.
     child.send(obj({{"op", "show"}, {"mode", 0}, {"text", ""}}));
     const std::string m0Path = (root / "m0.png").string();
     child.send(obj({{"op", "frame"}, {"time", int64_t{1250000000}}, {"path", m0Path}}));
     child.mustRead();
     const Image m0 = Image::fromFile(m0Path);
     CHECK_FALSE(m0.isNull());
-    if (!m0.isNull()) {
-        CHECK(maxLumaIn(m0, 344, 24, 355, 29) > 90.0);
-        CHECK(maxLumaIn(m0, 344, 35, 355, 40) > 90.0);
-    }
+    if (!m0.isNull())
+        CHECK(maxLumaIn(m0, 342, 24, 356, 40) < 75.0);
 
     // Mode 1 (Apps) empty: ellipsis visible on midline y=32, nothing tall at y=24..28.
     child.send(obj({{"op", "key"}, {"key", static_cast<int>('1')}, {"mods", 2}}));
