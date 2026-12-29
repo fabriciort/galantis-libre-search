@@ -5,6 +5,7 @@
 - AppImages left in a folder appear as applications, with the name, version and icon that they carry, and are found by the keywords they declare. The ones that already have a shortcut are not repeated.
 - AppImages are looked for in the indexed folders, in the personal folder, in `~/Applications` and in `~/AppImages`.
 - `Enter` on an AppImage shows the folder where it is. Search does not run it.
+- Updating the package, or restarting the search, no longer closes the applications opened from it.
 - The package depends on `libsquashfs1`, which reads the contents of an AppImage without running it.
 
 ## 0.5.4

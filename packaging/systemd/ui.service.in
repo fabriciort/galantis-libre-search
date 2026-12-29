@@ -8,6 +8,9 @@ Type=simple
 ExecStart=/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --background
 Restart=on-failure
 RestartSec=3
+# The applications opened from Search run inside this service. They stay open
+# when it ends; the helpers of Search close with it by themselves.
+KillMode=process
 
 [Install]
 WantedBy=graphical-session.target

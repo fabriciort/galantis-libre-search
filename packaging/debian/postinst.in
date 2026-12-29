@@ -25,9 +25,13 @@ if [ "$1" = "configure" ]; then
         as_user() {
             timeout 60 runuser -u "$USER_NAME" -- env HOME="$USER_HOME" XDG_RUNTIME_DIR="$RUNTIME" "$@"
         }
-        pkill -u "$USER_UID" -f '^/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --background' >/dev/null 2>&1 || true
+        # Before the resident closes, so that the new KillMode is in effect and
+        # the applications opened from Search stay open.
         if command -v systemctl >/dev/null 2>&1; then
             as_user systemctl --user daemon-reload >/dev/null 2>&1 || true
+        fi
+        pkill -u "$USER_UID" -f '^/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --background' >/dev/null 2>&1 || true
+        if command -v systemctl >/dev/null 2>&1; then
             as_user systemctl --user restart @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
         fi
     done

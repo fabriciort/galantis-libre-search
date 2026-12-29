@@ -61,7 +61,7 @@ Password managers mark what they copy with `x-kde-passwordManagerHint`. The comp
 
 `galantis-libre-searchd.service` runs without network and with a read-only file system. It only writes to its own folders, to the clipboard history (to clear it) and to the folder of the socket.
 
-The interface service does not have those restrictions: the apps opened from Search would inherit them.
+The interface service does not have those restrictions: the apps opened from Search would inherit them. When it ends, the apps stay open.
 
 ## Build
 
