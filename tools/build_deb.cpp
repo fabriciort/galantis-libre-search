@@ -381,6 +381,8 @@ int main(int argc, char** argv)
         std::vector<PayloadEntry> payload;
         payload.push_back({"usr/lib/" + name + "/overlay", overlay, 0755});
         payload.push_back({"usr/lib/" + name + "/settings", settings, 0755});
+        payload.push_back({"usr/lib/" + name + "/permission",
+                           read_bytes(build_dir / "permission"), 0755});
         payload.push_back({"usr/lib/" + name + "/thumbnailer",
                            read_bytes(build_dir / "thumbnailer"), 0755});
         payload.push_back({"usr/bin/" + name,

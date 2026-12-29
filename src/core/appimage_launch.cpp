@@ -1,5 +1,8 @@
 #include "appimage_launch.h"
 
+#include "i18n.h"
+
+#include <algorithm>
 #include "text.h"
 
 #include <atomic>
@@ -116,6 +119,67 @@ bool AppImageLauncher::launch(const fs::path& path, const std::string& name)
         state.done.store(true);
     });
     return true;
+}
+
+bool AppImageLauncher::watching() const
+{
+    return std::ranges::any_of(m_watches, [](const auto& watch) { return !watch->done.load(); });
+}
+
+Json AppImageRequest::to_json() const
+{
+    return Json::object({{"id", id}, {"path", path}, {"name", name}, {"icon", icon},
+                         {"identity", identity}, {"question", question}});
+}
+
+AppImageRequest AppImageRequest::from_json(const Json& value)
+{
+    AppImageRequest request;
+    if (!value.isObject())
+        return request;
+    request.id = json_string(value, "id");
+    request.path = json_string(value, "path");
+    request.name = json_string(value, "name");
+    request.icon = json_string(value, "icon");
+    request.identity = json_string(value, "identity");
+    request.question = json_string(value, "question");
+    return request;
+}
+
+AppImageRequest appimage_request(const std::string& id, const std::string& path, const std::string& name,
+                                 const std::string& icon, const UsageStateStore& store, bool always_ask)
+{
+    AppImageRequest request{id, path, name, icon, download_site(path), appimage_identity(path).value_or(""), {}};
+    const auto allowed = store.allowed_appimages();
+    const auto known = allowed.find(path);
+    if (known != allowed.end() && known->second != request.identity)
+        request.question = "changed";
+    else if (known == allowed.end() || !which(path)) // or someone took the permission away
+        request.question = "new";
+    else if (always_ask)
+        request.question = "choose";
+    return request;
+}
+
+std::pair<bool, std::string> open_appimage(const AppImageRequest& request, UsageStateStore& store,
+                                           AppImageLauncher& launcher)
+{
+    switch (let_owner_run(request.path, request.identity)) {
+    case RunPermission::Granted:
+        break;
+    case RunPermission::Changed:
+        return {false, tr("The file changed or is no longer there. Search for it again.")};
+    case RunPermission::Denied:
+        return {false, tr("The file belongs to another user. Copy it to your folder and open the copy.")};
+    case RunPermission::Blocked:
+        return {false, tr("The disk where it is does not let programs run. Move it to your folder and open it there.")};
+    }
+    if (!launcher.launch(request.path, request.name))
+        return {false, tr("The file is damaged or was made for another type of computer.")};
+    if (request.question == "new" || request.question == "changed")
+        store.allow_appimage(request.path, request.identity);
+    store.record_use("app:" + request.id, "app");
+    return {true, format(tr("Opening {name}…"), {{"name", request.name}})};
 }
 
 } // namespace search_core

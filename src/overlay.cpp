@@ -204,7 +204,7 @@ class Panel : public OverlayPanel {
     bool hasChip() const { return !chipPrefix.empty(); }
     double idxOffset() const { return (indexingActive && !usingCapsules() && !showingWelcome) ? indexBarH : 0.0; }
     double curHeaderH() const { return form == Form::Params ? paramsHeaderH : header; }
-    bool filtered() const { return !hasChip() && !showingWelcome && asking<0 && form==Form::None && !looking && !field->text().empty() && facets.size()>1; }
+    bool filtered() const { return !hasChip() && !showingWelcome && form==Form::None && !looking && !field->text().empty() && facets.size()>1; }
     RectF activeChipRect() const
     {
         if (!hasChip()) return {};
@@ -257,11 +257,6 @@ class Panel : public OverlayPanel {
     base::Timer thumbTimer;
     int thumbRetries = 0;
     Json::Array results;
-    // A question about one result takes the place of the results until it is
-    // answered. `asking` is that result, -1 when there is no question.
-    Json::Array heldResults;
-    int asking = -1;
-    std::chrono::steady_clock::time_point askedAt;
     int mode = 0, selected = 0, first = 0;
     int& generation;
     std::function<void()> closePanel;
@@ -282,8 +277,8 @@ class Panel : public OverlayPanel {
     std::vector<std::string> activeMimeFilter;
     std::array<Label*, 5> appChips{};
     Label *filesSugHeading = nullptr, *filesRecHeading = nullptr;
-    bool browsingApps() const { return !showingWelcome && asking<0 && mode==1 && field->text().empty() && !hasChip(); }
-    bool browsingFiles() const { return !showingWelcome && asking<0 && mode==2 && field->text().empty() && !hasChip() && form==Form::None && !looking; }
+    bool browsingApps() const { return !showingWelcome && mode==1 && field->text().empty() && !hasChip(); }
+    bool browsingFiles() const { return !showingWelcome && mode==2 && field->text().empty() && !hasChip() && form==Form::None && !looking; }
     bool grid() const { return browsingApps() && !listApps; }
     bool filesGrid() const { return browsingFiles() && !listFiles; }
     bool anyGrid() const { return grid() || filesGrid(); }
@@ -516,7 +511,6 @@ class Panel : public OverlayPanel {
         looking = confirming = pending = false;
         form = Form::None;
         results.clear();
-        asking = -1;
         debounce.stop();
         field->setPlaceholder(tr(hints[mode]));
         morph(0.0);
@@ -1068,7 +1062,6 @@ class Panel : public OverlayPanel {
         answer = false;
         if (field->text().empty()) { facet.clear(); facets.clear(); }
         results.clear();
-        asking = -1;
         pending = mode || !field->text().empty() || hasChip();
         hovered = 0;
         shortcut->setVisible(false);
@@ -1131,40 +1124,9 @@ class Panel : public OverlayPanel {
         } else select(selected + lines*(anyGrid() ? columns : 1)+cells);
     }
 
-    void ask()
-    {
-        heldResults = std::move(results);
-        asking = selected;
-        askedAt = std::chrono::steady_clock::now();
-        results = heldResults[size_t(asking)]["choices"].toArray();
-        looking = confirming = false;
-        selected = first = 0;
-        refresh();
-    }
-
-    void leaveQuestion()
-    {
-        results = std::move(heldResults);
-        heldResults.clear();
-        selected = std::exchange(asking, -1);
-        refresh();
-    }
-
-    void answerQuestion(bool secondary)
-    {
-        const std::string choice = secondary ? "folder" : results[size_t(selected)]["choice"].toString();
-        if (choice == "cancel") { leaveQuestion(); return; }
-        // Pressing Enter or clicking twice in a hurry is not an answer.
-        if (std::chrono::steady_clock::now() - askedAt < 400ms) return;
-        send({{"op", "activate"}, {"id", generation}, {"index", asking}, {"choice", choice},
-              {"identity", results[0]["identity"]}});
-        dismiss();
-    }
-
     void activate(bool secondary)
     {
         if (pending) return;
-        if (asking >= 0) { answerQuestion(secondary); return; }
         if (results.empty()) {
             if (mode == 4 && field->text().empty()) {
                 dismiss();
@@ -1192,10 +1154,6 @@ class Panel : public OverlayPanel {
         if (result["prefix"].isString()) {
             field->setText(result["prefix"].toString());
             search();
-            return;
-        }
-        if (!secondary && result["choices"].isArray() && !result["choices"].toArray().empty()) {
-            ask();
             return;
         }
         if (!confirming && result["confirm"].toBool()) {
@@ -1298,13 +1256,13 @@ class Panel : public OverlayPanel {
                 return true;
             }
         }
-        if (asking<0 && ((e.key==key::Space && (navigated || looking || grid())) || (ctrl && e.key=='y'))) {
+        if ((e.key==key::Space && (navigated || looking || grid())) || (ctrl && e.key=='y')) {
             if (!results.empty() && !results[selected]["prefix"].isString()) {
                 if (!e.repeat) { looking = !looking; confirming = false; refresh(); }
                 return true;
             }
         }
-        if (!mode && !looking && asking<0 && !history.empty() &&
+        if (!mode && !looking && !history.empty() &&
             ((e.key==key::Up && (field->text().empty() || recalled>=0)) ||
              (e.key==key::Down && recalled>=0))) {
             clearFilterChip(false);
@@ -1315,8 +1273,7 @@ class Panel : public OverlayPanel {
         }
         switch (e.key) {
         case key::Escape:
-            if (asking>=0) leaveQuestion();
-            else if (looking) { looking=false; confirming=false; refresh(); }
+            if (looking) { looking=false; confirming=false; refresh(); }
             else if (grouped() && !catalog.overview()) { catalog.back(); select(catalog.current()); }
             else if (hasChip()) { clearFilterChip(true); }
             else if (!activeFileAppId.empty()) { activeFileAppId.clear(); activeMimeFilter.clear(); search(); }
@@ -1992,7 +1949,6 @@ public:
         } else if (op == "results") {
             if (!visible || msg["id"].toInt() != generation) return;
             pending = false;
-            asking = -1;
             results = msg["rows"].toArray();
             if (msg["filters"].isArray()) {
                 facets=msg["filters"].toArray();

@@ -2,6 +2,7 @@
 // was then: another file in the same place has to be allowed again.
 #pragma once
 
+#include "config.h"
 #include "platform.h"
 
 #include <functional>
@@ -10,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 namespace search_core {
@@ -42,11 +44,39 @@ public:
     // False when it could not be started. Without FUSE the AppImage cannot
     // mount its contents, so it is asked to unpack them instead.
     bool launch(const fs::path& path, const std::string& name);
+    // True until it is known whether what was opened stayed open.
+    bool watching() const;
 
 private:
     struct Watch;
     std::function<void(const std::string&)> m_failed;
     std::vector<std::unique_ptr<Watch>> m_watches;
 };
+
+// An AppImage about to be opened, as the window that asks about it gets it.
+struct AppImageRequest {
+    std::string id; // of the application in the search
+    std::string path;
+    std::string name;
+    std::string icon;
+    std::string site; // download_site(), read again by who asks
+    std::string identity; // of the file that the question is about
+    // Empty when it opens right away. "new" and "changed" ask for permission,
+    // "choose" is the preference to always ask what to do.
+    std::string question;
+
+    // Without the site: it goes in the arguments of a program, which the other
+    // users of the computer can see.
+    Json to_json() const;
+    static AppImageRequest from_json(const Json& value);
+};
+
+// Compares the file with what the user allowed.
+AppImageRequest appimage_request(const std::string& id, const std::string& path, const std::string& name,
+                                 const std::string& icon, const UsageStateStore& store, bool always_ask);
+// Opens it, after the user agreed when there was a question, and remembers the
+// permission. False with the reason, in the language in use.
+std::pair<bool, std::string> open_appimage(const AppImageRequest& request, UsageStateStore& store,
+                                           AppImageLauncher& launcher);
 
 } // namespace search_core

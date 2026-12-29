@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(search VERSION 0.6.1 LANGUAGES CXX)
+project(search VERSION 0.6.2 LANGUAGES CXX)
 
 # The identity of this edition. Everything that carries a name comes from these
 # two and from the version above: code, services, menu entry and package.
@@ -128,6 +128,12 @@ target_compile_features(settings PRIVATE cxx_std_20)
 target_compile_options(settings PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(settings PRIVATE search_core)
 
+# The window that asks whether an AppImage may open.
+add_executable(permission src/permission.cpp src/glass.cpp)
+target_compile_features(permission PRIVATE cxx_std_20)
+target_compile_options(permission PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(permission PRIVATE search_core)
+
 # Reads untrusted images, PDFs and AppImages for the daemon, isolated from everything else.
 add_executable(thumbnailer src/core/main_thumbnailer.cpp src/core/appimage.cpp)
 target_compile_options(thumbnailer PRIVATE -Wall -Wextra -Wpedantic)
@@ -221,7 +227,7 @@ add_executable(build_deb tools/build_deb.cpp)
 target_compile_options(build_deb PRIVATE -Wall -Wextra -Wpedantic -Werror)
 target_link_libraries(build_deb PRIVATE LibLZMA::LibLZMA)
 
-foreach(test_name search language native elegant)
+foreach(test_name search language native elegant permission)
     add_executable(test_${test_name} tests/test_${test_name}.cpp)
     target_include_directories(test_${test_name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
     target_compile_options(test_${test_name} PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -238,9 +244,9 @@ set_tests_properties(search PROPERTIES
     ENVIRONMENT "GALANTIS_SEARCH_THUMBNAILER=$<TARGET_FILE:thumbnailer>"
     TIMEOUT 180)
 # The same language on every computer; the tests choose the others themselves.
-set_property(TEST search language native elegant APPEND PROPERTY ENVIRONMENT
+set_property(TEST search language native elegant permission APPEND PROPERTY ENVIRONMENT
     "LANG=en_US.UTF-8" "LC_ALL=" "LANGUAGE=en_US" "GALANTIS_SEARCH_LOCALE_DIR=${GALANTIS_SEARCH_RUN_LOCALE}")
 if(GALANTIS_SEARCH_SANITIZE)
-    set_property(TEST search language native elegant APPEND PROPERTY ENVIRONMENT
+    set_property(TEST search language native elegant permission APPEND PROPERTY ENVIRONMENT
         "LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/tests/lsan.supp:print_suppressions=0")
 endif()

@@ -715,6 +715,14 @@ void UsageStateStore::allow_appimage(const std::string& path, const std::string&
     upsert.step();
 }
 
+void UsageStateStore::forget_appimage(const std::string& path)
+{
+    Database database = open_database(m_path, 5.0);
+    Statement remove = database.prepare("DELETE FROM allowed_appimages WHERE path = ?");
+    remove.bind(1, path);
+    remove.step();
+}
+
 void UsageStateStore::forget_appimages()
 {
     Database database = open_database(m_path, 5.0);

@@ -271,10 +271,6 @@ private:
     void select(int index);
     void moveBy(int rowsDelta, int colsDelta = 0);
     void activate(bool secondary);
-    void askAbout(int index);
-    void leaveQuestion();
-    void answerQuestion(bool secondary);
-    void showRows(Json::Array rows, int select);
     void editAlias(const std::string& value);
     void finishForm();
     void selectGridCategory(size_t index);
@@ -405,11 +401,6 @@ private:
 
     // Query and UI state.
     Json::Array results;
-    // A question about one result takes the place of the results until it is
-    // answered. `asking` is that result, -1 when there is no question.
-    Json::Array heldResults;
-    int asking = -1;
-    std::chrono::steady_clock::time_point askedAt;
     Json::Array facets;
     std::string facet;
     FlowGrid catalog{elegant::Metrics::gridCols, elegant::Metrics::gridRows};

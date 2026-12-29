@@ -474,18 +474,24 @@ void test_opening_appimages()
         }
         return SearchResult{};
     };
-    const auto choices = [&](const SearchResult& result) {
-        std::string found;
-        const Json shown = row(result, "sample", &engine);
-        for (const Json& choice : shown["choices"].toArray())
-            found += json_string(choice, "choice") + " ";
-        return found;
+    const auto question = [&](const SearchResult& result) {
+        const auto request = engine.appimage_request(result);
+        return request ? request->question : "none";
     };
+    // What the window does after the user agrees.
+    std::atomic<int> closed{0};
+    AppImageLauncher launcher([&](const std::string&) { ++closed; });
+    const auto agree = [&](const AppImageRequest& request) {
+        const auto sent = Json::parse(json_dump_line(request.to_json()));
+        return open_appimage(AppImageRequest::from_json(*sent), usage, launcher).first;
+    };
+    const std::string asked = "PERMISSION";
     SearchResult result = find();
-    CHECK_EQ(json_string(result.payload, "question"), std::string("new"));
-    CHECK_EQ(choices(result), std::string("open folder cancel "));
-    CHECK_FALSE(engine.activate(result).first); // nobody allowed it
+    CHECK_EQ(question(result), std::string("new"));
+    CHECK_EQ(engine.activate(result).second, asked); // nobody allowed it
     CHECK_EQ(mode(file), mode_t{0600});
+    CHECK(engine.appimage_request(result)->to_json()["site"].isNull());
+    CHECK_FALSE(engine.appimage_request(SearchResult{}).has_value());
 
     // The file that is allowed is the one that was shown.
     const fs::path ran = tmp / "ran";
@@ -495,57 +501,54 @@ void test_opening_appimages()
         ::chmod(fresh.c_str(), 0600);
         fs::rename(fresh, file);
     };
+    const AppImageRequest before = *engine.appimage_request(result);
     replace("#!/bin/sh\n: > '" + ran.string() + "'\n");
-    CHECK_FALSE(engine.activate(result, false, "open").first);
+    CHECK_FALSE(agree(before));
     CHECK_EQ(mode(file), mode_t{0600});
     CHECK(usage.allowed_appimages().empty());
 
-    result = find();
-    CHECK(engine.activate(result, false, "open").first);
+    CHECK(agree(*engine.appimage_request(result)));
     CHECK_EQ(mode(file), mode_t{0700});
     for (int i = 0; i < 500 && !fs::exists(ran); ++i)
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     CHECK(fs::exists(ran));
     CHECK_EQ(usage.allowed_appimages().size(), size_t{1});
 
-    // A program that does nothing, with the contents of an AppImage after it.
-    std::ifstream input("/usr/bin/true", std::ios::binary);
-    std::string program{std::istreambuf_iterator<char>(input), {}};
-    CHECK(program.size() > 64);
-    if (program.size() <= 64)
-        return;
-    program.replace(8, 3, std::string("AI\2"));
-    program += search_test::SampleAppImage()
-                   .file("a.desktop", "[Desktop Entry]\nType=Application\nName=Sample\nExec=a\n")
-                   .build()
-                   .substr(64);
-    replace(program);
-    result = find();
-    CHECK_EQ(json_string(result.payload, "question"), std::string("changed"));
-    CHECK_FALSE(engine.activate(result).first);
-    CHECK(engine.activate(result, false, "open").first);
-
     // From now on Enter opens it, unless the preference is to ask.
-    result = find();
-    CHECK_EQ(json_string(result.payload, "question"), std::string());
-    CHECK_EQ(choices(result), std::string());
+    CHECK_EQ(question(result), std::string());
     CHECK(engine.activate(result).first);
+    CHECK_FALSE(engine.activate(result).second == asked);
     config.appimage_action = "ask";
     engine.reload_config(config);
-    CHECK_EQ(choices(find()), std::string("open folder "));
+    CHECK_EQ(question(result), std::string("choose"));
+    CHECK_EQ(engine.activate(result).second, asked);
     config.appimage_action = "open";
     engine.reload_config(config);
 
     // Without the permission, changed or forgotten, it asks again.
     ::chmod(file.c_str(), 0600);
-    CHECK_EQ(json_string(find().payload, "question"), std::string("new"));
-    CHECK_FALSE(engine.activate(result).first);
-    replace(program);
-    CHECK_EQ(json_string(find().payload, "question"), std::string("changed"));
-    CHECK_FALSE(engine.activate(result).first);
+    CHECK_EQ(question(result), std::string("new"));
+    CHECK_EQ(engine.activate(result).second, asked);
+    ::chmod(file.c_str(), 0700);
+    CHECK_EQ(question(result), std::string());
+    replace("#!/bin/sh\nexit 0\n");
+    CHECK_EQ(question(result), std::string("changed"));
+    CHECK_EQ(engine.activate(result).second, asked);
+    CHECK(agree(*engine.appimage_request(result)));
+    CHECK_EQ(question(result), std::string());
+    // One is taken out without touching the others or the file.
+    usage.allow_appimage("/tmp/other.AppImage", "1:2:3:4");
+    usage.forget_appimage(file.string());
+    CHECK_EQ(question(result), std::string("new"));
+    CHECK_EQ(usage.allowed_appimages().size(), size_t{1});
+    CHECK_EQ(mode(file), mode_t{0700});
     usage.forget_appimages();
-    engine.reload_allowed();
-    CHECK_EQ(json_string(find().payload, "question"), std::string("new"));
+    CHECK_EQ(question(result), std::string("new"));
+    CHECK_EQ(usage.allowed_appimages().size(), size_t{0});
+    CHECK_EQ(closed.load(), 0);
+
+    // What the preferences show about one that nobody read, or that is gone.
+    CHECK_EQ(known_appimage("/tmp/none/Plain_Tool-v2.10.1-x86_64.AppImage", tmp / "none").name, std::string("Plain Tool"));
 
     // A value that is not known opens, which is the default.
     CHECK_EQ(SearchConfig().appimage_action, std::string("open"));

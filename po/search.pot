@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-29 17:38-0300\n"
+"POT-Creation-Date: 2026-12-29 18:35-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -172,6 +172,27 @@ msgstr ""
 
 #: src/core/actions.cpp
 msgid "Done!"
+msgstr ""
+
+#: src/core/appimage_launch.cpp
+msgid "The file changed or is no longer there. Search for it again."
+msgstr ""
+
+#: src/core/appimage_launch.cpp
+msgid "The file belongs to another user. Copy it to your folder and open the copy."
+msgstr ""
+
+#: src/core/appimage_launch.cpp
+msgid "The disk where it is does not let programs run. Move it to your folder and open it there."
+msgstr ""
+
+#: src/core/appimage_launch.cpp
+msgid "The file is damaged or was made for another type of computer."
+msgstr ""
+
+#: src/core/appimage_launch.cpp src/core/engine.cpp
+#, python-brace-format
+msgid "Opening {name}…"
 msgstr ""
 
 #: src/core/apps.cpp
@@ -345,46 +366,6 @@ msgid "Another action already uses this key"
 msgstr ""
 
 #: src/core/controller.cpp
-msgid "Open it only if you trust where it came from."
-msgstr ""
-
-#: src/core/controller.cpp
-msgid "The file changed. Open it only if you trust it."
-msgstr ""
-
-#: src/core/controller.cpp
-#, python-brace-format
-msgid "Downloaded from {site}. Open it only if you trust it."
-msgstr ""
-
-#: src/core/controller.cpp
-#, python-brace-format
-msgid "Open {name}"
-msgstr ""
-
-#: src/core/controller.cpp
-#, python-brace-format
-msgid "Allow and Open {name}"
-msgstr ""
-
-#: src/core/controller.cpp
-msgid "Show in Folder"
-msgstr ""
-
-#: src/core/controller.cpp
-#, python-brace-format
-msgid "{file}, in {folder}"
-msgstr ""
-
-#: src/core/controller.cpp src/settings.cpp
-msgid "Cancel"
-msgstr ""
-
-#: src/core/controller.cpp
-msgid "Nothing is opened or changed."
-msgstr ""
-
-#: src/core/controller.cpp
 msgid "File not available"
 msgstr ""
 
@@ -401,11 +382,6 @@ msgstr ""
 
 #: src/core/controller.cpp
 msgid "This action is not available"
-msgstr ""
-
-#: src/core/controller.cpp src/core/engine.cpp
-#, python-brace-format
-msgid "{name} could not be opened"
 msgstr ""
 
 #: src/core/controller.cpp src/core/daemon.cpp
@@ -471,7 +447,12 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/core/engine.cpp
+#: src/core/engine.cpp src/permission.cpp src/permission_view.h
+#, python-brace-format
+msgid "{name} could not be opened"
+msgstr ""
+
+#: src/core/engine.cpp src/permission.cpp
 msgid "It closed as soon as it was opened. The file may be incomplete: download it again."
 msgstr ""
 
@@ -580,31 +561,6 @@ msgstr ""
 
 #: src/core/engine.cpp
 #, python-brace-format
-msgid "Opening {name}…"
-msgstr ""
-
-#: src/core/engine.cpp
-msgid "Search for it again and choose whether to open it."
-msgstr ""
-
-#: src/core/engine.cpp
-msgid "The file changed or is no longer there. Search for it again."
-msgstr ""
-
-#: src/core/engine.cpp
-msgid "The file belongs to another user. Copy it to your folder and open the copy."
-msgstr ""
-
-#: src/core/engine.cpp
-msgid "The disk where it is does not let programs run. Move it to your folder and open it there."
-msgstr ""
-
-#: src/core/engine.cpp
-msgid "The file is damaged or was made for another type of computer."
-msgstr ""
-
-#: src/core/engine.cpp
-#, python-brace-format
 msgid "Copied: {text}"
 msgstr ""
 
@@ -620,7 +576,7 @@ msgstr ""
 msgid "This action is not supported"
 msgstr ""
 
-#: src/core/file_meta.cpp src/core/filters.cpp
+#: src/core/file_meta.cpp src/core/filters.cpp src/permission_view.h
 msgid "Folder"
 msgstr ""
 
@@ -699,7 +655,7 @@ msgstr ""
 msgid "Debian package"
 msgstr ""
 
-#: src/core/file_meta.cpp
+#: src/core/file_meta.cpp src/permission_view.h
 msgid "File"
 msgstr ""
 
@@ -1019,6 +975,77 @@ msgstr ""
 
 #: src/overlay.cpp
 msgid "↑ ↓  Navigate       Esc  Back       Ctrl+C  Copy       Enter  Open"
+msgstr ""
+
+#: src/permission.cpp
+msgid "Permission to Open"
+msgstr ""
+
+#: src/permission_view.h
+#, python-brace-format
+msgid "{name} changed. Allow it again?"
+msgstr ""
+
+#: src/permission_view.h
+#, python-brace-format
+msgid "Allow {name} to open?"
+msgstr ""
+
+#: src/permission_view.h
+#, python-brace-format
+msgid "Open {name}?"
+msgstr ""
+
+#: src/permission_view.h
+msgid "This is not the same file that you allowed. That is expected after you update it. If you did not, do not open it."
+msgstr ""
+
+#: src/permission_view.h
+msgid "Once open, this program can use your files, like any other application. Allow it only if you trust where it came from."
+msgstr ""
+
+#: src/permission_view.h
+msgid "You chose to be asked every time. You can change this in Search Preferences."
+msgstr ""
+
+#: src/permission_view.h
+msgid "Downloaded from"
+msgstr ""
+
+#: src/permission_view.h
+msgid "Not recorded"
+msgstr ""
+
+#: src/permission_view.h
+msgid "Search gives this file permission to run, only for you, and asks again if it changes."
+msgstr ""
+
+#: src/permission_view.h
+msgid "Allow and Open"
+msgstr ""
+
+#: src/permission_view.h src/settings.cpp
+msgid "Open"
+msgstr ""
+
+#: src/permission_view.h
+msgid "Show in Folder"
+msgstr ""
+
+#: src/permission_view.h
+msgid "Do Not Open"
+msgstr ""
+
+#: src/permission_view.h src/settings.cpp
+msgid "Cancel"
+msgstr ""
+
+#: src/permission_view.h
+msgid "Close"
+msgstr ""
+
+#: src/permission_view.h
+msgid "The permission could not be saved. Check the free disk space and try again."
 msgstr ""
 
 #: src/settings.cpp
@@ -1407,6 +1434,52 @@ msgid "The glass is the native one of the system and is always on."
 msgstr ""
 
 #: src/settings.cpp
+msgid "ALLOWED APPIMAGES"
+msgstr ""
+
+#: src/settings.cpp
+msgid "No AppImage is allowed yet. Search asks the first time you open one."
+msgstr ""
+
+#: src/settings.cpp
+msgid "They open without asking. When you remove one, the file stays where it is and Search asks again before opening it."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Remove All"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Remove all permissions?"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Search asks again before opening each AppImage. No file is deleted."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Permissions removed"
+msgstr ""
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "No longer in {folder}"
+msgstr ""
+
+#: src/settings.cpp
+msgid "The file changed. Search asks again before opening it."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Remove"
+msgstr ""
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Search asks again before opening {name}"
+msgstr ""
+
+#: src/settings.cpp
 msgid "SOURCES AND LIMITS"
 msgstr ""
 
@@ -1443,38 +1516,11 @@ msgid "What Enter does. The first time, Search always asks before opening."
 msgstr ""
 
 #: src/settings.cpp
-msgid "Open"
-msgstr ""
-
-#: src/settings.cpp
 msgid "Always Ask"
 msgstr ""
 
 #: src/settings.cpp
 msgid "opening of AppImages"
-msgstr ""
-
-#: src/settings.cpp
-msgid "No AppImage is allowed to open yet."
-msgstr ""
-
-#: src/settings.cpp
-#, python-brace-format
-msgid "{count} AppImage is allowed to open."
-msgid_plural "{count} AppImages are allowed to open."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/settings.cpp
-msgid "Allowed AppImages"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Ask Again"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Search will ask again before opening each AppImage"
 msgstr ""
 
 #: src/settings.cpp
@@ -1565,10 +1611,6 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "folder added"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Remove"
 msgstr ""
 
 #: src/settings.cpp

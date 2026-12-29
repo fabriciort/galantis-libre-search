@@ -11,6 +11,7 @@ shortcut / command line ──IPC──> galantis-libre-search (resident) ──
 |---|---|---|
 | `galantis-libre-search` | command line and resident process: search, ranking, activation | `controller`, `engine` |
 | `overlay` | draws the pill, the cards and the preview; searches nothing | `src/overlay.cpp`, `src/elegant_panel.cpp`, `src/glass.cpp` |
+| `permission` | the window that asks whether an AppImage may open, gives the permission and opens it | `src/permission.cpp`, `src/permission_view.h`, `appimage_launch` |
 | `settings` | the Search Preferences window | `src/settings.cpp`, `src/glass.cpp` |
 | `galantis-libre-searchd` | index, `inotify` and thumbnail queue; a `systemd --user` service | `daemon`, `indexer`, `thumbs` |
 | `/usr/lib/galantis-libre-search/thumbnailer` | reads an image, an application icon, an AppImage, a PDF or a text away from everything else ([limits](SECURITY.md#thumbnails-and-preview)) | `main_thumbnailer`, `appimage`, `isolated`, `preview` |

@@ -15,6 +15,7 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -88,11 +89,11 @@ public:
 
     void remember_choice(std::string_view query, const SearchResult& result);
     std::vector<SearchResult> search(std::string_view query, std::string mode = "all");
-    // `choice` is what the user answered about an AppImage: "open" or "folder".
-    std::pair<bool, std::string> activate(const SearchResult& result, bool secondary = false,
-                                          std::string_view choice = {});
-    // After the permissions given to AppImages change.
-    void reload_allowed() { m_allowed = m_usage_store->allowed_appimages(); }
+    // "PERMISSION" means that an AppImage has to be asked about first, with
+    // appimage_request().
+    std::pair<bool, std::string> activate(const SearchResult& result, bool secondary = false);
+    // Nullopt when the result is not an AppImage.
+    std::optional<AppImageRequest> appimage_request(const SearchResult& result) const;
 
     std::pair<bool, std::string> open_path(const std::string& target);
 
@@ -116,11 +117,7 @@ private:
     std::vector<std::pair<std::string, std::string>> m_choices; // insertion order
     std::vector<std::string> m_recent_types;
 
-    std::map<std::string, std::string, std::less<>> m_allowed; // AppImages, by path
     AppImageLauncher m_launcher;
-
-    void describe_opening(const AppEntry& app, Json& payload) const;
-    std::pair<bool, std::string> open_appimage(const SearchResult& result, std::string_view choice);
 
     SearchResult app_to_result(const AppEntry& app, double score) const;
     SearchResult file_to_result(const FileEntry& file, double score) const;

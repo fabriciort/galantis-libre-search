@@ -136,6 +136,7 @@ public:
     // had when the user allowed it (appimage_launch.h).
     std::map<std::string, std::string, std::less<>> allowed_appimages() const;
     void allow_appimage(const std::string& path, const std::string& identity);
+    void forget_appimage(const std::string& path);
     void forget_appimages();
 
 private:

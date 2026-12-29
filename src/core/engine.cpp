@@ -281,7 +281,6 @@ void SearchEngine::reload_config(const SearchConfig& config)
 
 void SearchEngine::refresh_catalogs()
 {
-    reload_allowed();
     m_apps = discover_applications(m_config.enable_reef_apps);
     std::vector<std::string> files = m_index_store->appimage_paths();
     for (std::string& path : loose_appimages(home_directory())) {
@@ -359,29 +358,7 @@ SearchResult SearchEngine::app_to_result(const AppEntry& app, double score) cons
         strip(base + badge), app.icon.empty() ? "application-x-executable" : app.icon, score, "app");
     result.payload = Json::object();
     result.payload.insert("app", app.to_json());
-    if (app.source == "appimage")
-        describe_opening(app, result.payload);
     return result;
-}
-
-// What the interface needs to know to open an AppImage or to ask about it. The
-// identity goes along, so that the answer is about the file that was shown.
-void SearchEngine::describe_opening(const AppEntry& app, Json& payload) const
-{
-    const std::string identity = appimage_identity(app.desktop_path).value_or("");
-    const auto allowed = m_allowed.find(app.desktop_path);
-    std::string question;
-    if (allowed == m_allowed.end())
-        question = "new";
-    else if (allowed->second != identity)
-        question = "changed";
-    else if (!which(app.desktop_path))
-        question = "new"; // someone took the permission away
-    else if (m_config.appimage_action == "ask")
-        question = "choose";
-    payload.insert("identity", identity);
-    payload.insert("question", question);
-    payload.insert("site", question == "new" ? download_site(app.desktop_path) : "");
 }
 
 SearchResult SearchEngine::file_to_result(const FileEntry& file, double score) const
@@ -411,10 +388,8 @@ SearchResult SearchEngine::file_to_result(const FileEntry& file, double score) c
     result.payload.insert("from_recent", file.from_recent);
     if (file.ext == ".appimage") {
         const auto app = std::ranges::find(m_apps, "appimage:" + file.path, &AppEntry::app_id);
-        if (app != m_apps.end()) {
+        if (app != m_apps.end())
             result.payload.insert("app", app->to_json());
-            describe_opening(*app, result.payload);
-        }
     }
     return result;
 }
@@ -880,43 +855,29 @@ std::pair<bool, std::string> SearchEngine::open_path(const std::string& target)
     return {true, format(tr("Opening {name}…"), {{"name", target}})};
 }
 
-std::pair<bool, std::string> SearchEngine::open_appimage(const SearchResult& result, std::string_view choice)
+std::optional<AppImageRequest> SearchEngine::appimage_request(const SearchResult& result) const
 {
+    if (!result.payload.isObject() || !result.payload.contains("app"))
+        return std::nullopt;
     const AppEntry app = AppEntry::from_json(result.payload["app"]);
-    const std::string shown = json_string(result.payload, "identity");
-    if (choice == "folder")
-        return open_path(path_parent(app.desktop_path));
-
-    // What the user allowed is read again: it may have changed since the search.
-    reload_allowed();
-    const auto allowed = m_allowed.find(app.desktop_path);
-    const bool trusted = allowed != m_allowed.end() && allowed->second == shown;
-    if (choice != "open" && (!trusted || !which(app.desktop_path)))
-        return {false, tr("Search for it again and choose whether to open it.")};
-    switch (let_owner_run(app.desktop_path, shown)) {
-    case RunPermission::Granted:
-        break;
-    case RunPermission::Changed:
-        return {false, tr("The file changed or is no longer there. Search for it again.")};
-    case RunPermission::Denied:
-        return {false, tr("The file belongs to another user. Copy it to your folder and open the copy.")};
-    case RunPermission::Blocked:
-        return {false, tr("The disk where it is does not let programs run. Move it to your folder and open it there.")};
-    }
-    if (!m_launcher.launch(app.desktop_path, app.name))
-        return {false, tr("The file is damaged or was made for another type of computer.")};
-    if (!trusted) {
-        m_usage_store->allow_appimage(app.desktop_path, shown);
-        reload_allowed();
-    }
-    m_usage_store->record_use("app:" + app.app_id, "app");
-    return {true, format(tr("Opening {name}…"), {{"name", app.name}})};
+    if (app.source != "appimage")
+        return std::nullopt;
+    return search_core::appimage_request(app.app_id, app.desktop_path, app.name, app.icon, *m_usage_store,
+                                         m_config.appimage_action == "ask");
 }
 
-std::pair<bool, std::string> SearchEngine::activate(const SearchResult& result, bool secondary, std::string_view choice)
+std::pair<bool, std::string> SearchEngine::activate(const SearchResult& result, bool secondary)
 {
-    if (result.payload.contains("identity"))
-        return open_appimage(result, secondary ? "folder" : choice);
+    if (const auto request = appimage_request(result)) {
+        if (secondary)
+            return open_path(path_parent(request->path));
+        if (!request->question.empty())
+            return {true, "PERMISSION"};
+        const auto [ok, detail] = open_appimage(*request, *m_usage_store, m_launcher);
+        if (!ok)
+            notify_desktop(could_not_open(request->name), detail);
+        return {ok, detail};
+    }
     if (result.kind == "app") {
         const AppEntry app = AppEntry::from_json(result.payload.contains("app") ? result.payload["app"] : result.payload);
         if (secondary)

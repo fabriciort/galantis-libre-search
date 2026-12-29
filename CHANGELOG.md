@@ -2,19 +2,25 @@
 
 What is new in each version. The packages are in the [releases](https://github.com/fabriciort/galantis-libre-search/releases).
 
-## 0.6.1 · 2026-12-29
+## 0.6.2 · 2026-12-29
 
-**AppImages open from the search.**
+**AppImages open from the search, with your permission.**
 
 <p align="center">
-  <img src="docs/images/appimage-open.png" width="527" alt="The question about an AppImage: allow and open it, show it in its folder, or cancel">
+  <img src="docs/images/appimage-open.png" width="527" alt="The window that asks whether an AppImage may open, with the name of the file, its folder and where it was downloaded from">
 </p>
 
-- `Enter` on an AppImage opens it. The first time, Search asks: allow and open it, show it in its folder, or cancel. The question shows the name of the file, its folder and, when the browser wrote it down, the site it was downloaded from.
-- Allowing an AppImage gives its owner the permission to run it, if the file did not have it. A file that changes, or that loses the permission, has to be allowed again.
+<p align="center">
+  <img src="docs/images/appimage-list.png" width="620" alt="The list of allowed AppImages in the preferences, each with its icon, its place and a button to remove it">
+</p>
+
+- `Enter` on an AppImage opens it. The first time, a window asks for permission. It shows the name of the file, its folder and, when the browser wrote it down, the site it was downloaded from. The answers are to allow and open it, to show it in its folder, or not to open it.
+- Allowing an AppImage gives its owner the permission to run it, if the file did not have it. A file that changes, or that loses the permission, has to be allowed again, and the window says that it changed.
 - `Ctrl+Enter` shows the folder of an AppImage.
-- Preferences: a choice between opening AppImages and always asking what to do, the number of allowed AppImages, and a button to ask again for all of them.
-- When an AppImage cannot be opened, a notification says why and what to do. Without FUSE, Search asks it to unpack itself instead of mounting its contents.
+- Preferences: the allowed AppImages are in a list, with their icon, name and place. The permission of each one can be removed, and the removal undone, or all of them at once. The list says when a file changed or is no longer there.
+- Preferences: a choice between opening the allowed AppImages and always asking what to do.
+- When an AppImage cannot be opened, the window or a notification says why and what to do. Without FUSE, Search asks it to unpack itself instead of mounting its contents.
+- This list has the date, the headline and the pictures of each version.
 
 ## [0.6.0](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.6.0) · 2026-12-29
 

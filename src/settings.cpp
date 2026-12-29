@@ -3,6 +3,8 @@
 #include "apps_glyph.h"
 #include "core/action_service.h"
 #include "core/actions.h"
+#include "core/app_icon.h"
+#include "core/appimage_launch.h"
 #include "core/clipboard_store.h"
 #include "core/config.h"
 #include "core/i18n.h"
@@ -11,6 +13,7 @@
 #include "core/platform.h"
 #include "core/shortcuts.h"
 #include "core/text.h"
+#include "core/thumbs.h"
 #include "glass.h"
 #include "system_theme.h"
 
@@ -58,6 +61,7 @@
 #include <fstream>
 #include <functional>
 #include <iomanip>
+#include <map>
 #include <memory>
 #include <optional>
 #include <sstream>
@@ -1188,6 +1192,13 @@ struct UndoEntry {
 
 class SettingsAppView : public View {
 public:
+    // An AppImage may have been allowed while this window was open.
+    void refreshAllowed()
+    {
+        if (m_section == 1 && m_usageStore && m_usageStore->allowed_appimages() != m_shownAllowed)
+            rebuildSection();
+    }
+
     SettingsAppView(Window& window, std::string initialSection, bool headless)
         : m_window(window)
         , m_systemTheme(Theme::current())
@@ -2028,6 +2039,106 @@ private:
         };
     }
 
+    // The AppImages that open without a question, each with its own button to
+    // take that back.
+    struct AllowedCard {
+        CardBox* card = nullptr;
+        Label* heading = nullptr;
+        Label* note = nullptr;
+        PillButton* removeAll = nullptr;
+        struct Row { ThemeIcon* icon; Label* name; Label* place; PillButton* remove; };
+        std::vector<Row> rows;
+    };
+
+    AllowedCard buildAllowed(SettingsContentView* root)
+    {
+        AllowedCard made;
+        made.card = root->addChild<CardBox>();
+        made.heading = makeCardHeading(made.card, tr("ALLOWED APPIMAGES"));
+        m_shownAllowed = m_usageStore ? m_usageStore->allowed_appimages() : decltype(m_shownAllowed){};
+        made.note = made.card->addChild<Label>(
+            m_shownAllowed.empty()
+                ? tr("No AppImage is allowed yet. Search asks the first time you open one.")
+                : tr("They open without asking. When you remove one, the file stays where it is and Search asks again before opening it."));
+        made.note->setFontSize(11.2); made.note->setColor(uiMuted()); made.note->setWrap(true);
+        if (m_shownAllowed.empty())
+            return made;
+
+        made.removeAll = made.card->addChild<PillButton>(tr("Remove All"), PillButton::Tone::Subtle);
+        made.removeAll->setCompact(true);
+        made.removeAll->onClicked = [this] {
+            openConfirmDialog(tr("Remove all permissions?"),
+                              tr("Search asks again before opening each AppImage. No file is deleted."),
+                              tr("Remove All"), true, [this] {
+                                  m_usageStore->forget_appimages();
+                                  rebuildSection();
+                                  m_toast.show(tr("Permissions removed"), Toast::Normal);
+                              });
+        };
+
+        struct Known { std::string path; std::string identity; search_core::AppEntry app; };
+        std::vector<Known> known;
+        for (const auto& [path, identity] : m_shownAllowed)
+            known.push_back({path, identity, search_core::known_appimage(path)});
+        std::ranges::stable_sort(known, {}, [](const Known& one) { return search_core::lower(one.app.name); });
+        for (const Known& one : known) {
+            AllowedCard::Row row{};
+            row.icon = made.card->addChild<ThemeIcon>("", 32);
+            row.icon->setIconName(search_core::app_icon_for(one.app.icon, 32 * std::max(1.0, m_window.scale())));
+            if (row.icon->path(1).empty())
+                row.icon->setIconName("application-x-executable");
+            row.name = made.card->addChild<Label>(one.app.name);
+            row.name->setFontSize(12.8); row.name->setWeight(550); row.name->setColor(uiInk().withAlpha(0.94));
+            const std::string now = search_core::appimage_identity(one.path).value_or("");
+            std::string place = shortPath(one.path);
+            if (now.empty())
+                place = format(tr("No longer in {folder}"), {{"folder", shortPath(search_core::path_parent(one.path))}});
+            else if (now != one.identity)
+                place = tr("The file changed. Search asks again before opening it.");
+            row.place = made.card->addChild<Label>(place);
+            row.place->setFontSize(10.8);
+            row.place->setColor(now == one.identity ? uiMuted()
+                                : isDarkUi()        ? Color::rgb(0xffc46b)
+                                                    : Color::rgb(0x8f5200));
+            row.remove = made.card->addChild<PillButton>(tr("Remove"), PillButton::Tone::Subtle);
+            row.remove->setCompact(true);
+            row.remove->onClicked = [this, path = one.path, identity = one.identity, name = one.app.name] {
+                m_usageStore->forget_appimage(path);
+                m_toast.show(format(tr("Search asks again before opening {name}"), {{"name", name}}), Toast::Normal, tr("Undo"),
+                             [this, path, identity] {
+                                 m_usageStore->allow_appimage(path, identity);
+                                 rebuildSection();
+                             });
+                rebuildSection(); // last: this button goes with it
+            };
+            made.rows.push_back(row);
+        }
+        return made;
+    }
+
+    // Returns the height of the card.
+    static double layoutAllowed(const AllowedCard& made, double y, double w)
+    {
+        const double all = made.removeAll ? made.removeAll->sizeHint().width : 0.0;
+        made.heading->setGeometry({16, 12, w - 48 - all, 16});
+        if (made.removeAll)
+            made.removeAll->setGeometry({w - 16 - all, 8, all, 24});
+        const double note = std::ceil(made.note->heightForWidth(w - 32));
+        made.note->setGeometry({16, 36, w - 32, note});
+        double at = 36 + note + 10;
+        for (const AllowedCard::Row& row : made.rows) {
+            const double button = row.remove->sizeHint().width;
+            row.icon->setGeometry({16, at + 5, 32, 32});
+            row.name->setGeometry({60, at + 4, w - 92 - button, 18});
+            row.place->setGeometry({60, at + 22, w - 92 - button, 16});
+            row.remove->setGeometry({w - 16 - button, at + 9, button, 24});
+            at += 46;
+        }
+        const double height = at + (made.rows.empty() ? 2 : 6);
+        made.card->setGeometry({4, y, w, height});
+        return height;
+    }
+
     // ---------- Section 1: Busca ----------
     void buildSearch(SettingsContentView* root)
     {
@@ -2080,28 +2191,6 @@ private:
             next.appimage_action = idx == 1 ? "ask" : "open";
             commitConfigChange(next, trNoop("opening of AppImages"));
         };
-        const auto allowedText = [this] {
-            const auto count = static_cast<int64_t>(m_usageStore ? m_usageStore->allowed_appimages().size() : 0);
-            return count == 0 ? tr("No AppImage is allowed to open yet.")
-                              : format(trn("{count} AppImage is allowed to open.", "{count} AppImages are allowed to open.", count),
-                                       {{"count", format_integer(count)}});
-        };
-        auto* allowLbl = localCard->addChild<Label>(tr("Allowed AppImages"));
-        allowLbl->setFontSize(13); allowLbl->setWeight(550); allowLbl->setColor(uiInk().withAlpha(0.95));
-        auto* allowDesc = localCard->addChild<Label>(allowedText());
-        allowDesc->setFontSize(11.2); allowDesc->setColor(uiMuted());
-        auto* allowBtn = localCard->addChild<PillButton>(tr("Ask Again"), PillButton::Tone::Subtle);
-        allowBtn->setEnabled(m_usageStore && !m_usageStore->allowed_appimages().empty());
-        allowBtn->onClicked = [this, allowDesc, allowBtn, allowedText] {
-            if (m_usageStore) m_usageStore->forget_appimages();
-            if (!m_headless)
-                search_core::send_ipc_message(search_core::ui_socket_path(),
-                                            Json::object({{"op", "forget_appimages"}}), 0.6);
-            allowDesc->setText(allowedText());
-            allowBtn->setEnabled(false);
-            setStatus(tr("Search will ask again before opening each AppImage"), StatusKind::Ok);
-        };
-
         auto* auxLbl = localCard->addChild<Label>(tr("Extra system search"));
         auxLbl->setFontSize(13); auxLbl->setWeight(550); auxLbl->setColor(uiInk().withAlpha(0.95));
         auto* auxDesc = localCard->addChild<Label>(tr("Helps to find files outside the selected folders."));
@@ -2113,6 +2202,8 @@ private:
             next.enable_plocate_fallback = on;
             commitConfigChange(next, trNoop("extra system search"));
         };
+
+        const AllowedCard allowed = buildAllowed(root);
 
         auto* netCard = root->addChild<CardBox>();
         auto* netH = makeCardHeading(netCard, tr("INTERNET FEATURES"));
@@ -2194,16 +2285,13 @@ private:
             imgLbl->setGeometry({16, 134, w - segW - 48, 20});
             const double imgRoom = placeDescription(imgDesc, {16, 154, w - segW - 48, 18});
             imgSeg->setGeometry({w - segW - 16, 140, segW, 28});
-            const double allowY = 184 + imgRoom;
-            const double allowW = std::max(110.0, allowBtn->sizeHint().width);
-            allowLbl->setGeometry({16, allowY, w - allowW - 48, 20});
-            const double allowRoom = placeDescription(allowDesc, {16, allowY + 20, w - allowW - 48, 18});
-            allowBtn->setGeometry({w - allowW - 16, allowY + 5, allowW, 28});
-            const double auxY = allowY + 50 + allowRoom;
+            const double auxY = 184 + imgRoom;
             auxLbl->setGeometry({16, auxY, w - 90, 20}); const double auxRoom = placeDescription(auxDesc, {16, auxY + 20, w - 90, 18});
             auxSw->setGeometry({w - 58, auxY + 6, 42, 26});
             localCard->setGeometry({4, y, w, auxY + 50 + auxRoom});
             y += auxY + 62 + auxRoom;
+
+            y += layoutAllowed(allowed, y, w) + 12;
 
             netH->setGeometry({16, 10, w - 32, 16});
             webLbl->setGeometry({16, 32, w - 90, 20}); placeDescription(webDesc, {16, 52, w - 90, 18});
@@ -2881,6 +2969,7 @@ private:
     SearchConfig m_defaults;
     std::vector<UndoEntry> m_undoStack;
     std::unique_ptr<UsageStateStore> m_usageStore;
+    std::map<std::string, std::string, std::less<>> m_shownAllowed; // AppImages in the list
     std::map<std::string, std::string, std::less<>> m_quickKeys;
     std::optional<ShortcutBinding> m_currentShortcut;
     Json m_indexStats = Json::object();
@@ -2976,6 +3065,10 @@ int main(int argc, char** argv)
     window.setContentView(std::move(rootOwned));
     window.resize({width, height});
     window.onCloseRequested = [&] { app.quit(0); };
+    window.onActiveChanged = [&] {
+        if (window.isActive())
+            root->refreshAllowed();
+    };
     const auto languageWatch = app.languageChanged.connect([root] {
         search_core::capture_session_variables();
         root->retranslate();

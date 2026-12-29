@@ -20,7 +20,7 @@ if [ "$1" = "remove" ]; then
         # Closed first: the resident registers the shortcut when it starts.
         as_user systemctl --user stop @GALANTIS_SEARCH_PACKAGE@-ui.service @GALANTIS_SEARCH_PACKAGE@d.service >/dev/null 2>&1 || true
         pkill -u "$USER_UID" -f '^/usr/bin/@GALANTIS_SEARCH_PACKAGE@ --background' >/dev/null 2>&1 || true
-        pkill -u "$USER_UID" -f '^/usr/lib/@GALANTIS_SEARCH_PACKAGE@/(overlay|settings)' >/dev/null 2>&1 || true
+        pkill -u "$USER_UID" -f '^/usr/lib/@GALANTIS_SEARCH_PACKAGE@/(overlay|settings|permission)' >/dev/null 2>&1 || true
         # The shortcut lives in the compositor's configuration: without this, it
         # would keep pointing to a command that no longer exists.
         if ! as_user /usr/bin/@GALANTIS_SEARCH_PACKAGE@ --release-shortcut >/dev/null 2>&1; then

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-29 17:38-0300\n"
+"POT-Creation-Date: 2026-12-29 18:35-0300\n"
 "PO-Revision-Date: 2026-12-22 22:28-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -175,6 +175,27 @@ msgstr "Ação concluída"
 msgid "Done!"
 msgstr "Concluído!"
 
+#: src/core/appimage_launch.cpp
+msgid "The file changed or is no longer there. Search for it again."
+msgstr "O arquivo mudou ou não está mais lá. Busque de novo."
+
+#: src/core/appimage_launch.cpp
+msgid "The file belongs to another user. Copy it to your folder and open the copy."
+msgstr "O arquivo é de outro usuário. Copie para a sua pasta e abra a cópia."
+
+#: src/core/appimage_launch.cpp
+msgid "The disk where it is does not let programs run. Move it to your folder and open it there."
+msgstr "O disco onde ele está não deixa programas abrirem. Mova para a sua pasta e abra de lá."
+
+#: src/core/appimage_launch.cpp
+msgid "The file is damaged or was made for another type of computer."
+msgstr "O arquivo está danificado ou foi feito para outro tipo de computador."
+
+#: src/core/appimage_launch.cpp src/core/engine.cpp
+#, python-brace-format
+msgid "Opening {name}…"
+msgstr "Abrindo {name}…"
+
 #: src/core/apps.cpp
 msgid "Other"
 msgstr "Outros"
@@ -346,46 +367,6 @@ msgid "Another action already uses this key"
 msgstr "Atalho já atribuído a outra ação"
 
 #: src/core/controller.cpp
-msgid "Open it only if you trust where it came from."
-msgstr "Abra somente se você confia na origem dele."
-
-#: src/core/controller.cpp
-msgid "The file changed. Open it only if you trust it."
-msgstr "O arquivo mudou. Abra somente se você confia nele."
-
-#: src/core/controller.cpp
-#, python-brace-format
-msgid "Downloaded from {site}. Open it only if you trust it."
-msgstr "Baixado de {site}. Abra somente se você confia nele."
-
-#: src/core/controller.cpp
-#, python-brace-format
-msgid "Open {name}"
-msgstr "Abrir {name}"
-
-#: src/core/controller.cpp
-#, python-brace-format
-msgid "Allow and Open {name}"
-msgstr "Permitir e abrir {name}"
-
-#: src/core/controller.cpp
-msgid "Show in Folder"
-msgstr "Mostrar na pasta"
-
-#: src/core/controller.cpp
-#, python-brace-format
-msgid "{file}, in {folder}"
-msgstr "{file}, em {folder}"
-
-#: src/core/controller.cpp src/settings.cpp
-msgid "Cancel"
-msgstr "Cancelar"
-
-#: src/core/controller.cpp
-msgid "Nothing is opened or changed."
-msgstr "Nada é aberto nem alterado."
-
-#: src/core/controller.cpp
 msgid "File not available"
 msgstr "Arquivo indisponível"
 
@@ -403,11 +384,6 @@ msgstr "Ação cancelada"
 #: src/core/controller.cpp
 msgid "This action is not available"
 msgstr "Ação indisponível"
-
-#: src/core/controller.cpp src/core/engine.cpp
-#, python-brace-format
-msgid "{name} could not be opened"
-msgstr "Não foi possível abrir {name}"
 
 #: src/core/controller.cpp src/core/daemon.cpp
 msgid "Usage:"
@@ -472,7 +448,12 @@ msgstr "Histórico"
 msgid "Settings"
 msgstr "Ajustes"
 
-#: src/core/engine.cpp
+#: src/core/engine.cpp src/permission.cpp src/permission_view.h
+#, python-brace-format
+msgid "{name} could not be opened"
+msgstr "Não foi possível abrir {name}"
+
+#: src/core/engine.cpp src/permission.cpp
 msgid "It closed as soon as it was opened. The file may be incomplete: download it again."
 msgstr "Ele fechou logo depois de abrir. O arquivo pode estar incompleto: baixe de novo."
 
@@ -581,31 +562,6 @@ msgstr "xdg-open não encontrado"
 
 #: src/core/engine.cpp
 #, python-brace-format
-msgid "Opening {name}…"
-msgstr "Abrindo {name}…"
-
-#: src/core/engine.cpp
-msgid "Search for it again and choose whether to open it."
-msgstr "Busque de novo e escolha se quer abrir."
-
-#: src/core/engine.cpp
-msgid "The file changed or is no longer there. Search for it again."
-msgstr "O arquivo mudou ou não está mais lá. Busque de novo."
-
-#: src/core/engine.cpp
-msgid "The file belongs to another user. Copy it to your folder and open the copy."
-msgstr "O arquivo é de outro usuário. Copie para a sua pasta e abra a cópia."
-
-#: src/core/engine.cpp
-msgid "The disk where it is does not let programs run. Move it to your folder and open it there."
-msgstr "O disco onde ele está não deixa programas abrirem. Mova para a sua pasta e abra de lá."
-
-#: src/core/engine.cpp
-msgid "The file is damaged or was made for another type of computer."
-msgstr "O arquivo está danificado ou foi feito para outro tipo de computador."
-
-#: src/core/engine.cpp
-#, python-brace-format
 msgid "Copied: {text}"
 msgstr "Copiado: {text}"
 
@@ -621,7 +577,7 @@ msgstr "Definição copiada"
 msgid "This action is not supported"
 msgstr "Ação não suportada"
 
-#: src/core/file_meta.cpp src/core/filters.cpp
+#: src/core/file_meta.cpp src/core/filters.cpp src/permission_view.h
 msgid "Folder"
 msgstr "Pasta"
 
@@ -700,7 +656,7 @@ msgstr "Apresentação"
 msgid "Debian package"
 msgstr "Pacote Debian"
 
-#: src/core/file_meta.cpp
+#: src/core/file_meta.cpp src/permission_view.h
 msgid "File"
 msgstr "Arquivo"
 
@@ -1027,6 +983,77 @@ msgstr "Recentes"
 #: src/overlay.cpp
 msgid "↑ ↓  Navigate       Esc  Back       Ctrl+C  Copy       Enter  Open"
 msgstr "↑ ↓  Navegar       Esc  Voltar       Ctrl+C  Copiar       Enter  Abrir"
+
+#: src/permission.cpp
+msgid "Permission to Open"
+msgstr "Permissão para abrir"
+
+#: src/permission_view.h
+#, python-brace-format
+msgid "{name} changed. Allow it again?"
+msgstr "{name} mudou. Permitir de novo?"
+
+#: src/permission_view.h
+#, python-brace-format
+msgid "Allow {name} to open?"
+msgstr "Permitir abrir {name}?"
+
+#: src/permission_view.h
+#, python-brace-format
+msgid "Open {name}?"
+msgstr "Abrir {name}?"
+
+#: src/permission_view.h
+msgid "This is not the same file that you allowed. That is expected after you update it. If you did not, do not open it."
+msgstr "Este não é o mesmo arquivo que você permitiu. Isso é normal depois de atualizar o aplicativo. Se não foi você, não abra."
+
+#: src/permission_view.h
+msgid "Once open, this program can use your files, like any other application. Allow it only if you trust where it came from."
+msgstr "Depois de aberto, este programa pode usar os seus arquivos, como qualquer outro aplicativo. Permita somente se você confia na origem dele."
+
+#: src/permission_view.h
+msgid "You chose to be asked every time. You can change this in Search Preferences."
+msgstr "Você escolheu ser perguntado sempre. Mude isso nas Preferências da busca."
+
+#: src/permission_view.h
+msgid "Downloaded from"
+msgstr "Baixado de"
+
+#: src/permission_view.h
+msgid "Not recorded"
+msgstr "Não registrado"
+
+#: src/permission_view.h
+msgid "Search gives this file permission to run, only for you, and asks again if it changes."
+msgstr "A busca dá a este arquivo permissão para abrir, só para o seu usuário, e pergunta de novo se ele mudar."
+
+#: src/permission_view.h
+msgid "Allow and Open"
+msgstr "Permitir e abrir"
+
+#: src/permission_view.h src/settings.cpp
+msgid "Open"
+msgstr "Abrir"
+
+#: src/permission_view.h
+msgid "Show in Folder"
+msgstr "Mostrar na pasta"
+
+#: src/permission_view.h
+msgid "Do Not Open"
+msgstr "Não abrir"
+
+#: src/permission_view.h src/settings.cpp
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/permission_view.h
+msgid "Close"
+msgstr "Fechar"
+
+#: src/permission_view.h
+msgid "The permission could not be saved. Check the free disk space and try again."
+msgstr "Não foi possível salvar a permissão. Confira o espaço livre em disco e tente de novo."
 
 #: src/settings.cpp
 msgid "Desktop"
@@ -1414,6 +1441,52 @@ msgid "The glass is the native one of the system and is always on."
 msgstr "O vidro é o nativo do sistema e fica sempre ativo."
 
 #: src/settings.cpp
+msgid "ALLOWED APPIMAGES"
+msgstr "APPIMAGES PERMITIDOS"
+
+#: src/settings.cpp
+msgid "No AppImage is allowed yet. Search asks the first time you open one."
+msgstr "Nenhum AppImage foi permitido ainda. A busca pergunta na primeira vez que você abrir um."
+
+#: src/settings.cpp
+msgid "They open without asking. When you remove one, the file stays where it is and Search asks again before opening it."
+msgstr "Eles abrem sem perguntar. Ao remover um, o arquivo continua onde está e a busca pergunta de novo antes de abrir."
+
+#: src/settings.cpp
+msgid "Remove All"
+msgstr "Remover todos"
+
+#: src/settings.cpp
+msgid "Remove all permissions?"
+msgstr "Remover todas as permissões?"
+
+#: src/settings.cpp
+msgid "Search asks again before opening each AppImage. No file is deleted."
+msgstr "A busca pergunta de novo antes de abrir cada AppImage. Nenhum arquivo é apagado."
+
+#: src/settings.cpp
+msgid "Permissions removed"
+msgstr "Permissões removidas"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "No longer in {folder}"
+msgstr "Não está mais em {folder}"
+
+#: src/settings.cpp
+msgid "The file changed. Search asks again before opening it."
+msgstr "O arquivo mudou. A busca pergunta de novo antes de abrir."
+
+#: src/settings.cpp
+msgid "Remove"
+msgstr "Remover"
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "Search asks again before opening {name}"
+msgstr "A busca pergunta de novo antes de abrir {name}"
+
+#: src/settings.cpp
 msgid "SOURCES AND LIMITS"
 msgstr "FONTES E LIMITES"
 
@@ -1450,39 +1523,12 @@ msgid "What Enter does. The first time, Search always asks before opening."
 msgstr "O que o Enter faz. Na primeira vez, a busca sempre pergunta antes de abrir."
 
 #: src/settings.cpp
-msgid "Open"
-msgstr "Abrir"
-
-#: src/settings.cpp
 msgid "Always Ask"
 msgstr "Perguntar"
 
 #: src/settings.cpp
 msgid "opening of AppImages"
 msgstr "abertura de AppImages"
-
-#: src/settings.cpp
-msgid "No AppImage is allowed to open yet."
-msgstr "Nenhum AppImage tem permissão para abrir ainda."
-
-#: src/settings.cpp
-#, python-brace-format
-msgid "{count} AppImage is allowed to open."
-msgid_plural "{count} AppImages are allowed to open."
-msgstr[0] "{count} AppImage tem permissão para abrir."
-msgstr[1] "{count} AppImages têm permissão para abrir."
-
-#: src/settings.cpp
-msgid "Allowed AppImages"
-msgstr "AppImages permitidos"
-
-#: src/settings.cpp
-msgid "Ask Again"
-msgstr "Perguntar de novo"
-
-#: src/settings.cpp
-msgid "Search will ask again before opening each AppImage"
-msgstr "A busca vai perguntar de novo antes de abrir cada AppImage"
 
 #: src/settings.cpp
 msgid "Extra system search"
@@ -1573,10 +1619,6 @@ msgstr "Essa pasta já está na lista."
 #: src/settings.cpp
 msgid "folder added"
 msgstr "pasta adicionada"
-
-#: src/settings.cpp
-msgid "Remove"
-msgstr "Remover"
 
 #: src/settings.cpp
 msgid "folder removed"

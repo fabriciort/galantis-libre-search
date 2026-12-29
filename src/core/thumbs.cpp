@@ -519,7 +519,35 @@ std::string shortcut_name(const std::string& key)
     return key + ".desktop";
 }
 
+// The name of the files made for an application.
+std::string app_icon_key(const std::string& path, const FileStatus& source)
+{
+    return md5_hex(file_uri(path) + '\n' + std::to_string(source.mtime) + '\n' + std::to_string(source.size));
+}
+
+bool ready(const fs::path& file)
+{
+    const auto made = file_status(file);
+    return made && made->regular && made->size > 0;
+}
+
 } // namespace
+
+AppEntry known_appimage(const std::string& path, const fs::path& directory)
+{
+    const fs::path folder = directory.empty() ? app_icons_dir() : directory;
+    AppEntry app;
+    app.app_id = "appimage:" + path;
+    app.icon = "application-vnd.appimage";
+    app.desktop_path = path;
+    app.source = "appimage";
+    const auto source = file_status(path);
+    const std::string key = source ? app_icon_key(path, *source) : "";
+    if (const fs::path icon = folder / app_icon_name(key, kAppIconSizes.back()); source && ready(icon))
+        app.icon = icon.string();
+    describe_appimage(app, source ? folder / shortcut_name(key) : fs::path());
+    return app;
+}
 
 AppIconCache::AppIconCache(fs::path directory)
     : m_directory(directory.empty() ? app_icons_dir() : std::move(directory))
@@ -551,15 +579,10 @@ void AppIconCache::apply(std::vector<AppEntry>& apps)
             return !appimage;
         // An updated application has another name here, because the interface
         // keeps the pictures it already drew by their path.
-        const std::string key = md5_hex(file_uri(app.icon_source) + '\n' + std::to_string(source->mtime) + '\n'
-                                        + std::to_string(source->size));
+        const std::string key = app_icon_key(app.icon_source, *source);
         for (const int size : kAppIconSizes)
             used.insert(app_icon_name(key, size));
         used.insert(shortcut_name(key));
-        const auto ready = [](const fs::path& file) {
-            const auto made = file_status(file);
-            return made && made->regular && made->size > 0;
-        };
         // The largest is made last: when it is there, the others are too. The
         // shortcut comes after them, because an AppImage may have no icon.
         const fs::path icon = m_directory / app_icon_name(key, kAppIconSizes.back());

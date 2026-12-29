@@ -99,6 +99,10 @@ private:
     std::atomic<int> m_generated_since_prune{0};
 };
 
+// An AppImage as the search shows it, from what AppIconCache already made: the
+// file is not read. Without that, it has the name of the file.
+AppEntry known_appimage(const std::string& path, const fs::path& directory = {});
+
 // PNGs of the icons that Reef bundles and AppImages carry (AppEntry::icon_source),
 // in the sizes of app_icon.h; `icon` gets the largest. An AppImage also has the
 // shortcut inside it, which gives its name. The `thumbnailer` reads them, on a
