@@ -2422,17 +2422,21 @@ int main(int argc, char** argv)
     Theme systemTheme = Theme::current();
     std::string themeChoice = "auto";
     bool applyingTheme = false;
+    OverlayPanel* view = nullptr;
     auto applyTheme = [&] {
         applyingTheme = true;
         Theme::setCurrent(themeForPanel(systemTheme, themeChoice));
         applyingTheme = false;
     };
-    // The system changed its mode or its icons.
+    // The system changed its mode or its icons. An open panel takes the colors
+    // and the glass of the new mode at once.
     const auto themeWatch = Theme::changed().connect([&] {
-        if (applyingTheme || test)
+        if (applyingTheme)
             return;
         systemTheme = Theme::current();
         applyTheme();
+        if (view)
+            view->receive(Json::object({{"op", "reload_config"}}));
     });
     search_core::use_language(language);
     if (!renderDir.empty())
@@ -2440,7 +2444,6 @@ int main(int argc, char** argv)
     std::string buffer;
     auto loop = base::EventLoop::current();
     std::unique_ptr<Window> window;
-    OverlayPanel* view = nullptr;
     int serial = 0;
     History history;
     bool firstOpen = true;
@@ -2548,7 +2551,8 @@ int main(int argc, char** argv)
                     open();
                 }
                 if (test && op == "theme") {
-                    Theme::setCurrent(themeForPanel(systemTheme, (*msg)["dark"].toBool() ? "dark" : "light"));
+                    // As when the system changes its mode.
+                    Theme::setCurrent((*msg)["dark"].toBool() ? Theme::dark() : Theme::light());
                 } else if (test && op == "glass") {
                     TestInput::setGlassAvailable((*msg)["available"].toBool());
                 } else if (test && op == "state") {

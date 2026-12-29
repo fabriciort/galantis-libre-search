@@ -384,6 +384,98 @@ void test_installed_icons_change_the_stamp()
     CHECK(iconFoldersStamp(folders) != before);
 }
 
+// The preferences look the same whether they open in a mode or the system changes
+// to it while they are open.
+void test_preferences_follow_the_mode()
+{
+    const char* program = ::getenv("GALANTIS_SEARCH_SETTINGS");
+    if (!program)
+        return;
+    TempDir root;
+    const EnvGuard config("XDG_CONFIG_HOME", (root.path() / "config").string());
+    const EnvGuard data("XDG_DATA_HOME", (root.path() / "data").string());
+    const auto render = [&](const std::string& folder, const std::string& themes) {
+        const std::string out = (root.path() / folder).string();
+        std::vector<std::string> words = {program, "--render-dir", out, "--render-theme", themes};
+        std::vector<char*> argv;
+        for (std::string& word : words)
+            argv.push_back(word.data());
+        argv.push_back(nullptr);
+        pid_t pid = -1;
+        int status = -1;
+        CHECK_EQ(posix_spawn(&pid, program, nullptr, nullptr, argv.data(), environ), 0);
+        CHECK_EQ(::waitpid(pid, &status, 0), pid);
+        CHECK_EQ(status, 0);
+    };
+    render("light", "light");
+    render("dark", "dark");
+    render("to-light", "dark,light");
+    render("to-dark", "light,dark");
+    size_t sections = 0;
+    for (const auto& entry : fs::directory_iterator(root.path() / "light")) {
+        const std::string name = entry.path().filename().string();
+        ++sections;
+        for (const std::string mode : {"light", "dark"}) {
+            const auto opened = cutefish::ui::Image::fromFile((root.path() / mode / name).string());
+            const auto changed = cutefish::ui::Image::fromFile((root.path() / ("to-" + mode) / name).string());
+            CHECK_FALSE(opened.isNull());
+            CHECK_EQ(changed.width(), opened.width());
+            CHECK_EQ(changed.height(), opened.height());
+            if (opened.isNull() || changed.width() != opened.width() || changed.height() != opened.height())
+                continue;
+            const size_t pixels = static_cast<size_t>(opened.width()) * static_cast<size_t>(opened.height());
+            size_t different = 0;
+            for (size_t i = 0; i < pixels; ++i)
+                different += opened.bits()[i] != changed.bits()[i];
+            if (different)
+                std::fprintf(stderr, "%s, to %s: %zu pixels are different\n", name.c_str(), mode.c_str(), different);
+            CHECK_EQ(different, size_t{0});
+        }
+    }
+    CHECK(sections >= 5);
+}
+
+// The same for the panel of the search, in both styles.
+void test_open_panel_follows_the_mode()
+{
+    const char* overlay = ::getenv("GALANTIS_SEARCH_OVERLAY");
+    if (!overlay)
+        return;
+    TempDir root;
+    const EnvGuard config("XDG_CONFIG_HOME", (root.path() / "config").string());
+    const auto draw = [&](const std::string& style, std::vector<bool> modes) {
+        const std::string path = (root.path() / "frame.png").string();
+        OverlayChild child(overlay, {"--style", style});
+        child.send(obj({{"op", "theme"}, {"dark", bool(modes.front())}}));
+        child.send(obj({{"op", "show"}, {"mode", 0}, {"text", "example"}}));
+        for (const bool dark : modes) {
+            child.send(obj({{"op", "theme"}, {"dark", dark}}));
+            child.send(obj({{"op", "frame"}, {"time", 100000}, {"path", path}}));
+            CHECK(child.mustRead()["saved"].toBool());
+        }
+        child.closeInput();
+        CHECK_EQ(child.wait(), 0);
+        return cutefish::ui::Image::fromFile(path);
+    };
+    for (const std::string style : {"golden-gate", "classic"}) {
+        for (const bool dark : {false, true}) {
+            const auto opened = draw(style, {dark, dark});
+            const auto changed = draw(style, {!dark, dark});
+            CHECK_FALSE(opened.isNull());
+            CHECK_EQ(changed.width(), opened.width());
+            CHECK_EQ(changed.height(), opened.height());
+            if (opened.isNull() || changed.width() != opened.width() || changed.height() != opened.height())
+                continue;
+            size_t different = 0;
+            for (size_t i = 0; i < static_cast<size_t>(opened.width()) * static_cast<size_t>(opened.height()); ++i)
+                different += opened.bits()[i] != changed.bits()[i];
+            if (different)
+                std::fprintf(stderr, "%s, dark %d: %zu pixels are different\n", style.c_str(), dark, different);
+            CHECK_EQ(different, size_t{0});
+        }
+    }
+}
+
 void test_simulated_answer()
 {
     TempDir root;
@@ -1678,6 +1770,8 @@ int main()
     test_damaged_icon_is_not_drawable();
     test_installed_icons_change_the_stamp();
     test_capsule_radii();
+    test_preferences_follow_the_mode();
+    test_open_panel_follows_the_mode();
     test_simulated_answer();
     test_config_visual_style();
     test_live_blur_strength();

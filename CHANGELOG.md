@@ -1,5 +1,10 @@
 # Changes
 
+## 0.5.4
+
+- Preferences: when the system changes between light and dark, the sidebar and the buttons change with the rest of the window. Their text no longer keeps the colour of the previous mode.
+- Elegant style: an open panel follows the change too.
+
 ## 0.5.3
 
 - The panel uses the icon theme of the system, in the light and in the dark theme, and follows a change of it. Applications whose icon is only in that theme no longer have the generic icon.

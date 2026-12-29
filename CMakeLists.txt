@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(search VERSION 0.5.3 LANGUAGES CXX)
+project(search VERSION 0.5.4 LANGUAGES CXX)
 
 # The identity of this edition. Everything that carries a name comes from these
 # two and from the version above: code, services, menu entry and package.
@@ -230,7 +230,7 @@ set_tests_properties(native PROPERTIES
     ENVIRONMENT "GALANTIS_SEARCH_OVERLAY=$<TARGET_FILE:overlay>"
     TIMEOUT 180)
 set_tests_properties(elegant PROPERTIES
-    ENVIRONMENT "GALANTIS_SEARCH_OVERLAY=$<TARGET_FILE:overlay>"
+    ENVIRONMENT "GALANTIS_SEARCH_OVERLAY=$<TARGET_FILE:overlay>;GALANTIS_SEARCH_SETTINGS=$<TARGET_FILE:settings>"
     TIMEOUT 180)
 set_tests_properties(search PROPERTIES
     ENVIRONMENT "GALANTIS_SEARCH_THUMBNAILER=$<TARGET_FILE:thumbnailer>"

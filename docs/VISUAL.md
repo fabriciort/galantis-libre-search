@@ -130,7 +130,7 @@ A window with the header of the system (`src/settings.cpp`).
 
 The veil keeps the sections readable when what is behind the window has the opposite tone. The glass uses `rim = 0`: the outline is the one that the system gives to every window.
 
-The window buttons, the accent, the fonts and the icons are the ones of the system, and follow it while the window is open. Choosing the light or the dark theme changes only the colours of the mode (`src/system_theme.h`).
+The window buttons, the accent, the fonts and the icons are the ones of the system, and follow it while the window is open. Choosing the light or the dark theme changes only the colours of the mode (`src/system_theme.h`). A text that stays when the mode changes has a colour that follows it (`followingMode` in `src/settings.cpp`), not a fixed one.
 
 ## Checking a visual change
 
@@ -140,6 +140,6 @@ build/overlay --render-states /tmp/states --style classic --language pt_BR
 build/settings --headless --render-dir /tmp/preferences --language pt_BR
 ```
 
-Without `--language`, they follow the configuration. `--render-size 760 700` captures the preferences in another window size.
+Without `--language`, they follow the configuration. `--render-size 760 700` captures the preferences in another window size. `--render-theme light` captures them in the light mode, and `--render-theme dark,light` after a change with the window open.
 
 These frames do not show the glass, which is the compositor's. To see it, use a Wayland session with a neutral wallpaper and made-up data.

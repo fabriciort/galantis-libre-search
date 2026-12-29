@@ -368,6 +368,15 @@ Color uiCardBorder() { return isDarkUi() ? Color::rgb(0xffffff).withAlpha(0.11) 
 Color uiDivider() { return isDarkUi() ? Color::rgb(0xffffff).withAlpha(0.09) : Color::rgb(0x000000).withAlpha(0.09); }
 Color uiMuted() { return uiInk().withAlpha(isDarkUi() ? 0.58 : 0.62); }
 
+// For the texts that stay when the mode changes: a Color would keep the one of
+// the mode in which it was set.
+ColorRecipe followingMode(Color (*color)(), double alpha)
+{
+    return ColorRecipe([color, alpha](const ColorProvider&) { return color().withAlpha(alpha); });
+}
+ColorRecipe followingInk(double alpha) { return followingMode(uiInk, alpha); }
+Color uiDangerInk() { return isDarkUi() ? Color::rgb(0xffb4b4) : Color::rgb(0xb42323); }
+
 // A description under its title: one line, or two when the text of the language
 // does not fit. Returns the room that a card needs below its last one.
 double placeDescription(Label* label, const RectF& line)
@@ -483,9 +492,9 @@ private:
         if (m_tone == Tone::Primary)
             m_label->setColor(Color::rgb(0xffffff).withAlpha(isEnabled() ? 0.98 : 0.55));
         else if (m_tone == Tone::Danger)
-            m_label->setColor((isDarkUi() ? Color::rgb(0xffb4b4) : Color::rgb(0xb42323)).withAlpha(isEnabled() ? 1.0 : 0.45));
+            m_label->setColor(followingMode(uiDangerInk, isEnabled() ? 1.0 : 0.45));
         else
-            m_label->setColor(uiInk().withAlpha(isEnabled() ? 0.92 : 0.40));
+            m_label->setColor(followingInk(isEnabled() ? 0.92 : 0.40));
     }
     std::string m_text;
     Tone m_tone;
@@ -571,7 +580,7 @@ protected:
     }
 
 private:
-    void updateColors() { m_label->setColor(uiInk().withAlpha(m_selected ? 0.98 : 0.74)); }
+    void updateColors() { m_label->setColor(followingInk(m_selected ? 0.98 : 0.74)); }
     int m_icon;
     Label* m_label = nullptr;
     bool m_selected = false;
@@ -2869,6 +2878,7 @@ int main(int argc, char** argv)
     std::string renderDir;
     double width = kDefaultWidth, height = kDefaultHeight;
     std::string language; // instead of the one in the preferences
+    std::vector<Theme> renderThemes {Theme::dark()}; // the last one is drawn
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg(argv[i]);
         if (arg == "--headless") {
@@ -2880,6 +2890,11 @@ int main(int argc, char** argv)
         } else if (arg == "--render-size" && i + 2 < argc) {
             width = std::clamp(std::atof(argv[++i]), kMinWidth, 4000.0);
             height = std::clamp(std::atof(argv[++i]), kMinHeight, 4000.0);
+        } else if (arg == "--render-theme" && i + 1 < argc) {
+            // "light", or "dark,light" to change with the window open.
+            renderThemes.clear();
+            for (const std::string& name : search_core::split(argv[++i], ","))
+                renderThemes.push_back(name == "light" ? Theme::light() : Theme::dark());
         } else if (arg == "--render-dir" && i + 1 < argc) {
             renderDir = argv[++i];
             headless = true;
@@ -2907,7 +2922,7 @@ int main(int argc, char** argv)
     }
     app.setApplicationId(std::string(search_core::kPackage) + "-settings");
     if (headless)
-        Theme::setCurrent(Theme::dark());
+        Theme::setCurrent(renderThemes.front());
     search_core::use_language(language.empty() ? SearchConfig::load().ui_language : language);
 
     Window window;
@@ -2928,6 +2943,10 @@ int main(int argc, char** argv)
             root->selectSectionByKey(info.key);
             window.show();
             auto frame = window.grab(100000000);
+            for (const Theme& theme : renderThemes) {
+                Theme::setCurrent(theme);
+                frame = window.grab(100000000);
+            }
             frame.savePng(renderDir + "/" + info.key + ".png");
         }
         if (lockFd >= 0) ::close(lockFd);
