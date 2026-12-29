@@ -47,6 +47,7 @@ private:
 };
 
 fs::path thumbs_cache_dir();
+fs::path app_icons_dir();
 fs::path xdg_thumbs_normal_dir();
 
 // Checks whether a fresh thumbnail already exists in XDG cache or our own cache.
@@ -96,6 +97,39 @@ private:
     std::vector<std::thread> m_workers;
     std::atomic<bool> m_stop{false};
     std::atomic<int> m_generated_since_prune{0};
+};
+
+// PNGs of the icons that Reef bundles carry (AppEntry::icon_source), in the
+// sizes of app_icon.h; `icon` gets the largest. The
+// `thumbnailer` reads the bundle, on a thread of this class, so that listing
+// the applications does not wait. For use from one thread.
+class AppIconCache
+{
+public:
+    explicit AppIconCache(fs::path directory = {});
+    ~AppIconCache();
+    AppIconCache(const AppIconCache&) = delete;
+    AppIconCache& operator=(const AppIconCache&) = delete;
+
+    // Gives the applications the icons that are ready and starts on the missing
+    // ones. Icons of applications no longer in the list are deleted.
+    void apply(std::vector<AppEntry>& apps);
+    // True when icons were finished after the last apply().
+    bool changed() const { return m_finished.load(); }
+
+private:
+    struct Job {
+        std::string source;
+        std::string key;
+    };
+    void make(const std::vector<Job>& jobs);
+
+    fs::path m_directory;
+    std::thread m_worker;
+    std::atomic<bool> m_stop{false};
+    std::atomic<bool> m_finished{false};
+    // Keys of the icons that could not be made; the worker's until it is joined.
+    std::unordered_set<std::string> m_failed;
 };
 
 } // namespace search_core

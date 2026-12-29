@@ -2,6 +2,7 @@
 #include "apps_glyph.h"
 #include "gpu_probe.h"
 #include "preview_pixels.h"
+#include "core/app_icon.h"
 #include "core/config.h"
 #include "core/filters.h"
 #include "core/i18n.h"
@@ -2218,7 +2219,7 @@ void ElegantPanel::preloadResultIcons()
     std::vector<std::string> names;
     for (const auto& r : results) {
         for (const char* fieldName : {"icon", "fallback"}) {
-            const std::string name = r[fieldName].toString();
+            const std::string name = search_core::app_icon_for(r[fieldName].toString(), size * host.scale());
             if (name.empty())
                 continue;
             const std::string key = name + '\n' + std::to_string(size);
@@ -2412,7 +2413,8 @@ void ElegantPanel::layoutListRows(const RectF& cr)
             rw.icon->setGeometry({iconX, iconY, m.listIconSize, m.listIconSize});
             rw.icon->setSize(static_cast<int>(m.listIconSize));
             {
-                const std::string iconName = r["icon"].toString();
+                const std::string iconName =
+                    search_core::app_icon_for(r["icon"].toString(), m.listIconSize * host.scale());
                 const std::string fallback = r["fallback"].toString("application-x-executable");
                 const std::string iconKey = iconName + '\n' + fallback;
                 if (rowIconKeys[poolIdx] != iconKey) {
@@ -2546,7 +2548,7 @@ void ElegantPanel::layoutGridCells(const RectF& cr)
         rw.icon->setGeometry({x + (cellW - iconSz) * 0.5, y + px(6.0), iconSz, iconSz});
         rw.icon->setSize(static_cast<int>(iconSz));
         {
-            const std::string iconName = r["icon"].toString();
+            const std::string iconName = search_core::app_icon_for(r["icon"].toString(), iconSz * host.scale());
             const std::string fallback = r["fallback"].toString("application-x-executable");
             const std::string iconKey = iconName + '\n' + fallback;
             if (rowIconKeys[i] != iconKey) {
@@ -2745,7 +2747,7 @@ void ElegantPanel::refresh()
         if (showIconRight && activeIdx < static_cast<int>(results.size())) {
             const double iconSz = px(26.0);
             const auto& topRow = results[activeIdx];
-            const std::string iconName = topRow["icon"].toString();
+            const std::string iconName = search_core::app_icon_for(topRow["icon"].toString(), iconSz * host.scale());
             pillIcon->setGeometry({pr.right() - px(34.6) - iconSz * 0.5,
                                    pr.y + (m.pillH - iconSz) * 0.5, iconSz, iconSz});
             pillIcon->setSize(static_cast<int>(iconSz));

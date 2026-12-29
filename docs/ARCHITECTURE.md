@@ -13,7 +13,7 @@ shortcut / command line ──IPC──> galantis-libre-search (resident) ──
 | `overlay` | draws the pill, the cards and the preview; searches nothing | `src/overlay.cpp`, `src/elegant_panel.cpp`, `src/glass.cpp` |
 | `settings` | the Search Preferences window | `src/settings.cpp`, `src/glass.cpp` |
 | `galantis-libre-searchd` | index, `inotify` and thumbnail queue; a `systemd --user` service | `daemon`, `indexer`, `thumbs` |
-| `/usr/lib/galantis-libre-search/thumbnailer` | reads an image, PDF or text away from everything else ([limits](SECURITY.md#thumbnails-and-preview)) | `main_thumbnailer`, `isolated`, `preview` |
+| `/usr/lib/galantis-libre-search/thumbnailer` | reads an image, an application icon, a PDF or a text away from everything else ([limits](SECURITY.md#thumbnails-and-preview)) | `main_thumbnailer`, `isolated`, `preview` |
 | `galantis-libre-actions` (optional) | runs custom actions and actions with fields ([contract](#actions-and-galantis-libre-actions)) | another project; here, only `action_service` |
 | compositor | glass, global shortcut and clipboard history | another project |
 
@@ -78,6 +78,7 @@ Known limits with Chinese, Japanese and Korean:
 | `~/.local/share/galantis-libre-search/state.db` | usage, search history and quick keys |
 | `~/.local/share/galantis-libre-search/clipboard.db` | copied items, only when there is no system history |
 | `~/.cache/galantis-libre-search/thumbs` | thumbnails |
+| `~/.cache/galantis-libre-search/app-icons` | icons of Reef applications, made from the `.icns` of each bundle, in 32, 64 and 128 px |
 
 `config.json` is optional. The preferences window covers almost everything; these are the keys:
 

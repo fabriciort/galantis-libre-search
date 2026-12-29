@@ -1,5 +1,10 @@
 # Changes
 
+## 0.5.2
+
+- Reef applications have their own icon in the results, in the field and in the grid.
+- Reef applications are described as macOS applications with their version, instead of by their folder. They appear in their category and are found by the keywords they declare.
+
 ## 0.5.1
 
 - Modern style: on screens with a scale above 100%, the highlight of the selected result, the filters and the dividers have the right size and place.

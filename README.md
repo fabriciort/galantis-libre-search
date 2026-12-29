@@ -16,11 +16,15 @@ Press a shortcut, type, and open apps, files, system actions and clipboard items
 
 ## Features
 
-- **Apps:** system, Flatpak, Snap and Reef.
+- **Apps:** system, Flatpak, Snap and Reef. macOS applications installed by Reef show their own icon and version.
 - **Files:** search by name and text content, with thumbnails and preview.
 - **Actions:** lock the screen, take a screenshot, empty the trash and more.
 - **Clipboard:** find and reuse what you copied.
 - **Calculator:** math, unit conversion and dictionary.
+
+<p align="center">
+  <img src="docs/images/reef.png" width="527" alt="Ghostty and Rex, two macOS applications installed by Reef, in the search results">
+</p>
 
 The index and history stay on your computer. The online dictionary and web search use the internet only when you request them, and both can be turned off. See [Security and privacy](docs/SECURITY.md).
 
@@ -33,7 +37,7 @@ Built for CutefishOS. It also runs on Debian 13 (amd64) in a Cutefish Wayland se
 Download the `.deb` from [Releases](https://github.com/fabriciort/galantis-libre-search/releases) and, in the same folder, run:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.5.1_amd64.deb
+sudo apt install ./galantis-libre-search_0.5.2_amd64.deb
 ```
 
 Log out and back in, then press `Super+Space`.

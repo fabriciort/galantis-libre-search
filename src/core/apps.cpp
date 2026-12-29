@@ -6,6 +6,7 @@
 #include "text.h"
 
 #include <algorithm>
+#include <map>
 #include <set>
 
 namespace search_core {
@@ -63,6 +64,45 @@ std::vector<fs::path> reef_bundle_directories()
 {
     return {fs::path(home_directory()) / "Applications", fs::path("/Applications"),
             fs::path("/opt/reef/Applications")};
+}
+
+// The FreeDesktop category of an Info.plist LSApplicationCategoryType, so that
+// bundles are grouped with the other applications. Empty when there is none.
+std::string bundle_category(std::string_view type)
+{
+    constexpr std::string_view prefix = "public.app-category.";
+    if (!starts_with(type, prefix))
+        return {};
+    type.remove_prefix(prefix.size());
+    if (type == "games" || ends_with(type, "-games"))
+        return "Game";
+    static const std::map<std::string_view, const char*> table = {
+        {"business", "Office"},           {"developer-tools", "Development"},
+        {"education", "Education"},       {"entertainment", "AudioVideo"},
+        {"finance", "Office"},            {"graphics-design", "Graphics"},
+        {"music", "Audio"},               {"news", "News"},
+        {"photography", "Photography"},   {"productivity", "Office"},
+        {"reference", "Dictionary"},      {"social-networking", "Chat"},
+        {"utilities", "Utility"},         {"video", "Video"},
+    };
+    const auto found = table.find(type);
+    return found == table.end() ? std::string() : found->second;
+}
+
+// The .icns that the bundle names for itself. The names come from the bundle,
+// so they may not lead out of its Resources folder.
+std::string bundle_icon(const fs::path& bundle, const std::vector<std::string>& names)
+{
+    for (std::string name : names) {
+        if (name.empty() || name.find('/') != std::string::npos || name.find('\0') != std::string::npos)
+            continue;
+        if (!ends_with(lower(name), ".icns"))
+            name += ".icns";
+        const fs::path file = bundle / "Contents" / "Resources" / name;
+        if (const auto info = file_status(file); info && info->regular && info->size > 0)
+            return file.string();
+    }
+    return {};
 }
 
 bool contains(const std::set<std::string, std::less<>>& set, const std::vector<std::string>& values)
@@ -270,11 +310,11 @@ std::optional<AppEntry> parse_desktop_file(const fs::path& path, const std::stri
     return app;
 }
 
-std::vector<AppEntry> discover_reef_bundles()
+std::vector<AppEntry> discover_reef_bundles(const std::vector<fs::path>& folders)
 {
     std::vector<AppEntry> entries;
     const auto reef_bin = which("reef").value_or(which("reef-run").value_or(""));
-    for (const fs::path& base : reef_bundle_directories()) {
+    for (const fs::path& base : folders.empty() ? reef_bundle_directories() : folders) {
         if (!path_is_dir(base))
             continue;
         std::error_code error;
@@ -312,15 +352,22 @@ std::vector<AppEntry> discover_reef_bundles()
             AppEntry app;
             app.app_id = "reef:" + bundle_id;
             app.name = name;
-            app.generic_name = tr("Reef application");
+            app.generic_name = tr("macOS application");
             app.comment = version.empty()
-                ? bundle.string()
-                : format(tr("Version {version} • {path}"), {{"version", version}, {"path", bundle.string()}});
+                ? app.generic_name
+                : format(tr("macOS application · Version {version}"), {{"version", version}});
             app.exec_cmd = exec_cmd;
             app.icon = "application-x-executable";
+            app.icon_source = bundle_icon(bundle, {lookup("CFBundleIconFile"), lookup("CFBundleIconName"), "AppIcon"});
             app.desktop_path = bundle.string();
             app.categories = {"Reef", "macOS"};
+            if (std::string category = bundle_category(lookup("LSApplicationCategoryType")); !category.empty())
+                app.categories.push_back(std::move(category));
             app.keywords = {"mac", "macos", "reef", stem};
+            for (const std::string& word : split(lookup("MDItemKeywords"), ",")) {
+                if (std::string keyword = strip(word); !keyword.empty())
+                    app.keywords.push_back(std::move(keyword));
+            }
             app.source = "reef";
             entries.push_back(std::move(app));
         }

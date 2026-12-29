@@ -278,6 +278,7 @@ void SearchEngine::reload_config(const SearchConfig& config)
 void SearchEngine::refresh_catalogs()
 {
     m_apps = discover_applications(m_config.enable_reef_apps);
+    m_app_icons.apply(m_apps);
     rebuild_actions();
     m_mime_owners.rebuild(m_apps);
 }
@@ -490,6 +491,8 @@ std::vector<SearchResult> SearchEngine::search(std::string_view query, std::stri
     // An empty query is the panel opening. While typing, only a service that has
     // just started or stopped matters.
     refresh_actions(std::chrono::seconds(q.empty() ? 10 : 86400));
+    if (m_app_icons.changed())
+        m_app_icons.apply(m_apps);
     mode = lower(mode.empty() ? std::string_view("all") : std::string_view(mode));
     std::map<std::string, double, std::less<>> frecency =
         m_usage_store->get_frecency_scores(mode == "all" || mode == "apps" || mode == "settings");

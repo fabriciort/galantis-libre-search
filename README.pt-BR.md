@@ -16,11 +16,15 @@ Use o atalho, digite e abra aplicativos, arquivos, ações do sistema e itens co
 
 ## Recursos
 
-- **Aplicativos:** do sistema, Flatpak, Snap e Reef.
+- **Aplicativos:** do sistema, Flatpak, Snap e Reef. Os aplicativos do macOS instalados pelo Reef mostram o próprio ícone e a versão.
 - **Arquivos:** busca por nome e conteúdo de texto, com miniaturas e prévia.
 - **Ações:** bloquear a tela, capturar a tela, esvaziar a lixeira e outras.
 - **Área de transferência:** encontre e reutilize o que você copiou.
 - **Calculadora:** contas, conversão de unidades e dicionário.
+
+<p align="center">
+  <img src="docs/images/reef.pt-BR.png" width="527" alt="Ghostty e Rex, dois aplicativos do macOS instalados pelo Reef, nos resultados da busca">
+</p>
 
 O índice e o histórico ficam no seu computador. O dicionário on-line e a busca na web só usam a internet quando você pede, e ambos podem ser desativados. Veja [Segurança e privacidade](docs/SECURITY.md) (em inglês).
 
@@ -33,7 +37,7 @@ Feita para o CutefishOS. Também funciona no Debian 13 (amd64) em uma sessão Wa
 Baixe o `.deb` em [Releases](https://github.com/fabriciort/galantis-libre-search/releases) e, na mesma pasta, execute:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.5.1_amd64.deb
+sudo apt install ./galantis-libre-search_0.5.2_amd64.deb
 ```
 
 Saia da sessão, entre de novo e pressione `Super+Espaço`.

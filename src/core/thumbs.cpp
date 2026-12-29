@@ -1,5 +1,6 @@
 #include "thumbs.h"
 
+#include "app_icon.h"
 #include "isolated.h"
 #include "mime.h"
 #include "platform.h"
@@ -257,6 +258,11 @@ fs::path thumbs_cache_dir()
     return cache_dir() / "thumbs";
 }
 
+fs::path app_icons_dir()
+{
+    return cache_dir() / "app-icons";
+}
+
 fs::path xdg_thumbs_normal_dir()
 {
     return xdg_cache_home() / "thumbnails" / "normal";
@@ -503,6 +509,81 @@ void ThumbnailWorkerPool::worker_loop()
             prune_thumbnail_cache();
         }
     }
+}
+
+AppIconCache::AppIconCache(fs::path directory)
+    : m_directory(directory.empty() ? app_icons_dir() : std::move(directory))
+{
+}
+
+AppIconCache::~AppIconCache()
+{
+    m_stop.store(true);
+    if (m_worker.joinable())
+        m_worker.join();
+}
+
+void AppIconCache::apply(std::vector<AppEntry>& apps)
+{
+    if (m_finished.exchange(false))
+        m_worker.join();
+    const bool working = m_worker.joinable();
+
+    std::vector<Job> jobs;
+    std::unordered_set<std::string> used;
+    for (AppEntry& app : apps) {
+        if (app.icon_source.empty())
+            continue;
+        const auto source = file_status(app.icon_source);
+        if (!source || !source->regular || source->size == 0 || source->size > kMaxImageThumbBytes)
+            continue;
+        // An updated application has another name here, because the interface
+        // keeps the pictures it already drew by their path.
+        const std::string key = md5_hex(file_uri(app.icon_source) + '\n' + std::to_string(source->mtime) + '\n'
+                                        + std::to_string(source->size));
+        for (const int size : kAppIconSizes)
+            used.insert(app_icon_name(key, size));
+        // The largest is made last: when it is there, the others are too.
+        const fs::path icon = m_directory / app_icon_name(key, kAppIconSizes.back());
+        if (const auto made = file_status(icon); made && made->regular && made->size > 0)
+            app.icon = icon.string();
+        else if (!working && !m_failed.contains(key))
+            jobs.push_back({app.icon_source, key});
+    }
+    if (working)
+        return;
+
+    std::error_code error;
+    for (const fs::directory_entry& entry : fs::directory_iterator(m_directory, error)) {
+        std::error_code ignored;
+        if (!used.contains(entry.path().filename().string()))
+            fs::remove(entry.path(), ignored);
+    }
+    if (!jobs.empty() && make_private_dir(m_directory))
+        m_worker = std::thread([this, jobs = std::move(jobs)] { make(jobs); });
+}
+
+void AppIconCache::make(const std::vector<Job>& jobs)
+{
+    for (const Job& job : jobs) {
+        for (const int size : kAppIconSizes) {
+            if (m_stop.load())
+                return;
+            const std::string name = app_icon_name(job.key, size);
+            const fs::path unfinished = m_directory / (".tmp-" + name);
+            std::error_code error;
+            if (run_thumbnailer({"image", std::to_string(size)}, job.source, unfinished,
+                                std::chrono::milliseconds(5000), &m_stop))
+                fs::rename(unfinished, m_directory / name, error);
+            else
+                error = std::make_error_code(std::errc::io_error);
+            if (error) {
+                m_failed.insert(job.key);
+                break;
+            }
+        }
+    }
+    m_finished.store(true);
 }
 
 } // namespace search_core

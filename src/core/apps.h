@@ -26,6 +26,9 @@ struct AppEntry {
     bool is_settings = false;
     std::string source = "xdg"; // "xdg" | "flatpak" | "snap" | "reef"
     std::vector<std::string> mime_types;
+    // The picture inside a Reef bundle that AppIconCache turns into `icon`. It
+    // stays in this process, out of the payload.
+    std::string icon_source;
 
     // The dataclass field order, which is the order of the app payload's keys.
     Json to_json() const;
@@ -43,7 +46,8 @@ struct BrowseSection {
 std::vector<BrowseSection> browse_sections(const std::vector<Json>& app_payloads);
 
 std::optional<AppEntry> parse_desktop_file(const fs::path& path, const std::string& source);
-std::vector<AppEntry> discover_reef_bundles();
+// Looks in the folders where Reef installs applications, unless others are given.
+std::vector<AppEntry> discover_reef_bundles(const std::vector<fs::path>& folders = {});
 std::vector<AppEntry> discover_applications(bool include_reef = true);
 
 bool launch_application(const AppEntry& app);

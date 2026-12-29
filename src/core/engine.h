@@ -101,6 +101,7 @@ private:
     UsageStateStore* m_usage_store = nullptr;
 
     std::vector<AppEntry> m_apps;
+    AppIconCache m_app_icons;
     std::vector<ActionItem> m_actions; // ours, then the ones of the service
     ActionCatalog m_action_catalog;
 

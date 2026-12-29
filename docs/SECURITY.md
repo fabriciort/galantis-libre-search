@@ -47,6 +47,8 @@ In the `Ctrl+Y` preview, the `thumbnailer` returns finished pixels, at the size 
 
 The thumbnails in the list are PNGs from the `thumbnailer` or from the system's shared cache (`~/.cache/thumbnails`), made by other programs.
 
+The icon of a Reef application is the `.icns` that its `Info.plist` names, inside the `Resources` folder of the bundle. The `thumbnailer` reads it with the limits of an image. An application without an `.icns` keeps the generic icon.
+
 ## Copied passwords
 
 Password managers mark what they copy with `x-kde-passwordManagerHint`. The compositor does not keep those copies, and Search also ignores any item in the history with that mark. A password copied from a program that does not use the mark is kept as plain text: clear the history in Search Preferences.

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-23 01:07-0300\n"
+"POT-Creation-Date: 2026-12-29 13:37-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -227,12 +227,12 @@ msgid "Suggestions"
 msgstr ""
 
 #: src/core/apps.cpp
-msgid "Reef application"
+msgid "macOS application"
 msgstr ""
 
 #: src/core/apps.cpp
 #, python-brace-format
-msgid "Version {version} • {path}"
+msgid "macOS application · Version {version}"
 msgstr ""
 
 #: src/core/calculator.cpp

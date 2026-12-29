@@ -253,6 +253,8 @@ void test_search_in_both_languages()
 int main()
 {
     using namespace search_test;
+    const TempDir private_cache;
+    ::setenv("XDG_CACHE_HOME", (private_cache / "cache").c_str(), 1);
     test_choice_and_fallback();
     test_follows_the_session();
     test_numbers_dates_and_plurals();

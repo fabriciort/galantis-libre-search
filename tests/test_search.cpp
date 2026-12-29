@@ -2,6 +2,7 @@
 #include "test_main.h"
 
 #include "action_service.h"
+#include "app_icon.h"
 #include "apps.h"
 #include "calculator.h"
 #include "clipboard_store.h"
@@ -23,6 +24,8 @@
 #include "sqlite.h"
 #include "text.h"
 #include "thumbs.h"
+
+#include <ui/bitmap.h>
 
 #include <algorithm>
 #include <atomic>
@@ -264,6 +267,109 @@ void test_desktop_parsing_and_engine()
     const auto empty_execution = execute_action(empty_action);
     CHECK_FALSE(empty_execution.first);
     CHECK_EQ(empty_execution.second, std::string("The action has no command."));
+}
+
+// An .icns with one 128 px PNG, as in the bundles of real applications.
+std::string sample_icns()
+{
+    using cutefish::ui::Bitmap;
+    Bitmap picture(128, 128, Bitmap::Format::Argb32Premultiplied);
+    picture.fill(0xff3366ccu);
+    const std::string png = picture.encodePng().value();
+    const auto number = [](size_t value) {
+        std::string bytes;
+        for (int shift = 24; shift >= 0; shift -= 8)
+            bytes += static_cast<char>((value >> shift) & 0xff);
+        return bytes;
+    };
+    return "icns" + number(png.size() + 16) + "ic07" + number(png.size() + 8) + png;
+}
+
+void write_bundle(const fs::path& bundle, const std::string& keys)
+{
+    fs::create_directories(bundle / "Contents" / "Resources");
+    write_text(bundle / "Contents" / "Info.plist",
+               "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict>" + keys + "</dict></plist>\n");
+}
+
+void test_reef_bundles()
+{
+    TempDir tmp;
+    const fs::path folder = tmp / "Applications";
+    write_bundle(folder / "Sample.app",
+                 "<key>CFBundleDisplayName</key><string>Sample</string>"
+                 "<key>CFBundleIdentifier</key><string>org.example.sample</string>"
+                 "<key>CFBundleShortVersionString</key><string>1.2</string>"
+                 "<key>CFBundleIconFile</key><string>App Icon</string>"
+                 "<key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>"
+                 "<key>MDItemKeywords</key><string>Terminal, Shell</string>");
+    const fs::path picture = folder / "Sample.app" / "Contents" / "Resources" / "App Icon.icns";
+    write_text(picture, sample_icns());
+    // An icon outside the bundle, and one that is not a picture.
+    write_text(folder / "outside.icns", sample_icns());
+    write_bundle(folder / "Outside.app", "<key>CFBundleIconFile</key><string>../../../outside.icns</string>");
+    write_bundle(folder / "Broken.app", "<key>CFBundleIconFile</key><string>Broken</string>");
+    write_text(folder / "Broken.app" / "Contents" / "Resources" / "Broken.icns", "not a picture");
+
+    std::vector<AppEntry> apps = discover_reef_bundles({folder});
+    CHECK_EQ(apps.size(), size_t{3});
+    std::ranges::sort(apps, {}, &AppEntry::name);
+    if (apps.size() != 3)
+        return;
+    AppEntry& sample = apps[2];
+    CHECK_EQ(sample.name, std::string("Sample"));
+    CHECK_EQ(sample.comment, std::string("macOS application · Version 1.2"));
+    CHECK_EQ(sample.icon_source, picture.string());
+    CHECK(std::ranges::find(sample.categories, "Development") != sample.categories.end());
+    CHECK(std::ranges::find(sample.keywords, "Shell") != sample.keywords.end());
+    CHECK_EQ(apps[0].comment, std::string("macOS application"));
+    CHECK(apps[1].icon_source.empty());
+
+    const fs::path icons = tmp / "app-icons";
+    AppIconCache cache(icons);
+    const auto wait = [&] {
+        for (int i = 0; i < 1000 && !cache.changed(); ++i)
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        return cache.changed();
+    };
+    cache.apply(apps);
+    CHECK_EQ(sample.icon, std::string("application-x-executable"));
+    CHECK(wait());
+    cache.apply(apps);
+    const std::string first = sample.icon;
+    CHECK(starts_with(first, icons.string()));
+    CHECK(path_exists(first));
+    // Each size has its file, and the interface takes the smallest that covers it.
+    const auto side = [&](double pixels) {
+        return cutefish::ui::Bitmap::decodeFile(app_icon_for(first, pixels)).width();
+    };
+    CHECK_EQ(side(26), 32);
+    CHECK_EQ(side(32), 32);
+    CHECK_EQ(side(33), 64);
+    CHECK_EQ(side(128), 128);
+    CHECK_EQ(side(300), 128);
+    CHECK_EQ(app_icon_for("firefox", 26), std::string("firefox"));
+    CHECK_EQ(app_icon_for("/usr/share/pixmaps/x-128.png", 26), std::string("/usr/share/pixmaps/x-128.png"));
+    CHECK_EQ(apps[0].icon, std::string("application-x-executable"));
+    CHECK_EQ(apps[1].icon, std::string("application-x-executable"));
+    // The broken one is not tried again.
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    CHECK_FALSE(cache.changed());
+    struct stat info {};
+    CHECK_EQ(::stat(icons.c_str(), &info), 0);
+    CHECK_EQ(static_cast<int>(info.st_mode & 0777), 0700);
+    CHECK_EQ(::stat(first.c_str(), &info), 0);
+    CHECK_EQ(static_cast<int>(info.st_mode & 0777), 0600);
+
+    // An update of the application brings another file, and the old one goes.
+    fs::last_write_time(picture, fs::last_write_time(picture) + std::chrono::seconds(5));
+    cache.apply(apps);
+    CHECK(wait());
+    cache.apply(apps);
+    CHECK(sample.icon != first);
+    CHECK(path_exists(sample.icon));
+    CHECK_FALSE(path_exists(first));
+    CHECK_FALSE(path_exists(app_icon_for(first, 32)));
 }
 
 void test_filter_before_limit_and_preview()
@@ -1646,9 +1752,13 @@ void test_migration_from_old_name()
 int main()
 {
     using namespace search_test;
+    // The engines of the tests keep application icons away from the real cache.
+    const TempDir private_cache;
+    const EnvGuard cache_home("XDG_CACHE_HOME", private_cache.path().string());
     test_calculator_and_conversions();
     test_indexer_and_search();
     test_desktop_parsing_and_engine();
+    test_reef_bundles();
     test_filter_before_limit_and_preview();
     test_quick_key_and_draft();
     test_action_catalog();

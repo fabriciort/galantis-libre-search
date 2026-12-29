@@ -1,6 +1,6 @@
 // The only program that reads untrusted files.
 //
-//   thumbnailer image                    < file > thumb.png
+//   thumbnailer image [side]             < file > thumb.png
 //   thumbnailer pdf <pdftoppm>           < file > thumb.png
 //   thumbnailer pixels <width> <height>  < file > pixels (see preview_pixels.h)
 //   thumbnailer text                     < file > first 4 KB
@@ -212,12 +212,12 @@ int picture_pixels(int width, int height)
     return write_all(out) ? 0 : 1;
 }
 
-int image_thumbnail()
+int image_thumbnail(int side)
 {
     std::string data;
     if (!read_all(data))
         return 1;
-    const Bitmap bitmap = Bitmap::decode(data, {kSize, kSize}, Bitmap::Scaling::Fit, true);
+    const Bitmap bitmap = Bitmap::decode(data, {side, side}, Bitmap::Scaling::Fit, true);
     if (bitmap.isNull())
         return 1;
     const auto png = bitmap.encodePng();
@@ -229,19 +229,21 @@ int image_thumbnail()
 int main(int argc, char** argv)
 {
     const std::string_view mode = argc > 1 ? argv[1] : "";
-    const bool image = mode == "image" && argc == 2;
+    const bool image = mode == "image" && (argc == 2 || argc == 3);
     const bool pdf = mode == "pdf" && argc == 3;
     const bool text = mode == "text" && argc == 2;
     const bool pixels = mode == "pixels" && argc == 4;
     const int width = pixels ? std::atoi(argv[2]) : 1;
+    const int side = image && argc == 3 ? std::atoi(argv[2]) : kSize;
     const int height = pixels ? std::atoi(argv[3]) : 1;
-    if ((!image && !pdf && !text && !pixels) || width < 1 || height < 1 || width > kMaxSide || height > kMaxSide)
+    if ((!image && !pdf && !text && !pixels) || width < 1 || height < 1 || side < 1
+        || width > kMaxSide || height > kMaxSide || side > kMaxSide)
         return 2;
     if (!limit_resources() || ::prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0 || !restrict_files(pdf)
         || !restrict_calls(pdf))
         return 3;
     if (image)
-        return image_thumbnail();
+        return image_thumbnail(side);
     if (text)
         return text_start();
     if (pixels)

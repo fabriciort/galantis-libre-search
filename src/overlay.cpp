@@ -33,6 +33,7 @@
 #include "elegant_panel.h"
 #include "overlay_panel.h"
 #include "preview_pixels.h"
+#include "core/app_icon.h"
 #include "core/filters.h"
 #include "core/i18n.h"
 #include "identity.h"
@@ -1001,7 +1002,8 @@ class Panel : public OverlayPanel {
             }
             rw.title->setVisible(true);
             if (!hasThumb || tiles) {
-                rw.icon->setIconName(r["icon"].toString());
+                const double iconSize = ftiles ? 52 : tiles ? 56 : listThumbSize;
+                rw.icon->setIconName(search_core::app_icon_for(r["icon"].toString(), iconSize * host.scale()));
                 if (rw.icon->path(1).empty())
                     rw.icon->setIconName(r["fallback"].toString("application-x-executable"));
             }
