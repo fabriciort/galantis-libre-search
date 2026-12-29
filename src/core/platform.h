@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <optional>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -22,6 +23,12 @@ std::optional<std::string> which(std::string_view name);
 // Starts a process detached from this one (stdout and stderr discarded, in
 // its own session) and does not wait for it. False when it cannot start.
 bool spawn_detached(const Argv& argv);
+// The same, with more variables ("NAME=value"), for a program to be followed
+// with wait_child().
+std::optional<pid_t> spawn_child(const Argv& argv, const std::vector<std::string>& extra);
+// The exit status of a program that ended within `limit`, negative for a
+// signal. Nullopt when it goes on, and then nobody has to wait for it.
+std::optional<int> wait_child(pid_t pid, std::chrono::milliseconds limit, const std::stop_token& stop);
 
 struct ProcessOutput {
     int status = -1; // exit status, or -signal when killed by a signal

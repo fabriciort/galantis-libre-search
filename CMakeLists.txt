@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(search VERSION 0.6.0 LANGUAGES CXX)
+project(search VERSION 0.6.1 LANGUAGES CXX)
 
 # The identity of this edition. Everything that carries a name comes from these
 # two and from the version above: code, services, menu entry and package.
@@ -68,6 +68,7 @@ target_link_libraries(search_i18n PUBLIC Cutefish::Toolkit)
 add_library(search_core STATIC
     src/core/action_service.cpp
     src/core/actions.cpp
+    src/core/appimage_launch.cpp
     src/core/apps.cpp
     src/core/calculator.cpp
     src/core/clipboard_store.cpp

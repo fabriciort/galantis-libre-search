@@ -44,6 +44,7 @@
 
 #include <fcntl.h>
 #include <sys/stat.h>
+#include <sys/xattr.h>
 #include <unistd.h>
 
 using namespace search_core;
@@ -393,6 +394,161 @@ void test_reef_bundles()
     CHECK(path_exists(sample.icon));
     CHECK_FALSE(path_exists(first));
     CHECK_FALSE(path_exists(app_icon_for(first, 32)));
+}
+
+// The permission is given once, for one file, and only to its owner.
+void test_opening_appimages()
+{
+    TempDir tmp;
+    const auto mode = [](const fs::path& path) {
+        struct stat info {};
+        return ::stat(path.c_str(), &info) == 0 ? info.st_mode & 07777 : 0;
+    };
+    const fs::path script = tmp / "Script.AppImage";
+    write_text(script, "#!/bin/sh\nexit 0\n");
+    ::chmod(script.c_str(), 0640);
+    const std::string identity = appimage_identity(script).value_or("");
+    CHECK_FALSE(identity.empty());
+    CHECK(let_owner_run(script, "another") == RunPermission::Changed);
+    CHECK_EQ(mode(script), mode_t{0640});
+    CHECK(let_owner_run(script, identity) == RunPermission::Granted);
+    CHECK_EQ(mode(script), mode_t{0740});
+    CHECK_EQ(appimage_identity(script).value_or(""), identity); // the permission is not a change
+    CHECK(let_owner_run(tmp / "missing", identity) == RunPermission::Changed);
+    fs::create_symlink(script, tmp / "link");
+    CHECK_FALSE(appimage_identity(tmp / "link").has_value());
+    CHECK(let_owner_run(tmp / "link", identity) == RunPermission::Changed);
+
+    // Only a plain name of a site is shown.
+    const auto site = [&](const std::string& address) {
+        if (::setxattr(script.c_str(), "user.xdg.origin.url", address.data(), address.size(), 0) != 0)
+            return std::string("unsupported");
+        return download_site(script);
+    };
+    CHECK_EQ(download_site(script), std::string());
+    if (site("https://Example.org/a/Script.AppImage?x=1") != "unsupported") {
+        CHECK_EQ(download_site(script), std::string("example.org"));
+        CHECK_EQ(site("https://example.org@example.net/"), std::string());
+        CHECK_EQ(site("file:///tmp/a"), std::string());
+        CHECK_EQ(site("https://" + std::string(3000, 'a')), std::string());
+    }
+
+    // An application that ends with an error right away is reported.
+    std::atomic<int> failures{0};
+    {
+        AppImageLauncher launcher([&](const std::string& name) { failures += name == "Broken" ? 1 : 100; });
+        const fs::path broken = tmp / "Broken.AppImage";
+        write_text(broken, "#!/bin/sh\nexit 3\n");
+        CHECK_FALSE(launcher.launch(broken, "Broken")); // it has no permission
+        ::chmod(broken.c_str(), 0700);
+        CHECK(launcher.launch(script, "Script"));
+        CHECK(launcher.launch(broken, "Broken"));
+        for (int i = 0; i < 500 && failures == 0; ++i)
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    CHECK_EQ(failures.load(), 1);
+
+    const fs::path folder = tmp / "Downloads";
+    fs::create_directories(folder);
+    const fs::path file = folder / "Sample.AppImage";
+    write_text(file, search_test::SampleAppImage()
+                         .file("a.desktop", "[Desktop Entry]\nType=Application\nName=Sample\nExec=a\n")
+                         .build());
+    ::chmod(file.c_str(), 0600);
+    SearchConfig config;
+    config.indexed_dirs = {folder.string()};
+    config.enable_plocate_fallback = false;
+    config.enable_reef_apps = false;
+    FileIndexStore index(config, tmp / "idx.db");
+    index.rebuild_index();
+    ClipboardStore clipboard(config, tmp / "clip.db");
+    UsageStateStore usage(tmp / "state.db");
+    SearchEngine engine(config, &index, &clipboard, &usage);
+    const auto find = [&] {
+        for (int i = 0; i < 1000; ++i) {
+            for (const SearchResult& result : engine.search("sample")) {
+                if (result.item_id == "app:appimage:" + file.string())
+                    return result;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        return SearchResult{};
+    };
+    const auto choices = [&](const SearchResult& result) {
+        std::string found;
+        const Json shown = row(result, "sample", &engine);
+        for (const Json& choice : shown["choices"].toArray())
+            found += json_string(choice, "choice") + " ";
+        return found;
+    };
+    SearchResult result = find();
+    CHECK_EQ(json_string(result.payload, "question"), std::string("new"));
+    CHECK_EQ(choices(result), std::string("open folder cancel "));
+    CHECK_FALSE(engine.activate(result).first); // nobody allowed it
+    CHECK_EQ(mode(file), mode_t{0600});
+
+    // The file that is allowed is the one that was shown.
+    const fs::path ran = tmp / "ran";
+    const auto replace = [&](const std::string& text) {
+        const fs::path fresh = tmp / "fresh";
+        write_text(fresh, text);
+        ::chmod(fresh.c_str(), 0600);
+        fs::rename(fresh, file);
+    };
+    replace("#!/bin/sh\n: > '" + ran.string() + "'\n");
+    CHECK_FALSE(engine.activate(result, false, "open").first);
+    CHECK_EQ(mode(file), mode_t{0600});
+    CHECK(usage.allowed_appimages().empty());
+
+    result = find();
+    CHECK(engine.activate(result, false, "open").first);
+    CHECK_EQ(mode(file), mode_t{0700});
+    for (int i = 0; i < 500 && !fs::exists(ran); ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    CHECK(fs::exists(ran));
+    CHECK_EQ(usage.allowed_appimages().size(), size_t{1});
+
+    // A program that does nothing, with the contents of an AppImage after it.
+    std::ifstream input("/usr/bin/true", std::ios::binary);
+    std::string program{std::istreambuf_iterator<char>(input), {}};
+    CHECK(program.size() > 64);
+    if (program.size() <= 64)
+        return;
+    program.replace(8, 3, std::string("AI\2"));
+    program += search_test::SampleAppImage()
+                   .file("a.desktop", "[Desktop Entry]\nType=Application\nName=Sample\nExec=a\n")
+                   .build()
+                   .substr(64);
+    replace(program);
+    result = find();
+    CHECK_EQ(json_string(result.payload, "question"), std::string("changed"));
+    CHECK_FALSE(engine.activate(result).first);
+    CHECK(engine.activate(result, false, "open").first);
+
+    // From now on Enter opens it, unless the preference is to ask.
+    result = find();
+    CHECK_EQ(json_string(result.payload, "question"), std::string());
+    CHECK_EQ(choices(result), std::string());
+    CHECK(engine.activate(result).first);
+    config.appimage_action = "ask";
+    engine.reload_config(config);
+    CHECK_EQ(choices(find()), std::string("open folder "));
+    config.appimage_action = "open";
+    engine.reload_config(config);
+
+    // Without the permission, changed or forgotten, it asks again.
+    ::chmod(file.c_str(), 0600);
+    CHECK_EQ(json_string(find().payload, "question"), std::string("new"));
+    CHECK_FALSE(engine.activate(result).first);
+    replace(program);
+    CHECK_EQ(json_string(find().payload, "question"), std::string("changed"));
+    CHECK_FALSE(engine.activate(result).first);
+    usage.forget_appimages();
+    engine.reload_allowed();
+    CHECK_EQ(json_string(find().payload, "question"), std::string("new"));
+
+    // A value that is not known opens, which is the default.
+    CHECK_EQ(SearchConfig().appimage_action, std::string("open"));
 }
 
 void test_appimages()
@@ -1909,6 +2065,7 @@ int main()
     test_desktop_parsing_and_engine();
     test_reef_bundles();
     test_appimages();
+    test_opening_appimages();
     test_filter_before_limit_and_preview();
     test_quick_key_and_draft();
     test_action_catalog();

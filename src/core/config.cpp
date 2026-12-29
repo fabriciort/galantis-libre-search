@@ -48,6 +48,9 @@ constexpr auto meta_schema = R"(
                 )
             )";
 
+constexpr auto appimages_schema =
+    "CREATE TABLE IF NOT EXISTS allowed_appimages (path TEXT PRIMARY KEY, identity TEXT NOT NULL)";
+
 Database open_database(const fs::path& path, double timeout)
 {
     Database database = Database::open(path.string(), timeout);
@@ -120,6 +123,7 @@ Json config_to_json(const SearchConfig& cfg)
     root.insert("web_search_url", cfg.web_search_url);
     root.insert("enable_dictionary_online", cfg.enable_dictionary_online);
     root.insert("enable_reef_apps", cfg.enable_reef_apps);
+    root.insert("appimage_action", cfg.appimage_action);
     root.insert("apps_view_mode", cfg.apps_view_mode);
     root.insert("max_results_per_category", cfg.max_results_per_category);
     return root;
@@ -197,6 +201,10 @@ void assign_field(SearchConfig& cfg, const std::string& key, const Json& value)
         set_bool(cfg.enable_dictionary_online);
     } else if (key == "enable_reef_apps") {
         set_bool(cfg.enable_reef_apps);
+    } else if (key == "appimage_action") {
+        set_string(cfg.appimage_action);
+        if (cfg.appimage_action != "open" && cfg.appimage_action != "ask")
+            cfg.appimage_action = "open";
     } else if (key == "apps_view_mode") {
         set_string(cfg.apps_view_mode);
         if (cfg.apps_view_mode != "grid" && cfg.apps_view_mode != "list")
@@ -522,6 +530,7 @@ void UsageStateStore::init_db()
     database.exec(frecency_schema);
     database.exec(search_history_schema);
     database.exec(meta_schema);
+    database.exec(appimages_schema);
 }
 
 std::map<std::string, std::string, std::less<>> UsageStateStore::quick_keys() const
@@ -679,6 +688,37 @@ void UsageStateStore::set_meta(const std::string& key, const std::string& value)
     upsert.bind(1, key);
     upsert.bind(2, value);
     upsert.step();
+}
+
+std::map<std::string, std::string, std::less<>> UsageStateStore::allowed_appimages() const
+{
+    std::map<std::string, std::string, std::less<>> allowed;
+    try {
+        Database database = open_database(m_path, 5.0);
+        Statement select = database.prepare("SELECT path, identity FROM allowed_appimages");
+        while (select.step())
+            allowed.emplace(select.column_text(0), select.column_text(1));
+    } catch (const SqliteError&) {
+        allowed.clear(); // asks again
+    }
+    return allowed;
+}
+
+void UsageStateStore::allow_appimage(const std::string& path, const std::string& identity)
+{
+    Database database = open_database(m_path, 5.0);
+    Statement upsert = database.prepare(
+        "INSERT INTO allowed_appimages(path, identity) VALUES (?, ?) "
+        "ON CONFLICT(path) DO UPDATE SET identity = excluded.identity");
+    upsert.bind(1, path);
+    upsert.bind(2, identity);
+    upsert.step();
+}
+
+void UsageStateStore::forget_appimages()
+{
+    Database database = open_database(m_path, 5.0);
+    database.exec("DELETE FROM allowed_appimages;");
 }
 
 void UsageStateStore::clear_frecency()

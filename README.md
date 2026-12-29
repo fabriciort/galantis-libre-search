@@ -17,7 +17,7 @@ Press a shortcut, type, and open apps, files, system actions and clipboard items
 ## Features
 
 - **Apps:** system, Flatpak, Snap and Reef. macOS applications installed by Reef show their own icon and version.
-- **AppImages:** the ones left in a folder appear with their name, version and icon. `Enter` shows the folder.
+- **AppImages:** the ones left in a folder appear with their name, version and icon. `Enter` opens them, after you allow each one, and `Ctrl+Enter` shows the folder.
 - **Files:** search by name and text content, with thumbnails and preview.
 - **Actions:** lock the screen, take a screenshot, empty the trash and more.
 - **Clipboard:** find and reuse what you copied.
@@ -31,6 +31,10 @@ Press a shortcut, type, and open apps, files, system actions and clipboard items
   <img src="docs/images/appimage.png" width="527" alt="Three AppImages left in a folder, with their icons and versions, in the search results">
 </p>
 
+<p align="center">
+  <img src="docs/images/appimage-open.png" width="527" alt="The question about an AppImage: allow and open it, show it in its folder, or cancel">
+</p>
+
 The index and history stay on your computer. The online dictionary and web search use the internet only when you request them, and both can be turned off. See [Security and privacy](docs/SECURITY.md).
 
 ## Requirements
@@ -42,7 +46,7 @@ Built for CutefishOS. It also runs on Debian 13 (amd64) in a Cutefish Wayland se
 Download the `.deb` from [Releases](https://github.com/fabriciort/galantis-libre-search/releases) and, in the same folder, run:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.0_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.1_amd64.deb
 ```
 
 Log out and back in, then press `Super+Space`.

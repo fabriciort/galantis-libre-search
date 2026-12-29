@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-29 15:51-0300\n"
+"POT-Creation-Date: 2026-12-29 17:38-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -345,6 +345,46 @@ msgid "Another action already uses this key"
 msgstr ""
 
 #: src/core/controller.cpp
+msgid "Open it only if you trust where it came from."
+msgstr ""
+
+#: src/core/controller.cpp
+msgid "The file changed. Open it only if you trust it."
+msgstr ""
+
+#: src/core/controller.cpp
+#, python-brace-format
+msgid "Downloaded from {site}. Open it only if you trust it."
+msgstr ""
+
+#: src/core/controller.cpp
+#, python-brace-format
+msgid "Open {name}"
+msgstr ""
+
+#: src/core/controller.cpp
+#, python-brace-format
+msgid "Allow and Open {name}"
+msgstr ""
+
+#: src/core/controller.cpp
+msgid "Show in Folder"
+msgstr ""
+
+#: src/core/controller.cpp
+#, python-brace-format
+msgid "{file}, in {folder}"
+msgstr ""
+
+#: src/core/controller.cpp src/settings.cpp
+msgid "Cancel"
+msgstr ""
+
+#: src/core/controller.cpp
+msgid "Nothing is opened or changed."
+msgstr ""
+
+#: src/core/controller.cpp
 msgid "File not available"
 msgstr ""
 
@@ -361,6 +401,11 @@ msgstr ""
 
 #: src/core/controller.cpp
 msgid "This action is not available"
+msgstr ""
+
+#: src/core/controller.cpp src/core/engine.cpp
+#, python-brace-format
+msgid "{name} could not be opened"
 msgstr ""
 
 #: src/core/controller.cpp src/core/daemon.cpp
@@ -427,8 +472,7 @@ msgid "Settings"
 msgstr ""
 
 #: src/core/engine.cpp
-#, python-brace-format
-msgid "{name} could not be opened"
+msgid "It closed as soon as it was opened. The file may be incomplete: download it again."
 msgstr ""
 
 #: src/core/engine.cpp
@@ -537,6 +581,26 @@ msgstr ""
 #: src/core/engine.cpp
 #, python-brace-format
 msgid "Opening {name}…"
+msgstr ""
+
+#: src/core/engine.cpp
+msgid "Search for it again and choose whether to open it."
+msgstr ""
+
+#: src/core/engine.cpp
+msgid "The file changed or is no longer there. Search for it again."
+msgstr ""
+
+#: src/core/engine.cpp
+msgid "The file belongs to another user. Copy it to your folder and open the copy."
+msgstr ""
+
+#: src/core/engine.cpp
+msgid "The disk where it is does not let programs run. Move it to your folder and open it there."
+msgstr ""
+
+#: src/core/engine.cpp
+msgid "The file is damaged or was made for another type of computer."
 msgstr ""
 
 #: src/core/engine.cpp
@@ -1186,10 +1250,6 @@ msgid "Section restored"
 msgstr ""
 
 #: src/settings.cpp
-msgid "Cancel"
-msgstr ""
-
-#: src/settings.cpp
 msgid "Choose Folder"
 msgstr ""
 
@@ -1372,6 +1432,49 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "applications of Reef"
+msgstr ""
+
+#: src/settings.cpp
+msgid "AppImages"
+msgstr ""
+
+#: src/settings.cpp
+msgid "What Enter does. The first time, Search always asks before opening."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Open"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Always Ask"
+msgstr ""
+
+#: src/settings.cpp
+msgid "opening of AppImages"
+msgstr ""
+
+#: src/settings.cpp
+msgid "No AppImage is allowed to open yet."
+msgstr ""
+
+#: src/settings.cpp
+#, python-brace-format
+msgid "{count} AppImage is allowed to open."
+msgid_plural "{count} AppImages are allowed to open."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/settings.cpp
+msgid "Allowed AppImages"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Ask Again"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Search will ask again before opening each AppImage"
 msgstr ""
 
 #: src/settings.cpp

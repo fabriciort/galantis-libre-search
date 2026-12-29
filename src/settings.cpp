@@ -341,8 +341,8 @@ constexpr std::array<SectionInfo, 6> kSections = {{
      "appearance style theme dark light blur tint dock transparency glass elegant modern language"},
     {"busca", trNoop("Search"), trNoop("Control the results shown and the internet features."),
      trNoop("Search section"),
-     "busca resultados categoria reef web buscador endereço endereco dicionário dicionario internet "
-     "search results category address dictionary online"},
+     "busca resultados categoria reef appimage permitir permissão permissao confiar web buscador endereço endereco dicionário dicionario internet "
+     "search results category allow permission trust address dictionary online"},
     {"arquivos", trNoop("Files & Index"), trNoop("Choose which folders are searched and follow the updates."),
      trNoop("Files & Index section"),
      "arquivos índice indice pastas incluir ignorar ocultos texto limite reindexar atualizar "
@@ -1596,6 +1596,7 @@ private:
         case 1:
             next.max_results_per_category = m_defaults.max_results_per_category;
             next.enable_reef_apps = m_defaults.enable_reef_apps;
+            next.appimage_action = m_defaults.appimage_action;
             next.enable_plocate_fallback = m_defaults.enable_plocate_fallback;
             next.enable_web_search = m_defaults.enable_web_search;
             next.web_search_url = m_defaults.web_search_url;
@@ -2067,6 +2068,40 @@ private:
             commitConfigChange(next, trNoop("applications of Reef"));
         };
 
+        auto* imgLbl = localCard->addChild<Label>(tr("AppImages"));
+        imgLbl->setFontSize(13); imgLbl->setWeight(550); imgLbl->setColor(uiInk().withAlpha(0.95));
+        auto* imgDesc = localCard->addChild<Label>(tr("What Enter does. The first time, Search always asks before opening."));
+        imgDesc->setFontSize(11.2); imgDesc->setColor(uiMuted());
+        auto* imgSeg = localCard->addChild<SegmentedControl>(std::vector<std::string>{tr("Open"), tr("Always Ask")});
+        imgSeg->setContentHeight(26);
+        imgSeg->setCurrentIndex(m_config.appimage_action == "ask" ? 1 : 0, false);
+        imgSeg->onCurrentChanged = [this](int idx) {
+            SearchConfig next = m_config;
+            next.appimage_action = idx == 1 ? "ask" : "open";
+            commitConfigChange(next, trNoop("opening of AppImages"));
+        };
+        const auto allowedText = [this] {
+            const auto count = static_cast<int64_t>(m_usageStore ? m_usageStore->allowed_appimages().size() : 0);
+            return count == 0 ? tr("No AppImage is allowed to open yet.")
+                              : format(trn("{count} AppImage is allowed to open.", "{count} AppImages are allowed to open.", count),
+                                       {{"count", format_integer(count)}});
+        };
+        auto* allowLbl = localCard->addChild<Label>(tr("Allowed AppImages"));
+        allowLbl->setFontSize(13); allowLbl->setWeight(550); allowLbl->setColor(uiInk().withAlpha(0.95));
+        auto* allowDesc = localCard->addChild<Label>(allowedText());
+        allowDesc->setFontSize(11.2); allowDesc->setColor(uiMuted());
+        auto* allowBtn = localCard->addChild<PillButton>(tr("Ask Again"), PillButton::Tone::Subtle);
+        allowBtn->setEnabled(m_usageStore && !m_usageStore->allowed_appimages().empty());
+        allowBtn->onClicked = [this, allowDesc, allowBtn, allowedText] {
+            if (m_usageStore) m_usageStore->forget_appimages();
+            if (!m_headless)
+                search_core::send_ipc_message(search_core::ui_socket_path(),
+                                            Json::object({{"op", "forget_appimages"}}), 0.6);
+            allowDesc->setText(allowedText());
+            allowBtn->setEnabled(false);
+            setStatus(tr("Search will ask again before opening each AppImage"), StatusKind::Ok);
+        };
+
         auto* auxLbl = localCard->addChild<Label>(tr("Extra system search"));
         auxLbl->setFontSize(13); auxLbl->setWeight(550); auxLbl->setColor(uiInk().withAlpha(0.95));
         auto* auxDesc = localCard->addChild<Label>(tr("Helps to find files outside the selected folders."));
@@ -2155,10 +2190,20 @@ private:
 
             reefLbl->setGeometry({16, 84, w - 90, 20}); placeDescription(reefDesc, {16, 104, w - 90, 18});
             reefSw->setGeometry({w - 58, 90, 42, 26});
-            auxLbl->setGeometry({16, 134, w - 90, 20}); const double auxRoom = placeDescription(auxDesc, {16, 154, w - 90, 18});
-            auxSw->setGeometry({w - 58, 140, 42, 26});
-            localCard->setGeometry({4, y, w, 184 + auxRoom});
-            y += 196 + auxRoom;
+            const double segW = 190;
+            imgLbl->setGeometry({16, 134, w - segW - 48, 20});
+            const double imgRoom = placeDescription(imgDesc, {16, 154, w - segW - 48, 18});
+            imgSeg->setGeometry({w - segW - 16, 140, segW, 28});
+            const double allowY = 184 + imgRoom;
+            const double allowW = std::max(110.0, allowBtn->sizeHint().width);
+            allowLbl->setGeometry({16, allowY, w - allowW - 48, 20});
+            const double allowRoom = placeDescription(allowDesc, {16, allowY + 20, w - allowW - 48, 18});
+            allowBtn->setGeometry({w - allowW - 16, allowY + 5, allowW, 28});
+            const double auxY = allowY + 50 + allowRoom;
+            auxLbl->setGeometry({16, auxY, w - 90, 20}); const double auxRoom = placeDescription(auxDesc, {16, auxY + 20, w - 90, 18});
+            auxSw->setGeometry({w - 58, auxY + 6, 42, 26});
+            localCard->setGeometry({4, y, w, auxY + 50 + auxRoom});
+            y += auxY + 62 + auxRoom;
 
             netH->setGeometry({16, 10, w - 32, 16});
             webLbl->setGeometry({16, 32, w - 90, 20}); placeDescription(webDesc, {16, 52, w - 90, 18});

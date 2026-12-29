@@ -17,7 +17,7 @@ Use o atalho, digite e abra aplicativos, arquivos, ações do sistema e itens co
 ## Recursos
 
 - **Aplicativos:** do sistema, Flatpak, Snap e Reef. Os aplicativos do macOS instalados pelo Reef mostram o próprio ícone e a versão.
-- **AppImages:** os que estão soltos em uma pasta aparecem com nome, versão e ícone. `Enter` mostra a pasta.
+- **AppImages:** os que estão soltos em uma pasta aparecem com nome, versão e ícone. `Enter` abre, depois que você permite cada um, e `Ctrl+Enter` mostra a pasta.
 - **Arquivos:** busca por nome e conteúdo de texto, com miniaturas e prévia.
 - **Ações:** bloquear a tela, capturar a tela, esvaziar a lixeira e outras.
 - **Área de transferência:** encontre e reutilize o que você copiou.
@@ -31,6 +31,10 @@ Use o atalho, digite e abra aplicativos, arquivos, ações do sistema e itens co
   <img src="docs/images/appimage.pt-BR.png" width="527" alt="Três AppImages soltos em uma pasta, com ícone e versão, nos resultados da busca">
 </p>
 
+<p align="center">
+  <img src="docs/images/appimage-open.pt-BR.png" width="527" alt="A pergunta sobre um AppImage: permitir e abrir, mostrar na pasta ou cancelar">
+</p>
+
 O índice e o histórico ficam no seu computador. O dicionário on-line e a busca na web só usam a internet quando você pede, e ambos podem ser desativados. Veja [Segurança e privacidade](docs/SECURITY.md) (em inglês).
 
 ## Requisitos
@@ -42,7 +46,7 @@ Feita para o CutefishOS. Também funciona no Debian 13 (amd64) em uma sessão Wa
 Baixe o `.deb` em [Releases](https://github.com/fabriciort/galantis-libre-search/releases) e, na mesma pasta, execute:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.0_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.1_amd64.deb
 ```
 
 Saia da sessão, entre de novo e pressione `Super+Espaço`.

@@ -639,12 +639,12 @@ public:
 
 bool ElegantPanel::browsingApps() const
 {
-    return mode == 1 && field->text().empty() && !quickMenu;
+    return mode == 1 && asking < 0 && field->text().empty() && !quickMenu;
 }
 
 bool ElegantPanel::filtered() const
 {
-    return form == Form::None && !looking && !quickMenu && !field->text().empty() && facets.size() > 1;
+    return form == Form::None && asking < 0 && !looking && !quickMenu && !field->text().empty() && facets.size() > 1;
 }
 
 bool ElegantPanel::showingMenu() const
@@ -2767,6 +2767,7 @@ void ElegantPanel::search(bool modeTransition)
     phase = suggesting ? Phase::Suggest : Phase::Idle;
     ++generation;
     debounce.stop();
+    asking = -1;
     confirming = false;
     looking = false;
     answer = false;
@@ -3255,10 +3256,61 @@ void ElegantPanel::paintAnswer(Painter& p)
     p.fillRoundedRect(box, 14*unit, LinearGradient::vertical(box, Color::rgb(0x365670), Color::rgb(0x10324f)));
 }
 
+void ElegantPanel::showRows(Json::Array rows, int select)
+{
+    results = std::move(rows);
+    looking = confirming = false;
+    selected = select;
+    hasKeyboardSelection = true;
+    hoverRow = -1;
+    first = 0;
+    scrollY = scrollTargetY = scrollVel = 0.0;
+    scrollSmooth = scrollInertial = false;
+    if (cardBlur)
+        cardBlur->invalidate();
+    preloadResultIcons();
+    refresh();
+    ensureSelectedVisible();
+}
+
+void ElegantPanel::askAbout(int index)
+{
+    heldResults = std::move(results);
+    asking = index;
+    askedAt = std::chrono::steady_clock::now();
+    showRows(heldResults[static_cast<size_t>(index)]["choices"].toArray(), 0);
+}
+
+void ElegantPanel::leaveQuestion()
+{
+    const int index = std::exchange(asking, -1);
+    showRows(std::exchange(heldResults, {}), index);
+}
+
+void ElegantPanel::answerQuestion(bool secondary)
+{
+    const int index = std::max(0, selected);
+    const std::string choice = secondary ? "folder" : results[static_cast<size_t>(index)]["choice"].toString();
+    if (choice == "cancel") {
+        leaveQuestion();
+        return;
+    }
+    // Pressing Enter or clicking twice in a hurry is not an answer.
+    if (std::chrono::steady_clock::now() - askedAt < 400ms)
+        return;
+    sendIpc({{"op", "activate"}, {"id", generation}, {"index", asking}, {"choice", choice},
+             {"identity", results[0]["identity"]}});
+    dismiss(true);
+}
+
 void ElegantPanel::activate(bool secondary)
 {
     if (pending)
         return;
+    if (asking >= 0) {
+        answerQuestion(secondary);
+        return;
+    }
     if (results.empty()) {
         if (mode == 4 && field->text().empty()) {
             dismiss(true);
@@ -3327,6 +3379,10 @@ void ElegantPanel::activate(bool secondary)
             field->setText(fPrefix);
         }
         search();
+        return;
+    }
+    if (!secondary && result["choices"].isArray() && !result["choices"].toArray().empty()) {
+        askAbout(selected);
         return;
     }
     if (!confirming && result["confirm"].toBool()) {
@@ -3481,7 +3537,7 @@ bool ElegantPanel::keyDown(const KeyEvent& e)
             }
         }
     }
-    if (ctrl && e.key == 'y') {
+    if (ctrl && e.key == 'y' && asking < 0) {
         const int peekIdx = selected >= 0 ? selected : (!results.empty() ? 0 : -1);
         if (peekIdx >= 0 && peekIdx < static_cast<int>(results.size()) && !results[peekIdx]["prefix"].isString()) {
             if (!e.repeat) {
@@ -3493,7 +3549,7 @@ bool ElegantPanel::keyDown(const KeyEvent& e)
             return true;
         }
     }
-    if (!mode && !looking && !history.empty() &&
+    if (!mode && !looking && asking < 0 && !history.empty() &&
         ((e.key == key::Up && (field->text().empty() || recalled >= 0)) ||
          (e.key == key::Down && recalled >= 0))) {
         clearFilterChip(false);
@@ -3521,7 +3577,9 @@ bool ElegantPanel::keyDown(const KeyEvent& e)
     }
     switch (e.key) {
     case key::Escape:
-        if (looking) {
+        if (asking >= 0) {
+            leaveQuestion();
+        } else if (looking) {
             looking = confirming = false;
             refresh();
         } else if (groupedGrid() && !catalog.overview()) {
@@ -3676,6 +3734,7 @@ Json::Object ElegantPanel::navigationState() const
             {"card_shape_circular",submittedCardShapeCircular},
             {"rows",static_cast<int64_t>(results.size())},
             {"note",paramNote},
+            {"asking",asking},
             {"pending",pending},
             {"in_place",inPlacePending},
             {"outgoing_visible",outgoing && outgoing->isVisible()},
@@ -4120,6 +4179,7 @@ void ElegantPanel::receive(const Json& msg)
             // Keep crisp in-place content during typing (do not restart blur handoff).
             incoming = motion::Spring(1.0);
         }
+        asking = -1;
         results = msg["rows"].toArray();
         if (msg["filters"].isArray()) {
             Json::Array nextFacets = msg["filters"].toArray();

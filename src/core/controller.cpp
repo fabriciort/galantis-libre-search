@@ -367,6 +367,46 @@ bool launch_settings()
     return spawn_detached({settings_path()});
 }
 
+namespace {
+
+// The question about an AppImage, which the interface shows in the place of the
+// results. Empty when Enter opens it right away.
+Json appimage_choices(const SearchResult& result)
+{
+    Json choices = Json(Json::Array{});
+    const std::string question = json_string(result.payload, "question");
+    if (question.empty())
+        return choices;
+    const Json& app = result.payload["app"];
+    const std::string path = json_string(app, "desktop_path");
+    const std::string name = json_string(app, "name");
+    const std::string site = json_string(result.payload, "site");
+    const auto add = [&](const char* choice, const std::string& title, const std::string& detail,
+                         const std::string& icon, const char* fallback) {
+        choices.append(Json::object({{"choice", choice}, {"title", title}, {"detail", detail},
+                                     {"icon", icon}, {"fallback", fallback},
+                                     {"identity", json_string(result.payload, "identity")}}));
+    };
+    const bool trusted = question == "choose";
+    std::string warning = tr("Open it only if you trust where it came from.");
+    if (trusted)
+        warning = json_string(app, "comment");
+    else if (question == "changed")
+        warning = tr("The file changed. Open it only if you trust it.");
+    else if (!site.empty())
+        warning = format(tr("Downloaded from {site}. Open it only if you trust it."), {{"site", site}});
+    add("open", format(trusted ? tr("Open {name}") : tr("Allow and Open {name}"), {{"name", name}}), warning,
+        json_string(app, "icon"), "application-x-executable");
+    add("folder", tr("Show in Folder"),
+        format(tr("{file}, in {folder}"), {{"file", path_name(path)}, {"folder", compact_folder_label(path)}}),
+        "folder", "folder");
+    if (!trusted)
+        add("cancel", tr("Cancel"), tr("Nothing is opened or changed."), "process-stop", "process-stop");
+    return choices;
+}
+
+} // namespace
+
 Json row(const SearchResult& result, std::string_view text, const SearchEngine* engine)
 {
     std::string suffix;
@@ -466,6 +506,8 @@ Json row(const SearchResult& result, std::string_view text, const SearchEngine* 
     } else if (result.kind == "dictionary") {
         data.insert("copy", json_string(result.payload, "definition"));
     }
+    if (result.payload.contains("identity"))
+        data.insert("choices", appimage_choices(result));
     return data;
 }
 
@@ -614,6 +656,11 @@ int run_overlay()
         }
         if (op == "clear_frecency") {
             engine.usage_store().clear_frecency();
+            return Json::object({{"ok", true}});
+        }
+        if (op == "forget_appimages") {
+            engine.usage_store().forget_appimages();
+            engine.reload_allowed();
             return Json::object({{"ok", true}});
         }
         if (op == "clear_search_history") {
@@ -832,9 +879,16 @@ int run_overlay()
                 const int64_t index = message["index"].toInt(-1);
                 if (index < 0 || static_cast<size_t>(index) >= results.size())
                     continue;
-                const bool secondary = json_truthy(message["secondary"]);
-                const auto [ok, detail] =
-                    engine.activate(results[static_cast<size_t>(index)], secondary);
+                const std::string choice = json_string(message, "choice");
+                const bool secondary = json_truthy(message["secondary"]) || choice == "folder";
+                SearchResult chosen = results[static_cast<size_t>(index)];
+                if (!choice.empty() && chosen.payload.contains("identity")) // the answer is about the file that was shown
+                    chosen.payload.insert("identity", json_string(message, "identity"));
+                const auto [ok, detail] = engine.activate(chosen, secondary, choice);
+                if (!ok && chosen.payload.contains("identity")) {
+                    notify_desktop(format(tr("{name} could not be opened"),
+                                          {{"name", json_string(chosen.payload["app"], "name")}}), detail);
+                }
                 if (ok && !secondary) {
                     engine.remember_choice(text, results[static_cast<size_t>(index)]);
                     if (engine.config().save_search_history && !text.empty() && text != "/"

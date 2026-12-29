@@ -84,6 +84,8 @@ struct SearchConfig {
     std::string web_search_url = kDefaultWebSearchUrl;
     bool enable_dictionary_online = true;
     bool enable_reef_apps = true;
+    // What Enter does with an AppImage: "open" it or "ask" every time.
+    std::string appimage_action = "open";
     // Remembered by Ctrl+L (not shown in Settings UI).
     std::string apps_view_mode = "grid";
     int max_results_per_category = 6;
@@ -129,6 +131,12 @@ public:
     void clear_search_history();
     std::string get_meta(const std::string& key, const std::string& fallback = "") const;
     void set_meta(const std::string& key, const std::string& value);
+
+    // AppImages that may be opened, by path, with the identity that each file
+    // had when the user allowed it (appimage_launch.h).
+    std::map<std::string, std::string, std::less<>> allowed_appimages() const;
+    void allow_appimage(const std::string& path, const std::string& identity);
+    void forget_appimages();
 
 private:
     fs::path m_path;

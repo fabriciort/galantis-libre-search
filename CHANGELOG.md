@@ -1,6 +1,28 @@
 # Changes
 
-## 0.6.0
+What is new in each version. The packages are in the [releases](https://github.com/fabriciort/galantis-libre-search/releases).
+
+## 0.6.1 · 2026-12-29
+
+**AppImages open from the search.**
+
+<p align="center">
+  <img src="docs/images/appimage-open.png" width="527" alt="The question about an AppImage: allow and open it, show it in its folder, or cancel">
+</p>
+
+- `Enter` on an AppImage opens it. The first time, Search asks: allow and open it, show it in its folder, or cancel. The question shows the name of the file, its folder and, when the browser wrote it down, the site it was downloaded from.
+- Allowing an AppImage gives its owner the permission to run it, if the file did not have it. A file that changes, or that loses the permission, has to be allowed again.
+- `Ctrl+Enter` shows the folder of an AppImage.
+- Preferences: a choice between opening AppImages and always asking what to do, the number of allowed AppImages, and a button to ask again for all of them.
+- When an AppImage cannot be opened, a notification says why and what to do. Without FUSE, Search asks it to unpack itself instead of mounting its contents.
+
+## [0.6.0](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.6.0) · 2026-12-29
+
+**AppImages in the search.**
+
+<p align="center">
+  <img src="docs/images/appimage.png" width="527" alt="Three AppImages left in a folder, with their icons and versions, in the search results">
+</p>
 
 - AppImages left in a folder appear as applications, with the name, version and icon that they carry, and are found by the keywords they declare. The ones that already have a shortcut are not repeated.
 - AppImages are looked for in the indexed folders, in the personal folder, in `~/Applications` and in `~/AppImages`.
@@ -8,34 +30,50 @@
 - Updating the package, or restarting the search, no longer closes the applications opened from it.
 - The package depends on `libsquashfs1`, which reads the contents of an AppImage without running it.
 
-## 0.5.4
+## [0.5.4](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.5.4) · 2026-12-29
+
+**Light and dark follow the system.**
 
 - Preferences: when the system changes between light and dark, the sidebar and the buttons change with the rest of the window. Their text no longer keeps the colour of the previous mode.
 - Elegant style: an open panel follows the change too.
 
-## 0.5.3
+## [0.5.3](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.5.3) · 2026-12-29
+
+**Icons from the theme of the system.**
 
 - The panel uses the icon theme of the system, in the light and in the dark theme, and follows a change of it. Applications whose icon is only in that theme no longer have the generic icon.
 - An application installed while the search is running has its icon as soon as it is in the results, without starting the session again.
 - A shortcut whose icon has a file extension, or is the path of a file that is gone, gets the icon with that name in the icon theme.
 - An icon that is damaged, or in a format that cannot be drawn, gives way to the generic icon instead of an empty space.
 
-## 0.5.2
+## [0.5.2](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.5.2) · 2026-12-29
+
+**macOS applications with their own icon.**
+
+<p align="center">
+  <img src="docs/images/reef.png" width="527" alt="Ghostty and Rex, two macOS applications installed by Reef, in the search results">
+</p>
 
 - Reef applications have their own icon in the results, in the field and in the grid.
 - Reef applications are described as macOS applications with their version, instead of by their folder. They appear in their category and are found by the keywords they declare.
 - Elegant style: the empty field says “Search” and no longer shows a microphone, because Search has no questions or voice input.
 
-## 0.5.1
+## [0.5.1](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.5.1) · 2026-12-24
+
+**Sharper on large screens, and preferences like the ones of the system.**
 
 - Modern style: on screens with a scale above 100%, the highlight of the selected result, the filters and the dividers have the right size and place.
 - Preferences: the window buttons follow the style chosen in the system, and so do the accent and the fonts, whichever theme is chosen.
 - Preferences: the glass is only in the sidebar, with the blur and tint of the search. The content has a solid background, like the settings of the system.
 - Preferences: the tint of the dock is read from the right place.
 
-## 0.5.0
+## [0.5.0](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.5.0) · 2026-12-23
 
-First public version.
+**First public version.**
+
+<p align="center">
+  <img src="docs/images/elegant.png" width="600" alt="App grid in the Elegant style">
+</p>
 
 - Search for apps from the system, Flatpak, Snap and Reef.
 - File search by name and by text content, with filters, thumbnails and a preview.

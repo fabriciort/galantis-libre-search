@@ -49,7 +49,11 @@ The thumbnails in the list are PNGs from the `thumbnailer` or from the system's 
 
 The icon of a Reef application is the `.icns` that its `Info.plist` names, inside the `Resources` folder of the bundle. The `thumbnailer` reads it with the limits of an image. An application without an `.icns` keeps the generic icon.
 
-An AppImage is a file with the extension `.AppImage` and the mark of the format, in an indexed folder, in the personal folder, in `~/Applications` or in `~/AppImages`. Search never runs it: the `thumbnailer` reads the shortcut and the icon from the squashfs inside it, with `libsquashfs`, and follows links only inside that image. The name, the description, the categories and the keywords come from the shortcut. Its command and its file types are ignored. Only type 2 has its contents read; type 1 appears with the name of the file.
+An AppImage is a file with the extension `.AppImage` and the mark of the format, in an indexed folder, in the personal folder, in `~/Applications` or in `~/AppImages`. Finding it never runs it: the `thumbnailer` reads the shortcut and the icon from the squashfs inside it, with `libsquashfs`, and follows links only inside that image. The name, the description, the categories and the keywords come from the shortcut. Its command and its file types are ignored. Only type 2 has its contents read; type 1 appears with the name of the file.
+
+An AppImage runs only after the user allows it in the panel, even when the file already has the permission to run. The answer is kept in `state.db` with the path and the identity of the file: device, inode, size and time of the change. The contents are not compared. A file with another identity, or without the permission to run, is asked about again.
+
+Right before opening, the identity is checked again on a descriptor that does not follow links. If the file cannot run yet, only the permission of its owner is added, on that same descriptor. A disk mounted with `noexec` is respected. The AppImage then runs like any other application, with the access of the user: Search does not isolate it.
 
 The icons of the other applications come from the icon theme, or from the path that the shortcut gives, and the toolkit draws them. The interface reads the first 64 bytes before, to know whether the format can be drawn.
 

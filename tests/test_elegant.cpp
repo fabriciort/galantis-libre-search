@@ -1606,6 +1606,97 @@ void test_filter_chip_and_history_recall()
     CHECK_EQ(child.wait(), 0);
 }
 
+// The question takes the place of the results, in both styles.
+void test_question_about_an_appimage()
+{
+    const auto program = ::getenv("GALANTIS_SEARCH_OVERLAY");
+    const std::string bin = program ? program : "build/overlay";
+    const Json choices = Json::Array{
+        obj({{"choice", "open"}, {"title", "Allow and Open Sample"}, {"detail", "Only if you trust it"},
+             {"identity", "1:2:3"}}),
+        obj({{"choice", "folder"}, {"title", "Show in Folder"}}),
+        obj({{"choice", "cancel"}, {"title", "Cancel"}})};
+    const Json rows = Json::Array{
+        obj({{"title", "Other"}, {"choices", Json(Json::Array{})}}),
+        obj({{"title", "Sample"}, {"path", "/tmp/Sample.AppImage"}, {"choices", choices}})};
+    constexpr int down = 0xff54, enter = 0xff0d, escape = 0xff1b;
+    for (const std::string style : {"golden-gate", "classic"}) {
+        OverlayChild child(bin, {"--style", style, "--scale", "1"});
+        const auto key = [&](int code) { child.send(obj({{"op", "key"}, {"key", code}})); };
+        // Opens the panel with the second result selected.
+        const auto start = [&] {
+            child.send(obj({{"op", "show"}, {"mode", 0}, {"text", "sample"}, {"visual_style", style}}));
+            Json query = child.mustRead();
+            while (json_string(query, "op") != "query")
+                query = child.mustRead();
+            child.send(obj({{"op", "results"}, {"id", query["id"]}, {"rows", rows}}));
+            if (style == "golden-gate")
+                key(down); // nothing is selected there at first
+            key(down);
+            return query["id"];
+        };
+        const auto answer = [&] {
+            Json message = child.mustRead();
+            while (json_string(message, "op") != "activate")
+                message = child.mustRead();
+            return message;
+        };
+        const auto wait = [] { std::this_thread::sleep_for(std::chrono::milliseconds(450)); };
+
+        // A second Enter in a hurry does not answer. The answer is about the
+        // result that was asked about, not about the row of the question.
+        Json id = start();
+        key(enter);
+        key(enter);
+        wait();
+        key(down);
+        key(enter);
+        Json sent = answer();
+        CHECK_EQ(json_string(sent, "choice"), std::string("folder"));
+        CHECK_EQ(sent["index"].toInt(), int64_t{1});
+        CHECK_EQ(sent["id"].toInt(), id.toInt());
+
+        // Esc and "Cancel" go back to the same result.
+        start();
+        key(enter);
+        key(escape);
+        key(enter);
+        wait();
+        key(down);
+        key(down);
+        key(enter);
+        key(enter);
+        wait();
+        key(enter);
+        sent = answer();
+        CHECK_EQ(json_string(sent, "choice"), std::string("open"));
+        CHECK_EQ(json_string(sent, "identity"), std::string("1:2:3"));
+        CHECK_EQ(sent["index"].toInt(), int64_t{1});
+
+        // Ctrl+Enter shows the folder without asking.
+        start();
+        child.send(obj({{"op", "key"}, {"key", enter}, {"mods", 2}}));
+        sent = answer();
+        CHECK(json_truthy(sent["secondary"]));
+        CHECK_EQ(json_string(sent, "choice"), std::string());
+
+        // A new search leaves the question.
+        start();
+        key(enter);
+        child.send(obj({{"op", "key"}, {"key", 's'}, {"text", "s"}}));
+        Json query = child.mustRead();
+        while (json_string(query, "op") != "query")
+            query = child.mustRead();
+        child.send(obj({{"op", "results"}, {"id", query["id"]}, {"rows", Json::Array{obj({{"title", "Other"}})}}}));
+        key(enter);
+        sent = answer();
+        CHECK_EQ(json_string(sent, "choice"), std::string());
+        CHECK_EQ(sent["index"].toInt(), int64_t{0});
+        child.closeInput();
+        CHECK_EQ(child.wait(), 0);
+    }
+}
+
 void test_capsule_radii()
 {
     TempDir root;
@@ -1787,5 +1878,6 @@ int main()
     test_transitions_and_centering();
     test_keyboard_protocol_parity();
     test_filter_chip_and_history_recall();
+    test_question_about_an_appimage();
     return report("test_elegant");
 }

@@ -250,6 +250,30 @@ bool spawn_detached(const Argv& argv)
     return pid.has_value();
 }
 
+std::optional<pid_t> spawn_child(const Argv& argv, const std::vector<std::string>& extra)
+{
+    std::vector<std::string> variables = child_environment();
+    variables.insert(variables.end(), extra.begin(), extra.end());
+    std::vector<char*> pointers;
+    for (std::string& entry : variables)
+        pointers.push_back(entry.data());
+    pointers.push_back(nullptr);
+    return start(argv, -1, -1, -1, pointers.data());
+}
+
+std::optional<int> wait_child(pid_t pid, std::chrono::milliseconds limit, const std::stop_token& stop)
+{
+    const auto deadline = std::chrono::steady_clock::now() + limit;
+    while (!stop.stop_requested() && !timed_out(deadline)) {
+        int status = 0;
+        if (waitpid(pid, &status, WNOHANG) == pid)
+            return WIFEXITED(status) ? WEXITSTATUS(status) : -WTERMSIG(status);
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    detached_children().add(pid);
+    return std::nullopt;
+}
+
 std::optional<ProcessOutput> run_capture(const Argv& argv, std::chrono::milliseconds timeout, std::string_view input,
                                          size_t max_output)
 {

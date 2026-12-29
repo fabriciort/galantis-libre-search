@@ -75,7 +75,7 @@ Known limits with Chinese, Japanese and Korean:
 | `~/.config/galantis-libre-search/config.json` | preferences |
 | `~/.config/galantis-libre-search/actions.json` | custom actions, kept for `galantis-libre-actions` |
 | `~/.local/share/galantis-libre-search/index.db` | file index |
-| `~/.local/share/galantis-libre-search/state.db` | usage, search history and quick keys |
+| `~/.local/share/galantis-libre-search/state.db` | usage, search history, quick keys and allowed AppImages |
 | `~/.local/share/galantis-libre-search/clipboard.db` | copied items, only when there is no system history |
 | `~/.cache/galantis-libre-search/thumbs` | thumbnails |
 | `~/.cache/galantis-libre-search/app-icons` | icons of Reef applications and AppImages, in 32, 64 and 128 px, and the shortcut inside each AppImage |
@@ -99,6 +99,7 @@ Known limits with Chinese, Japanese and Korean:
 | `max_content_file_kb` | `256` | from 16 to 4096 |
 | `max_indexed_files` | `120000` | from 1,000 to 500,000 |
 | `enable_plocate_fallback`, `enable_reef_apps` | `true` | extra sources |
+| `appimage_action` | `open` | what `Enter` does with an allowed AppImage: `open` or `ask` |
 | `enable_clipboard_history`, `max_clipboard_items` | `true`, `200` | clipboard, from 20 to 1,000 |
 | `enable_web_search`, `web_search_url` | `true`, DuckDuckGo | the URL must contain `{query}` |
 | `enable_dictionary_online` | `true` | online dictionary |
