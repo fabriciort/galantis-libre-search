@@ -45,7 +45,7 @@ The `texts` test fails when a text is missing from the template, has no Portugue
 An installed copy learns about a version from three things in its release: `update.json`, its signature `update.json.sig` and the pictures it uses.
 
 1. Write the version in `CHANGELOG.md` and in `updates/X.Y.Z.json`, with its pictures in `updates/X.Y.Z/`.
-2. Push the tag `vX.Y.Z`. The workflow builds the package, makes `update.json` and leaves everything in a draft.
+2. Push the tag `vX.Y.Z`. The workflow builds the package, makes `update.json` and `install.sh`, and leaves everything in a draft.
 3. Download the draft to an empty folder, check it, sign it and send the signature.
 4. Publish the draft. The installed copies find it in their next check.
 
@@ -56,7 +56,7 @@ build/make_update --check release
 gh release upload vX.Y.Z release/update.json.sig
 ```
 
-`make_update --check` uses the public key of the build, so it says whether the installed copies will accept the release. A release without the signature is not offered to anyone.
+`make_update --check` uses the public key of the build, so it says whether the installed copies will accept the release. A release without the signature is not offered to anyone, and `install.sh` refuses it.
 
 ### The news
 

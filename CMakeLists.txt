@@ -240,6 +240,11 @@ foreach(size 16 22 24 32 48 64 96 128 256 512)
         ${package_tree}/usr/share/icons/hicolor/${size}x${size}/apps/${GALANTIS_SEARCH_PACKAGE}.png COPYONLY)
 endforeach()
 
+# The script of the releases that downloads the package, checks it and installs it.
+if(GALANTIS_SEARCH_UPDATE_KEY)
+    configure_file(packaging/install.sh.in ${CMAKE_CURRENT_BINARY_DIR}/install.sh @ONLY)
+endif()
+
 # The desktop files are translated during the build, and named after that.
 set(package_desktop_files "")
 foreach(pair
@@ -286,6 +291,11 @@ if(CUTEFISH_XGETTEXT AND CUTEFISH_MSGMERGE AND GALANTIS_SEARCH_MSGCMP)
         -DDESKTOP_FILES=packaging/desktop/search.desktop,packaging/desktop/autostart.desktop
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/check_texts.cmake)
     set_tests_properties(texts PROPERTIES ENVIRONMENT "LC_ALL=C.UTF-8")
+endif()
+
+if(GALANTIS_SEARCH_UPDATE_KEY)
+    add_test(NAME install COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_install.sh
+        ${CMAKE_CURRENT_BINARY_DIR}/install.sh)
 endif()
 
 # Debian packager.

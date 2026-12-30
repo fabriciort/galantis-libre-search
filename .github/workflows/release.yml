@@ -40,6 +40,7 @@ jobs:
           version=${GITHUB_REF_NAME#v}
           ./build/make_update --package out/*.deb --news "updates/$version.json" --output-dir out
           cd out
+          cp ../build/install.sh .
           for package in *.deb; do sha256sum "$package" > "$package.sha256"; done
           cat ./*.sha256
           sed -n 's/^GALANTIS_SEARCH_PRODUCT:STRING=//p' ../build/CMakeCache.txt > product

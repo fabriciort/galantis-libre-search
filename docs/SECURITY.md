@@ -19,6 +19,24 @@ A new version comes from the releases on GitHub, but it is the signature that sa
 
 It does not accept an address, a package name or options. A program of the same user can only make it install a newer version signed by the project, which is what the timer does.
 
+## Installation script
+
+`install.sh` is a file of each release, made from `packaging/install.sh.in`. It is the only shell script that a person runs, and it does by hand what the updates do:
+
+- **Signature:** it has the public key of the project and checks `update.json` with `openssl` before reading it. The package must have the size, the SHA-256, the name and the version written there. A version older than the script is refused.
+- **As the user:** the downloads, the checks and the simulation of `apt`, in a private folder that is removed at the end. It uses only the programs of the system folders, and only HTTPS.
+- **As root:** one step, after the confirmation, with `sudo` or `pkexec`. It copies the package to a folder in `/run` that only root can change, checks the hash again there and calls `apt-get install`. The password is asked by `sudo` or by polkit; the script does not see it.
+- **Limits:** it does not add repositories and does not remove programs, except the previous names of Search. When one of these is needed, it stops and explains.
+- **Interrupted download:** the script only begins in its last line, so a part of it does nothing. `Ctrl+C` stops it until `apt` starts.
+
+The script itself is not signed: who runs it trusts GitHub and HTTPS for that first file. To read it before:
+
+```bash
+curl -fsSLO https://github.com/fabriciort/galantis-libre-search/releases/latest/download/install.sh
+less install.sh
+bash install.sh
+```
+
 ## What stays on the computer
 
 Index, history, usage and quick keys stay in the user's folders only. Nothing is sent, with three exceptions that you can turn off in the preferences:

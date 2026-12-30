@@ -208,10 +208,11 @@ ctest --test-dir build --output-on-failure
 | `search` | calculation, configuration, index, ranking, filters, IPC, actions with a fake service, migration |
 | `native` | clipboard, `inotify`, overlay protocol |
 | `update` | signature and limits of a release, checks, state, installation and the way back, with a fake network and a fake `apt` |
+| `install` | the installation script: options, languages, changed or older releases, refusals, failures of `apt` and a script that was cut, with a fake network, `apt` and `sudo` |
 | `update_window` | pages, answers and installation in the window of the news |
 | `elegant` | springs, geometry and navigation of the Elegant style; input method in both styles |
 
-`native` and `elegant` open the overlay without a screen; its path comes from `GALANTIS_SEARCH_OVERLAY`. `packaging/` holds the templates of the package.
+`native` and `elegant` open the overlay without a screen; its path comes from `GALANTIS_SEARCH_OVERLAY`. `packaging/` holds the templates of the package and `install.sh.in`, the script of the releases that installs it ([what it does](SECURITY.md#installation-script)).
 
 ## Performance
 

@@ -7,6 +7,11 @@ What is new in each version. The packages are in the [releases](https://github.c
 **A quiet search.**
 
 - The search makes no sound when it opens, changes and closes, as before 0.6.6. The window that asks about an AppImage keeps its own, which can be turned off in Preferences, Search.
+- It can be installed with one command. The script downloads the latest version, confirms its signature, shows what will change and asks before installing.
+
+<p align="center">
+  <img src="docs/images/install.webp" width="620" alt="The installation in a terminal: the logo of Galantis Libre Search, what the script does, each check done and the first steps after installing">
+</p>
 
 ## [0.6.6](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.6.6) · 2026-12-30
 
