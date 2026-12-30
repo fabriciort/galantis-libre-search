@@ -10,10 +10,10 @@ shortcut / command line ──IPC──> galantis-libre-search (resident) ──
 | Component | Responsibility | Code |
 |---|---|---|
 | `galantis-libre-search` | command line and resident process: search, ranking, activation | `controller`, `engine` |
-| `overlay` | draws the pill, the cards and the preview; searches nothing | `src/overlay.cpp`, `src/elegant_panel.cpp`, `src/glass.cpp` |
+| `overlay` | draws the pill, the cards and the preview; searches nothing | `src/overlay.cpp`, `src/elegant_panel.cpp`, `src/placer.cpp`, `src/placement.h`, `src/glass.cpp` |
 | `permission` | the window that asks whether an AppImage may open, gives the permission and opens it | `src/permission.cpp`, `src/permission_view.h`, `appimage_launch` |
-| `chime` | the sound of that window, through PipeWire; with `--wake`, only silence that keeps the device awake | `src/chime.cpp`, `src/chime.h` |
-| `settings` | the Search Preferences window | `src/settings.cpp`, `src/settings_view.h`, `src/search_preview.h`, `src/glass.cpp` |
+| `chime` | the sounds, through PipeWire: the one of that window and, with `--panel`, those of the search; with `--wake`, only silence that keeps the device awake | `src/chime.cpp`, `src/chime.h`, `src/cues.h` |
+| `settings` | the Search Preferences window | `src/settings.cpp`, `src/settings_view.h`, `src/search_preview.h`, `src/position_picker.h`, `src/glass.cpp` |
 | `update` | looks for a new version, downloads it and starts its installation; a `systemd --user` timer runs it ([steps](#updates)) | `main_update`, `update`, `release` |
 | `update-install` | the only program that runs as root: checks and installs a downloaded version ([limits](SECURITY.md#updates)) | `main_update_install`, `update_install` |
 | `update-window` | the window that presents a new version | `src/update_window.cpp`, `src/update_view.h` |
@@ -29,6 +29,8 @@ The product name and the package identifier are the CMake options `GALANTIS_SEAR
 ## Communication
 
 - One JSON message per line. The resident talks to the overlay through standard input and output.
+- The overlay tells the resident where the search was left (`place`), and the resident saves it when `position_remember` is on.
+- The overlay asks the session (`org.cutefish.WindowDebug1`) where its own window is and moves it there ([movement](VISUAL.md#position)).
 - The sockets are in `$XDG_RUNTIME_DIR`: `galantis-libre-search-ui.sock`, `galantis-libre-search-daemon.sock` and `galantis-libre-search-settings.sock`.
 - The resident accepts `op`: `show`, `toggle`, `close`, `reset`, `idle`, `reload_config`, `reload_quick_keys`, `clear_history`, `prune_clipboard`.
 - The daemon accepts `cmd`: `ping`, `status`, `reindex`, `reload_config`, `thumb`, `prune_clipboard`, `clear_clipboard`, `vacuum`.
@@ -113,6 +115,11 @@ Known limits with Chinese, Japanese and Korean:
 | `glass_tint` | `35` | tint of the glass, from 0 (most transparent) to 100 (solid) |
 | `follow_dock_tint` | `false` | uses the tint of the dock instead of `glass_tint` |
 | `apps_view_mode` | `grid` | `grid` or `list`; changes with `Ctrl+L` |
+| `position_x`, `position_y` | `0.5`, `0.275` | where the bar is, as a part of the way it can go in the work area: 0 is the left or the top, 1 the right or the bottom |
+| `position_screen` | empty | name of the screen; empty is the main one |
+| `position_mode` | `grid` | `grid` takes the bar to the closest point when it is moved; `free` leaves it where it is dropped |
+| `position_remember` | `true` | keeps the place where the search was left |
+| `morph_sounds` | `true` | sounds of the search when it expands, collapses or changes |
 | `max_results_per_category` | `6` | from 3 to 20 |
 | `indexed_dirs` | the user's folders | empty uses the folders in `user-dirs.dirs` |
 | `excluded_dirs`, `excluded_paths`, `excluded_extensions` | lists | a list replaces the whole default |

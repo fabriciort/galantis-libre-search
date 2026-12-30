@@ -1,0 +1,90 @@
+{
+  "version": "0.6.6",
+  "published": "2026-12-30",
+  "news": {
+    "en_US": {
+      "title": "The search where you want it",
+      "notes": [
+        {
+          "kind": "new",
+          "title": "It stays where you leave it",
+          "text": "Drag the search to where you like it, and it opens there the next time. The points of the screen appear while you hold it, the closest one pulls it, and it glides into place.",
+          "picture": "position.webp"
+        },
+        {
+          "kind": "new",
+          "title": "Place it your way",
+          "text": "In the preferences, under Appearance, choose the magnetic grid or the free mode, drag the bar on a picture of the screen, and go back to the default place with one button.",
+          "picture": "preferences.webp"
+        },
+        {
+          "kind": "new",
+          "title": "Sounds for the movement",
+          "text": "The search has short sounds when it expands, collapses and changes. They can be turned off in the preferences, under Appearance."
+        },
+        {
+          "kind": "better",
+          "title": "A little lower",
+          "text": "The search opens closer to where your eyes are, at about a quarter of the height of the screen."
+        },
+        {
+          "kind": "better",
+          "title": "Room for the results",
+          "text": "Near the bottom of the screen, the search moves up just enough to show the results, and goes back when it closes."
+        },
+        {
+          "kind": "better",
+          "title": "A new sound for the AppImages",
+          "text": "The window that asks about an AppImage has a new sound."
+        },
+        {
+          "kind": "fixed",
+          "title": "The colors of your wallpaper",
+          "text": "The wave of light had the colors of the original wallpaper of the system. Now it has those of yours, and follows it when it changes."
+        }
+      ]
+    },
+    "pt_BR": {
+      "title": "A busca onde você quiser",
+      "notes": [
+        {
+          "kind": "new",
+          "title": "Ela fica onde você deixar",
+          "text": "Arraste a busca para onde preferir, e ela abre ali da próxima vez. Os pontos da tela aparecem enquanto você a segura, o mais próximo a atrai, e ela desliza até o lugar.",
+          "picture": "position.pt-BR.webp"
+        },
+        {
+          "kind": "new",
+          "title": "Do seu jeito",
+          "text": "Nas preferências, em Aparência, escolha a grade magnética ou o modo livre, arraste a barra em uma imagem da tela e volte à posição padrão com um botão.",
+          "picture": "preferences.pt-BR.webp"
+        },
+        {
+          "kind": "new",
+          "title": "Sons para o movimento",
+          "text": "A busca tem sons curtos quando expande, recolhe e muda. Eles podem ser desligados nas preferências, em Aparência."
+        },
+        {
+          "kind": "better",
+          "title": "Um pouco mais abaixo",
+          "text": "A busca abre mais perto de onde você olha, a cerca de um quarto da altura da tela."
+        },
+        {
+          "kind": "better",
+          "title": "Espaço para os resultados",
+          "text": "Perto do fim da tela, a busca sobe só o necessário para mostrar os resultados, e volta quando fecha."
+        },
+        {
+          "kind": "better",
+          "title": "Um som novo para os AppImages",
+          "text": "A janela que pergunta sobre um AppImage tem um som novo."
+        },
+        {
+          "kind": "fixed",
+          "title": "As cores do seu papel de parede",
+          "text": "A onda de luz tinha as cores do papel de parede original do sistema. Agora tem as do seu, e o acompanha quando ele muda."
+        }
+      ]
+    }
+  }
+}

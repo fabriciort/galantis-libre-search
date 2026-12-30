@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-30 02:20-0300\n"
+"POT-Creation-Date: 2026-12-30 04:34-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1417,6 +1417,18 @@ msgid "tint of the dock"
 msgstr ""
 
 #: src/settings.cpp
+msgid "Sounds of the search"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Heard when it expands, collapses or changes."
+msgstr ""
+
+#: src/settings.cpp
+msgid "sounds of the search"
+msgstr ""
+
+#: src/settings.cpp
 msgid "Language"
 msgstr ""
 
@@ -1426,6 +1438,62 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "default language"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Position"
+msgstr ""
+
+#: src/settings.cpp
+msgid "position of the search"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Where the search opens"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Drag the bar in the picture, or the search itself on the screen."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Reset Position"
+msgstr ""
+
+#: src/settings.cpp
+msgid "default position"
+msgstr ""
+
+#: src/settings.cpp
+msgid "When you move it"
+msgstr ""
+
+#: src/settings.cpp
+msgid "The magnetic grid takes the search to balanced places on the screen. Free leaves it exactly where you drop it."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Magnetic Grid"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Free"
+msgstr ""
+
+#: src/settings.cpp
+msgid "way of moving the search"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Remember where I leave it"
+msgstr ""
+
+#: src/settings.cpp
+msgid "When off, moving the search only lasts until it closes."
+msgstr ""
+
+#: src/settings.cpp
+msgid "memory of the position"
 msgstr ""
 
 #: src/settings.cpp

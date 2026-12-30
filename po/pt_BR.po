@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-30 02:20-0300\n"
+"POT-Creation-Date: 2026-12-30 04:34-0300\n"
 "PO-Revision-Date: 2026-12-22 22:28-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1424,6 +1424,18 @@ msgid "tint of the dock"
 msgstr "tingimento da dock"
 
 #: src/settings.cpp
+msgid "Sounds of the search"
+msgstr "Sons da busca"
+
+#: src/settings.cpp
+msgid "Heard when it expands, collapses or changes."
+msgstr "Tocam quando ela expande, recolhe ou muda."
+
+#: src/settings.cpp
+msgid "sounds of the search"
+msgstr "sons da busca"
+
+#: src/settings.cpp
 msgid "Language"
 msgstr "Idioma"
 
@@ -1434,6 +1446,62 @@ msgstr "idioma"
 #: src/settings.cpp
 msgid "default language"
 msgstr "idioma padrão"
+
+#: src/settings.cpp
+msgid "Position"
+msgstr "Posição"
+
+#: src/settings.cpp
+msgid "position of the search"
+msgstr "posição da busca"
+
+#: src/settings.cpp
+msgid "Where the search opens"
+msgstr "Onde a busca abre"
+
+#: src/settings.cpp
+msgid "Drag the bar in the picture, or the search itself on the screen."
+msgstr "Arraste a barra na imagem, ou a própria busca na tela."
+
+#: src/settings.cpp
+msgid "Reset Position"
+msgstr "Redefinir posição"
+
+#: src/settings.cpp
+msgid "default position"
+msgstr "posição padrão"
+
+#: src/settings.cpp
+msgid "When you move it"
+msgstr "Ao mover"
+
+#: src/settings.cpp
+msgid "The magnetic grid takes the search to balanced places on the screen. Free leaves it exactly where you drop it."
+msgstr "A grade magnética leva a busca a lugares equilibrados na tela. O modo livre deixa exatamente onde você soltar."
+
+#: src/settings.cpp
+msgid "Magnetic Grid"
+msgstr "Grade magnética"
+
+#: src/settings.cpp
+msgid "Free"
+msgstr "Livre"
+
+#: src/settings.cpp
+msgid "way of moving the search"
+msgstr "modo de mover a busca"
+
+#: src/settings.cpp
+msgid "Remember where I leave it"
+msgstr "Lembrar onde eu deixar"
+
+#: src/settings.cpp
+msgid "When off, moving the search only lasts until it closes."
+msgstr "Quando desligado, a mudança só vale até a busca fechar."
+
+#: src/settings.cpp
+msgid "memory of the position"
+msgstr "memória da posição"
 
 #: src/settings.cpp
 msgid "Results per category"

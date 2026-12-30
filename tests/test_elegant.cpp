@@ -12,6 +12,8 @@
 #include "icon_file.h"
 #include "system_theme.h"
 #include "flow_grid.h"
+#include "placement.h"
+#include "window_service.h"
 
 #include "config.h"
 #include "identity.h"
@@ -42,6 +44,9 @@ extern char** environ;
 
 using namespace search_core;
 using cutefish::ui::Image;
+using cutefish::ui::PointF;
+using cutefish::ui::RectF;
+using cutefish::ui::SizeF;
 namespace fs = std::filesystem;
 
 namespace {
@@ -700,7 +705,8 @@ void test_geometry_gap_gradient_and_glow()
     const double basePillX = frame["pill_x"].toDouble();
     const double basePillY = frame["pill_y"].toDouble();
     CHECK(std::abs(basePillX - (1810.2857142857142 - 384.0) * 0.5) <= 1.0);
-    CHECK(std::abs(basePillY - 0.14 * 1440.0) <= 1.0);
+    const auto way = placement::way({0, 0, 1810.2857142857142, 1440}, {384, 64});
+    CHECK(std::abs(basePillY - placement::point_of({}, way).y) <= 1.0);
 
     // At +67 ms there must be no opening bar/droplet beneath the pill.
     const std::string dropMidPath = (root / "drop_mid.png").string();
@@ -942,8 +948,13 @@ void test_geometry_gap_gradient_and_glow()
     }
     child.send(obj({{"op","glass"}, {"available",false}}));
     // Drag moves pill during open session, close runs M2 reverse droplet shrink
-    // (~167 ms) and forgets drag so reopen re-centers at 14% top.
+    // (~167 ms), and the next opening is where the drag left it.
+    child.send(obj({{"op", "reload_config"}, {"position_mode", "free"}}));
     child.send(obj({{"op", "drag"}, {"x", 420.0}, {"y", 310.0}}));
+    const Json placed = child.mustRead();
+    CHECK_EQ(placed["op"].toString(), std::string("place"));
+    CHECK(std::abs(placement::point_of({placed["x"].toDouble(), placed["y"].toDouble()}, way).x - 420) <= 1.0);
+    CHECK(std::abs(placement::point_of({placed["x"].toDouble(), placed["y"].toDouble()}, way).y - 310) <= 1.0);
     child.send(obj({{"op", "frame"}, {"time", int64_t{3660000000}}, {"path", (root / "drag.png").string()}}));
     const Json dragged = child.mustRead();
     CHECK(std::abs(dragged["pill_x"].toDouble() - 420.0) <= 1.0);
@@ -960,8 +971,8 @@ void test_geometry_gap_gradient_and_glow()
     child.send(obj({{"op", "show"}, {"mode", 0}, {"text", ""}}));
     child.send(obj({{"op", "frame"}, {"time", int64_t{4120000000}}, {"path", (root / "reopen.png").string()}}));
     const Json reopened = child.mustRead();
-    CHECK(std::abs(reopened["pill_x"].toDouble() - basePillX) <= 1.0);
-    CHECK(std::abs(reopened["pill_y"].toDouble() - basePillY) <= 1.0);
+    CHECK(std::abs(reopened["pill_x"].toDouble() - 420.0) <= 1.0);
+    CHECK(std::abs(reopened["pill_y"].toDouble() - 310.0) <= 1.0);
 
     child.closeInput();
     CHECK_EQ(child.wait(), 0);
@@ -1734,11 +1745,145 @@ void test_capsule_radii()
     CHECK_EQ(child.wait(), 0);
 }
 
+// Where the bar goes, in numbers.
+void test_placement()
+{
+    using namespace placement;
+    const RectF area{0, 32, 1920, 956};
+    const SizeF bar = bar_size(false, {1920, 1080});
+    const RectF free = way(area, bar);
+    CHECK(std::abs(point_of({}, free).x + bar.width / 2 - 960) <= 1);
+    CHECK(std::abs(point_of({}, free).y / 1080 - 0.26) < 0.005);
+    CHECK(point_of({0, 0}, free) == PointF(12, 44));
+    CHECK(point_of({1, 1}, free).x + bar.width <= 1908.5);
+    CHECK(point_of({1, 1}, free).y + bar.height <= 976.5);
+    CHECK(point_of({-3, 7}, free) == point_of({0, 1}, free));
+    // There and back, and the edges for what is outside.
+    for (const double part : {0.0, 0.31, 0.77, 1.0}) {
+        const Spot back = spot_of(point_of({part, 1 - part}, free), free);
+        CHECK(std::abs(back.x - part) < 0.001 && std::abs(back.y - 1 + part) < 0.001);
+    }
+    CHECK((spot_of({-500, 5000}, free) == Spot{0, 1}));
+    CHECK((spot_of({5, 5}, way({0, 0, 100, 50}, {400, 60})) == Spot{0.5, 0.5})); // no room
+    // The grid is the same from every side.
+    for (size_t i = 0; i < 5; ++i) {
+        CHECK(std::abs(kColumns[i] + kColumns[4 - i] - 1) < 1e-9);
+        CHECK(std::abs(kRows[i] + kRows[4 - i] - 1) < 1e-9);
+    }
+    CHECK((nearest(point_of({0.27, 0.49}, free), free) == Spot{0.25, 0.5}));
+    CHECK((nearest({9000, -9000}, free) == Spot{1, 0}));
+    CHECK((step({}, 1, 0) == Spot{0.75, Spot{}.y}));
+    CHECK((step({1, 1}, 1, 1) == Spot{1, 1}));
+    CHECK((step({0.3, 0.6}, -1, -1) == Spot{0, Spot{}.y}));
+    // The magnet grows with no step, and holds at the point.
+    CHECK_EQ(pull(0, 100), 1.0);
+    CHECK_EQ(pull(100, 100), 0.0);
+    CHECK_EQ(pull(900, 100), 0.0);
+    for (double at = 0; at < 100; ++at)
+        CHECK(pull(at, 100) >= pull(at + 1, 100) && pull(at, 100) - pull(at + 1, 100) < 0.02);
+    // Room for what opens.
+    CHECK(room({100, 100, 400, 300}, area) == PointF(0, 0));
+    CHECK(room({1700, 900, 400, 300}, area) == PointF(-180, -212));
+    CHECK(room({-30, 0, 400, 300}, area) == PointF(30, 32));
+    CHECK(room({0, 100, 400, 3000}, area) == PointF(0, -68)); // the top stays
+}
+
+// Only our window is read from the answer of the session, whatever it says.
+void test_window_service()
+{
+    using window_service::read_place;
+    const auto entry = [](const std::string& app, const std::string& title, const std::string& id, const std::string& bounds) {
+        return R"({"appId":")" + app + R"(","title":")" + title + R"(","id":")" + id + R"(","bounds":)" + bounds + "}";
+    };
+    const std::string ours = entry(kPackage, "Bar", "77", "[10,20,300,40]");
+    const auto found = read_place("[" + entry("another", "Bar", "5", "[1,2,3,4]") + "," + ours + "]", "Bar");
+    CHECK(found && found->id == 77 && found->at.x == 10 && found->at.height == 40);
+    CHECK_FALSE(read_place("[" + ours + "]", "Other").has_value());
+    for (const std::string& bad : {std::string(), std::string("[1,2"), std::string("{}"), std::string("[1,null,{}]"),
+                                  "[" + entry(kPackage, "Bar", "x7", "[1,2,3,4]") + "]", "[" + entry(kPackage, "Bar", "7x", "[1,2,3,4]") + "]",
+                                  "[" + entry(kPackage, "Bar", "", "[1,2,3,4]") + "]", "[" + entry(kPackage, "Bar", "7", "[1,2,3]") + "]",
+                                  "[" + entry(kPackage, "Bar", "7", "9") + "]", std::string(5 << 20, ' ') + "[" + ours + "]"})
+        CHECK_FALSE(read_place(bad, "Bar").has_value());
+}
+
+// The bar is dragged, in both styles and both ways of moving it.
+void test_moving_the_search()
+{
+    const char* configured = ::getenv("GALANTIS_SEARCH_OVERLAY");
+    const std::string overlay = configured ? configured : "build/overlay";
+    if (!fs::exists(overlay))
+        return;
+    TempDir root;
+    for (const bool modern : {false, true}) {
+        OverlayChild child(overlay, {"--style", modern ? "classic" : "golden-gate"});
+        const auto way = placement::way({0, 0, 1810.2857142857142, 1440}, modern ? placement::kModernBar : SizeF{384, 64});
+        const auto spot = [](const Json& message) { return placement::Spot{message["x"].toDouble(), message["y"].toDouble()}; };
+        const auto drag = [&](double x, double y) {
+            child.send(obj({{"op", "drag"}, {"x", x}, {"y", y}}));
+            const Json placed = child.mustRead();
+            CHECK_EQ(placed["op"].toString(), std::string("place"));
+            CHECK_EQ(placed["screen"].toString(), std::string());
+            return spot(placed);
+        };
+        int64_t time = 1000000000;
+        const auto frame = [&] {
+            child.send(obj({{"op", "frame"}, {"time", time += 100000000}, {"path", (root / "frame.png").string()}}));
+            return child.mustRead();
+        };
+        child.send(obj({{"op", "show"}, {"position_mode", "grid"}, {"position_x", 0.5}, {"position_y", 0.275}, {"position_remember", true}}));
+        frame();
+        // To the closest point of the grid, gliding there.
+        const PointF point = placement::point_of({0.25, 0.725}, way);
+        CHECK((drag(point.x + 70, point.y - 50) == placement::Spot{0.25, 0.725}));
+        if (!modern) {
+            const Json first = frame();
+            CHECK(std::abs(first["pill_x"].toDouble() - point.x) > 2);
+            for (int i = 0; i < 12; ++i)
+                frame();
+            const Json last = frame();
+            CHECK(std::abs(last["pill_x"].toDouble() - point.x) <= 1 && std::abs(last["pill_y"].toDouble() - point.y) <= 1);
+        }
+        CHECK((drag(-900, -900) == placement::Spot{0, 0}));
+        // Anywhere, and never outside.
+        child.send(obj({{"op", "show"}, {"position_mode", "free"}}));
+        const auto left = drag(333, 555);
+        CHECK(std::abs(placement::point_of(left, way).x - 333) <= 1 && std::abs(placement::point_of(left, way).y - 555) <= 1);
+        CHECK((drag(9000, 9000) == placement::Spot{1, 1}));
+        // What the place was is not a position.
+        child.send(obj({{"op", "show"}, {"position_x", "left"}, {"position_y", 1e300}, {"position_mode", 7}}));
+        const auto again = drag(400, 500);
+        CHECK(std::abs(placement::point_of(again, way).x - 400) <= 1);
+        child.closeInput();
+        CHECK_EQ(child.wait(), 0);
+    }
+
+    // At the bottom of the screen, the bar gives way to what opens under it.
+    OverlayChild child(overlay, {});
+    child.send(obj({{"op", "show"}, {"position_x", 0.5}, {"position_y", 1.0}}));
+    child.send(obj({{"op", "frame"}, {"time", int64_t{1000000000}}, {"path", (root / "low.png").string()}}));
+    const double alone = child.mustRead()["pill_y"].toDouble();
+    CHECK(std::abs(alone + 64 + placement::kMargin - 1440) <= 1);
+    child.send(obj({{"op", "menu"}, {"show", true}}));
+    Json open;
+    for (int64_t i = 1; i <= 20; ++i) {
+        child.send(obj({{"op", "frame"}, {"time", 1000000000 + i * 60000000}, {"path", (root / "low.png").string()}}));
+        open = child.mustRead();
+    }
+    CHECK(open["card_h"].toDouble() > 100);
+    CHECK(open["card_y"].toDouble() + open["card_h"].toDouble() <= 1441);
+    CHECK(open["pill_y"].toDouble() < alone - 90);
+    child.closeInput();
+    CHECK_EQ(child.wait(), 0);
+}
+
 } // namespace
 
 int main()
 {
     using namespace search_test;
+    test_placement();
+    test_window_service();
+    test_moving_the_search();
     motion::Shape shape{384, 160, 8, 21};
     shape.aim(628, 383, 4, 32, {22, .82}, {22, .88});
     shape.step(.083);

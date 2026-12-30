@@ -565,11 +565,23 @@ public:
         return handled;
     }
 
+    // With nothing written, the field moves the window too.
+    std::function<Placer*()> placer;
+    void pointerMove(const PointerEvent& e) override
+    {
+        if (!placer()->move(mapToWindow(e.position)))
+            TextField::pointerMove(e);
+    }
+    void pointerRelease(const PointerEvent& e) override
+    {
+        if (!placer()->release())
+            TextField::pointerRelease(e);
+    }
     void pointerPress(const PointerEvent& e) override
     {
         if (text().empty() && e.button == MouseButton::Left) {
             setFocus();
-            window()->startMove();
+            placer()->press(mapToWindow(e.position));
         } else {
             TextField::pointerPress(e);
         }
@@ -716,7 +728,6 @@ ElegantPanel::ElegantPanel(Window& window, int& serial, History& recent,
     , history(recent)
     , generation(serial)
     , closePanel(std::move(closeCallback))
-    , openingScreen(screen)
     , isDarkTheme(Theme::current().darkMode)
     , isContinuousCorners(Theme::current().continuousCorners)
     , frames(&window)
@@ -752,22 +763,14 @@ ElegantPanel::ElegantPanel(Window& window, int& serial, History& recent,
     host.setSkipTaskbar(true);
     host.setLevel(WindowLevel::AboveDock);
     host.setResizeAroundCenter(false);
-    // Do NOT call setRestoreId: the pill always opens centered at 14% from the
-    // top of the primary screen. Any drag only lasts while open.
     // Match min and max size to the fixed morph buffer so the official
     // compositor treats the surface as non-resizable (disables edge snap and
-    // maximize previews in SnapDragController while preserving startMove()).
+    // maximize previews in SnapDragController).
     const SizeF fixedSize{std::ceil(surfaceW), std::ceil(surfaceH)};
     host.setMinimumSize(fixedSize);
     host.setMaximumSize(fixedSize);
     host.resize(fixedSize);
     applyGlassMaterial();
-    host.onScreenPositionChanged = [this] {
-        if (const auto pos = host.screenPosition()) {
-            virtualPillTopLeft = {pos->x + pillInset, pos->y};
-            virtualPosInitialized = true;
-        }
-    };
 
     frames.advance = [this](double dt) { return advance(dt); };
 
@@ -792,6 +795,7 @@ ElegantPanel::ElegantPanel(Window& window, int& serial, History& recent,
     field = makeChild<InputField>(this, {m.fieldLeftEmpty, 0.0,
                                          m.pillW - m.fieldLeftEmpty - m.fieldRightReserve,
                                          m.pillH});
+    field->placer = [this] { return placer; };
     field->setFrameVisible(false);
     field->setTextMargins(0, 0);
     field->setMaximumLength(1024);
@@ -1089,7 +1093,6 @@ ElegantPanel::~ElegantPanel()
     if (std::getenv("GALANTIS_SEARCH_FRAME_TRACE"))
         setFrameDrawnHandler(nullptr);
     host.setPrepareFrameHandler({});
-    host.onScreenPositionChanged = {};
     // Destroy child xdg_popup before its parent toplevel surface tears down.
     cardRoot = nullptr;
     cardClip = nullptr;
@@ -1124,25 +1127,46 @@ ElegantPanel::~ElegantPanel()
     }
 }
 
-void ElegantPanel::resetToScreenCenter()
+// In the place that the person chose. Where the compositor would not open it,
+// it only appears when it is there.
+void ElegantPanel::appear()
 {
-    virtualPillTopLeft = {
-        openingScreen.x + (openingScreen.width - m.pillW) * 0.5,
-        openingScreen.y + 0.14 * openingScreen.height,
+    placer->onLifted = [this] {
+        if (!quickMenu)
+            return;
+        quickMenu = false; // it comes with the pointer, and the pointer is busy
+        refresh();
     };
-    virtualPosInitialized = true;
+    placer->open({pillInset, 0, m.pillW, m.pillH}, host.size());
+    if (placer->isReady()) {
+        startFadeIn();
+        return;
+    }
+    placer->onReady = [this] { startFadeIn(); };
+    mappedOnce = true;
+    opacity = motion::Spring(0);
+    host.setOpacity(0);
+    syncCardOpacity();
 }
 
-void ElegantPanel::notifyScreenDragged(PointF newPillTopLeft)
+// The bar gives way when the card would leave the screen.
+void ElegantPanel::fitOnScreen(SizeF card)
 {
-    virtualPillTopLeft = newPillTopLeft;
-    virtualPosInitialized = true;
+    if (!placer || closing)
+        return;
+    if (card.width <= 0 || card.height <= 0) {
+        placer->fit({pillInset, 0, m.pillW, m.pillH});
+        return;
+    }
+    const double width = std::max(card.width, m.pillW);
+    placer->fit({(surfaceW - width) / 2, 0, width, m.pillH + m.gap + card.height});
 }
 
 RectF ElegantPanel::pillScreenRect() const
 {
     const auto r = pillRect();
-    return {virtualPillTopLeft.x + r.x - pillInset, virtualPillTopLeft.y + r.y, r.width, r.height};
+    const PointF at = placer->position();
+    return {at.x + r.x, at.y + r.y, r.width, r.height};
 }
 
 PointF ElegantPanel::windowPoint(PointF pt) const
@@ -1155,9 +1179,8 @@ RectF ElegantPanel::cardScreenRect() const
     if (!cardRoot || !cardRoot->isVisible() || curCardH <= 0.5 || curCardW <= 0.5)
         return {};
     const RectF cr = elegant::alignRectToPixels(cardRoot->geometry());
-    return {virtualPillTopLeft.x + cr.x - pillInset,
-            virtualPillTopLeft.y + cardWinTop + cr.y,
-            cr.width, cr.height};
+    const PointF at = placer->position();
+    return {at.x + cr.x, at.y + cardWinTop + cr.y, cr.width, cr.height};
 }
 
 void ElegantPanel::hideCard()
@@ -1649,6 +1672,7 @@ void ElegantPanel::animateCardTo(double nextW, double nextH, CardKind nextKind)
         settledCardW = nextW;
         settledCardH = nextH;
     }
+    fitOnScreen(hide ? SizeF{} : SizeF{nextW, nextH});
     if (nextKind == targetCardKind && (hide || (card.width.target == nextW && card.height.target == nextH))) {
         layoutTransition();
         if (outgoing->isVisible() || cardBlur->isVisible() || clarity.x < 0.999 || incoming.x < 0.999)
@@ -1709,6 +1733,8 @@ void ElegantPanel::layoutTransition()
 bool ElegantPanel::advance(double dt)
 {
     bool moving = opacity.step(dt, .001);
+    if (visible || closing)
+        cues->show(targetCardKind != CardKind::None, static_cast<int>(targetCardKind) * 8 + mode);
     if (!closing) moving |= advanceAssistant(dt);
     const double idxTarget = indexingActive ? 1.0 : 0.0;
     if (std::abs(idxBarOpacity - idxTarget) > 0.01) {
@@ -1822,6 +1848,7 @@ void ElegantPanel::dismiss(bool immediate)
         host.setOpacity(0);
         if (cardWin)
             cardWin->setOpacity(0);
+        cues->show(false, 0);
         closePanel();
         return;
     }
@@ -3535,6 +3562,16 @@ bool ElegantPanel::keyDown(const KeyEvent& e)
     }
 }
 
+void ElegantPanel::pointerMove(const PointerEvent& e)
+{
+    placer->move(mapToWindow(e.position));
+}
+
+void ElegantPanel::pointerRelease(const PointerEvent&)
+{
+    placer->release();
+}
+
 void ElegantPanel::pointerPress(const PointerEvent& e)
 {
     if (e.button != MouseButton::Left)
@@ -3553,7 +3590,7 @@ void ElegantPanel::pointerPress(const PointerEvent& e)
                 }
             }
             field->setFocus();
-            host.startMove();
+            placer->press(mapToWindow(e.position));
         } else {
             finishForm();
         }
@@ -3571,7 +3608,7 @@ void ElegantPanel::pointerPress(const PointerEvent& e)
                          expanded ? m.gridH : 184 * unit,
                          0, 18 * unit, {7,.66}, {12,.89});
                 frames.start();
-            } else host.startMove();
+            } else placer->press(mapToWindow(e.position));
         } else field->setFocus();
         return;
     }
@@ -3593,7 +3630,7 @@ void ElegantPanel::pointerPress(const PointerEvent& e)
             return;
         }
         field->setFocus();
-        host.startMove();
+        placer->press(mapToWindow(e.position));
     } else {
         dismiss();
     }
@@ -3865,7 +3902,7 @@ bool ElegantPanel::cardScroll(const ScrollEvent& e)
 
 void ElegantPanel::motion(bool moved)
 {
-    if (!visible || closing || inAssistant())
+    if (!visible || closing || inAssistant() || placer->isMoving())
         return;
     const PointF pt = host.pointerPosition();
     const RectF pr = pillRect();
@@ -4181,8 +4218,7 @@ void ElegantPanel::receive(const Json& msg)
             debounce.stop();
             refresh();
         }
-        resetToScreenCenter();
-        startFadeIn();
+        appear();
         host.show();
         if (cardWin && !cardWinShown) {
             cardWin->show();

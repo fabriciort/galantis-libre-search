@@ -23,27 +23,8 @@ Press a shortcut, type, and open apps, files, system actions and clipboard items
 - **Actions:** lock the screen, take a screenshot, empty the trash and more.
 - **Clipboard:** find and reuse what you copied.
 - **Calculator:** math, unit conversion and dictionary.
+- **Your way:** the search opens where you leave it. A magnetic grid helps to place it, or it can be left anywhere on the screen.
 - **Updates:** new versions are downloaded and presented in a window with what changed. They can also be installed automatically, or not at all.
-
-<p align="center">
-  <img src="docs/images/reef.png" width="527" alt="Ghostty and Rex, two macOS applications installed by Reef, in the search results">
-</p>
-
-<p align="center">
-  <img src="docs/images/appimage.png" width="527" alt="Three AppImages left in a folder, with their icons and versions, in the search results">
-</p>
-
-<p align="center">
-  <img src="updates/0.6.5/wave.webp" width="620" alt="The window that asks whether an AppImage may open: a wave of light with the colors of the wallpaper brings its content from top to bottom">
-</p>
-
-<p align="center">
-  <img src="docs/images/preferences-appimages.png" width="620" alt="The list of allowed AppImages in the preferences, each with its icon, its place and a button to remove it">
-</p>
-
-<p align="center">
-  <img src="docs/images/news-window.png" width="600" alt="The window that presents a new version, with a picture, what changed and the button to update">
-</p>
 
 The index and history stay on your computer. The online dictionary and web search use the internet only when you request them, and Search looks for a new version once a day. All of them can be turned off. See [Security and privacy](docs/SECURITY.md).
 
@@ -56,7 +37,7 @@ Built for CutefishOS. It also runs on Debian 13 (amd64) in a Cutefish Wayland se
 Download the `.deb` from [Releases](https://github.com/fabriciort/galantis-libre-search/releases) and, in the same folder, run:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.5_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.6_amd64.deb
 ```
 
 Log out and back in, then press `Super+Space`. The next versions arrive in Search itself.

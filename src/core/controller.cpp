@@ -591,6 +591,15 @@ int run_overlay()
             enriched.insert("follow_dock_tint", config->follow_dock_tint);
         if (!enriched.contains("apps_view_mode"))
             enriched.insert("apps_view_mode", config->apps_view_mode);
+        if (!enriched.contains("morph_sounds"))
+            enriched.insert("morph_sounds", config->morph_sounds);
+        if (!enriched.contains("position_mode")) {
+            enriched.insert("position_mode", config->position_mode);
+            enriched.insert("position_x", config->position_x);
+            enriched.insert("position_y", config->position_y);
+            enriched.insert("position_screen", config->position_screen);
+            enriched.insert("position_remember", config->position_remember);
+        }
         if (!enriched.contains("welcome_seen"))
             enriched.insert("welcome_seen", engine.usage_store().get_meta("welcome_seen") == "1");
         if (include_history && !enriched.contains("history")) {
@@ -604,6 +613,23 @@ int run_overlay()
         return enriched;
     };
 
+    // Where the search opens from now on.
+    const auto place = [&](double x, double y, const std::string& screen) {
+        SearchConfig updated = engine.config();
+        if (!std::isfinite(x) || !std::isfinite(y) || screen.size() > 64
+            || (updated.position_x == x && updated.position_y == y && updated.position_screen == screen))
+            return;
+        updated.position_x = std::clamp(x, 0.0, 1.0);
+        updated.position_y = std::clamp(y, 0.0, 1.0);
+        updated.position_screen = screen;
+        try {
+            updated.save();
+        } catch (const std::exception&) {
+        }
+        engine.reload_config(updated);
+        shown_config.store(std::make_shared<const SearchConfig>(updated));
+    };
+
     // When the panel was last used, for the update that closes it.
     std::atomic<int64_t> used{0};
     const auto uptime = [] {
@@ -613,6 +639,10 @@ int run_overlay()
         const std::string op = json_string(message, "op");
         if (op == "idle")
             return Json::object({{"ok", true}, {"seconds", uptime() - used.load()}});
+        if (op == "reset") {
+            const std::lock_guard<std::recursive_mutex> guard(engine_lock);
+            place(SearchConfig::kDefaultPositionX, SearchConfig::kDefaultPositionY, "");
+        }
         if (op == "show" || op == "toggle" || op == "reset") {
             overlay.send(json_dump_line(enrich_config(message, true)));
             return Json::object({{"ok", true}});
@@ -904,6 +934,9 @@ int run_overlay()
             } else if (op == "record_query") {
                 if (engine.config().save_search_history)
                     engine.usage_store().record_query(json_string(message, "text"));
+            } else if (op == "place") {
+                if (engine.config().position_remember && message["x"].isNumber() && message["y"].isNumber())
+                    place(message["x"].toDouble(), message["y"].toDouble(), json_string(message, "screen"));
             } else if (op == "set_apps_view_mode") {
                 const std::string mode = json_string(message, "mode");
                 if (mode == "grid" || mode == "list") {

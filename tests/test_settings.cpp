@@ -212,7 +212,7 @@ void test_controls_save()
 
 void test_sliders_save_once()
 {
-    Shown shown("aparencia", {920, 900});
+    Shown shown("aparencia", {920, 1500});
     auto* slider = shown.in<Slider>("Background blur");
     const int before = SearchConfig::load().blur_strength;
     const auto at = [&](double part) {
@@ -292,6 +292,77 @@ void test_picture_choices()
     TestInput::release(shown.window, at(0.2));
     shown.draw();
     CHECK_EQ(style->currentIndex(), 0);
+}
+
+// The bar in the picture is where the search opens.
+void test_position()
+{
+    Shown shown("aparencia", {920, 1500});
+    auto* picker = shown.all<PositionPicker>().front();
+    auto* reset = shown.button("Reset Position");
+    CHECK(picker->spot() == placement::Spot{});
+    CHECK_FALSE(reset->isEnabled());
+    const auto at = [&](double x, double y) {
+        const RectF view = picker->geometry();
+        return picker->mapToWindow({view.width * x, view.height * y});
+    };
+    const auto drag = [&](PointF from, PointF to) {
+        TestInput::press(shown.window, from);
+        for (int i = 1; i <= 4; ++i)
+            TestInput::movePointer(shown.window, from + (to - from) * (i / 4.0));
+        TestInput::release(shown.window, to);
+        shown.draw();
+    };
+    const RectF bar = picker->bar();
+    const PointF middle = picker->mapToWindow({bar.x + bar.width / 2, bar.y + bar.height / 2});
+    drag(middle, at(0.36, 0.7));
+    SearchConfig saved = SearchConfig::load();
+    CHECK_EQ(saved.position_x, 0.25);
+    CHECK_EQ(saved.position_y, 0.725);
+    CHECK(reset->isEnabled());
+    // The keys go from point to point, and one step back is one movement.
+    picker->setFocus(FocusReason::Keyboard);
+    shown.key(key::Down);
+    CHECK_EQ(SearchConfig::load().position_y, 1.0);
+    shown.key(key::Right);
+    CHECK_EQ(SearchConfig::load().position_x, 0.5);
+    shown.key('z', ControlModifier);
+    CHECK_EQ(SearchConfig::load().position_x, 0.25);
+    // The other pointer buttons and what is around the picture do nothing.
+    picker = shown.all<PositionPicker>().front();
+    TestInput::click(shown.window, picker->mapToWindow({4, 40}));
+    CHECK_EQ(SearchConfig::load().position_x, 0.25);
+
+    // Free: exactly there.
+    shown.click(shown.in<SegmentedControl>("When you move it"), 0.8);
+    CHECK_EQ(SearchConfig::load().position_mode, std::string("free"));
+    TestInput::click(shown.window, at(0.53, 0.44));
+    shown.draw();
+    saved = SearchConfig::load();
+    CHECK(saved.position_x > 0.5 && saved.position_x < 0.7 && saved.position_x != 0.5);
+    CHECK(std::ranges::find(placement::kRows, saved.position_y) == placement::kRows.end());
+    picker->setFocus(FocusReason::Keyboard);
+    shown.key(key::Left);
+    CHECK(std::abs(SearchConfig::load().position_x - saved.position_x + 0.02) < 1e-9);
+
+    // The search was moved on the screen in the meantime: another option does not take it back.
+    saved = SearchConfig::load();
+    saved.position_x = 0.9;
+    saved.position_screen = "DP-7";
+    saved.save();
+    shown.click(shown.in<Switch>("Remember where I leave it"));
+    CHECK_FALSE(SearchConfig::load().position_remember);
+    CHECK_EQ(SearchConfig::load().position_x, 0.9);
+    shown.key('z', ControlModifier);
+    CHECK(SearchConfig::load().position_remember);
+    CHECK_EQ(SearchConfig::load().position_x, 0.9);
+    CHECK_EQ(SearchConfig::load().position_screen, std::string("DP-7"));
+
+    shown.click(shown.button("Reset Position"));
+    saved = SearchConfig::load();
+    CHECK(saved.position_x == placement::Spot{}.x && saved.position_y == placement::Spot{}.y && saved.position_screen.empty());
+    CHECK_EQ(saved.position_mode, std::string("free"));
+    CHECK_FALSE(shown.button("Reset Position")->isEnabled());
 }
 
 // The story of the preview ends by itself, and stops when nobody sees it.
@@ -512,7 +583,7 @@ int main(int argc, char** argv)
     search_core::use_language("en_US");
     TestInput::setVerifiesLayout(true);
     int number = 0;
-    for (const auto test : {test_history, test_scroll_is_kept, test_controls_save, test_sliders_save_once, test_theme_choice_repaints, test_picture_choices,
+    for (const auto test : {test_history, test_scroll_is_kept, test_controls_save, test_sliders_save_once, test_theme_choice_repaints, test_picture_choices, test_position,
         test_preview_rests, test_preview_is_continuous, test_ignored_lists,
                             test_limits_and_keys, test_recording_a_shortcut, test_filter, test_room_for_the_texts}) {
         // Each one starts from the defaults.

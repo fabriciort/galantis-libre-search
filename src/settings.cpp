@@ -15,6 +15,7 @@
 #include "core/thumbs.h"
 #include "core/update.h"
 #include "glass.h"
+#include "position_picker.h"
 #include "search_preview.h"
 #include "settings_view.h"
 #include "system_theme.h"
@@ -246,7 +247,9 @@ constexpr std::array<SectionInfo, 7> kSections = {{
     {"aparencia", trNoop("Appearance"),
      trNoop("Appearance section"), 0, 0x03c8e1, 0x03aac8,
      "aparência aparencia estilo tema escuro claro desfoque tingimento dock transparência transparencia vidro elegante moderno idioma "
-     "appearance style theme dark light blur tint dock transparency glass elegant modern language"},
+     "posição posicao lugar local onde grade magnética magnetica ímã ima livre mover arrastar redefinir "
+     "appearance style theme dark light blur tint dock transparency glass elegant modern language "
+     "som sons position place where magnetic grid magnet free move drag reset sound sounds"},
     {"busca", trNoop("Search"),
      trNoop("Search section"), 1, 0x2a9dff, 0x0a7bf0,
      "busca resultados categoria reef appimage permitir permissão permissao confiar onda som luz cor cores papel de parede animação animacao web buscador endereço endereco dicionário dicionario internet "
@@ -371,6 +374,10 @@ public:
     {
         if (m_preview && !m_headless)
             m_preview->setActive(active);
+        if (m_position && active && !m_headless) {
+            takePlace();
+            showPosition();
+        }
         if (active)
             refreshAllowed();
     }
@@ -792,7 +799,16 @@ private:
     void undoLast()
     {
         if (m_undoStack.empty()) return;
-        const UndoEntry entry = m_undoStack.back();
+        UndoEntry entry = m_undoStack.back();
+        // Only a change of the position takes the search back.
+        takePlace();
+        if (entry.before.position_x == entry.after.position_x && entry.before.position_y == entry.after.position_y
+            && entry.before.position_screen == entry.after.position_screen) {
+            entry.before.position_x = m_config.position_x;
+            entry.before.position_y = m_config.position_y;
+            entry.before.position_screen = m_config.position_screen;
+        }
+        entry.before.apps_view_mode = m_config.apps_view_mode;
         m_undoStack.pop_back();
         m_undoBtn->setVisible(!m_undoStack.empty());
         try {
@@ -826,6 +842,7 @@ private:
 
     void restoreCurrentSection()
     {
+        takePlace();
         SearchConfig next = m_config;
         switch (m_place.section) {
         case kAppearance:
@@ -835,6 +852,12 @@ private:
             next.blur_strength = m_defaults.blur_strength;
             next.glass_tint = m_defaults.glass_tint;
             next.follow_dock_tint = m_defaults.follow_dock_tint;
+            next.morph_sounds = m_defaults.morph_sounds;
+            next.position_mode = m_defaults.position_mode;
+            next.position_x = m_defaults.position_x;
+            next.position_y = m_defaults.position_y;
+            next.position_screen = m_defaults.position_screen;
+            next.position_remember = m_defaults.position_remember;
             break;
         case kSearch:
             next.max_results_per_category = m_defaults.max_results_per_category;
@@ -1039,6 +1062,8 @@ private:
     void rebuildPage()
     {
         m_preview = nullptr;
+        m_position = nullptr;
+        m_positionReset = nullptr;
         m_idxRow = nullptr;
         m_idxBar = nullptr;
         m_reindexBtn = nullptr;
@@ -1073,9 +1098,20 @@ private:
 
     // ---------- Rows ----------
 
+    // The search writes these ones while this window is open.
+    void takePlace()
+    {
+        const SearchConfig saved = SearchConfig::load();
+        m_config.position_x = saved.position_x;
+        m_config.position_y = saved.position_y;
+        m_config.position_screen = saved.position_screen;
+        m_config.apps_view_mode = saved.apps_view_mode;
+    }
+
     template<typename Edit>
     bool change(const char* label, Edit&& edit, bool reindex = false)
     {
+        takePlace();
         SearchConfig next = m_config;
         edit(next);
         return commitConfigChange(next, label, true, reindex);
@@ -1228,6 +1264,7 @@ private:
         const auto pictures = std::make_shared<std::array<PictureChoice*, 2>>();
         const auto refresh = [this, preview, pictures] {
             preview->setLook(lookOf(m_config));
+            showPosition();
             for (PictureChoice* one : *pictures)
                 one->redraw();
         };
@@ -1257,6 +1294,8 @@ private:
             },
             refresh);
 
+        buildPosition(page);
+
         auto* glass = page->group(tr("Glass"));
         sliderRow(glass, tr("Background blur"), tr("Sharp"), tr("Blurred"), &SearchConfig::blur_strength, 0, 100,
                   m_config.blur_strength, true, trNoop("blur"), preview);
@@ -1269,6 +1308,8 @@ private:
                   &SearchConfig::follow_dock_tint, trNoop("tint of the dock"), false, [this] { rebuildPage(); });
 
         auto* words = page->group();
+        switchRow(words, tr("Sounds of the search"), tr("Heard when it expands, collapses or changes."),
+                  &SearchConfig::morph_sounds, trNoop("sounds of the search"));
         std::vector<std::string> languages = {search_core::kSystemLanguage};
         std::vector<std::string> names = {tr("System")};
         for (const std::string& language : search_core::ui_languages()) {
@@ -1288,6 +1329,53 @@ private:
         row->resets(m_config.ui_language != m_defaults.ui_language, [this] {
             change(trNoop("default language"), [&](SearchConfig& next) { next.ui_language = m_defaults.ui_language; });
         });
+    }
+
+    // Where the search opens. Another screen than the main one stays the chosen one.
+    void buildPosition(Page* page)
+    {
+        RectF screen{0, 0, 1920, 1080}, work{0, 32, 1920, 956};
+        const auto screens = Application::instance()->screens();
+        for (const auto& one : screens) {
+            if (one.primary || &one == &screens.front())
+                screen = one.geometry, work = one.workArea;
+        }
+        auto* group = page->group(tr("Position"));
+        m_position = group->add<PositionPicker>(screen, work);
+        m_position->onPlaced = [this](placement::Spot spot) {
+            change(trNoop("position of the search"), [&](SearchConfig& next) {
+                next.position_x = spot.x;
+                next.position_y = spot.y;
+            });
+            showPosition();
+        };
+        auto* row = group->row(tr("Where the search opens"), tr("Drag the bar in the picture, or the search itself on the screen."));
+        m_positionReset = row->add<PillButton>(0, tr("Reset Position"));
+        m_positionReset->onClicked = [this] {
+            change(trNoop("default position"), [&](SearchConfig& next) {
+                next.position_x = m_defaults.position_x;
+                next.position_y = m_defaults.position_y;
+                next.position_screen.clear();
+            });
+            showPosition();
+        };
+        auto* mode = group->row(tr("When you move it"),
+                                tr("The magnetic grid takes the search to balanced places on the screen. Free leaves it exactly where you drop it."));
+        chooses(mode, mode->add<SegmentedControl>(240, std::vector<std::string>{tr("Magnetic Grid"), tr("Free")}),
+                &SearchConfig::position_mode, {"grid", "free"}, trNoop("way of moving the search"), [this] { showPosition(); });
+        switchRow(group, tr("Remember where I leave it"),
+                  tr("When off, moving the search only lasts until it closes."),
+                  &SearchConfig::position_remember, trNoop("memory of the position"));
+        showPosition();
+    }
+    void showPosition()
+    {
+        if (!m_position)
+            return;
+        const SearchLook look = lookOf(m_config);
+        m_position->show({m_config.position_x, m_config.position_y}, m_config.position_mode == "grid", look.modern, look.dark);
+        m_positionReset->setEnabled(m_config.position_x != m_defaults.position_x || m_config.position_y != m_defaults.position_y
+                                    || !m_config.position_screen.empty());
     }
 
     // ---------- Search ----------
@@ -1903,6 +1991,8 @@ private:
     base::Subscription m_themeWatch;
     bool m_headless = false;
     SearchScene* m_preview = nullptr;
+    PositionPicker* m_position = nullptr;
+    PillButton* m_positionReset = nullptr;
     bool m_introduce = false;
     bool m_corruptOnOpen = false;
     bool m_pendingReindex = false;

@@ -133,22 +133,41 @@ int main(int argc, char** argv)
     window.onCloseRequested = [&] { view->onDone(); };
     // The colours of the wallpaper are kept from the last time. When it is
     // another one, the wave starts white while a thread reads the picture.
-    std::atomic<bool> leaving = false;
+    // The light changes with the wallpaper while the window is open.
+    std::shared_ptr<std::atomic<bool>> leaving;
     std::jthread reader;
+    search_core::Wallpaper wallpaper;
+    const auto light = [&](bool first) {
+        const auto now = search_core::current_wallpaper();
+        if (!first && now == wallpaper)
+            return;
+        wallpaper = now;
+        if (leaving)
+            *leaving = true; // the picture before this one
+        if (const auto known = search_core::known_wallpaper_light(wallpaper)) {
+            view->setLight({.across = *known});
+            return;
+        }
+        leaving = std::make_shared<std::atomic<bool>>(false);
+        reader = std::jthread([&, now, stop = leaving, loop = app.loop().handle()] {
+            if (const auto read = search_core::read_wallpaper_light(now, stop.get()))
+                loop.post([&, read, stop] {
+                    if (owned_window && !*stop)
+                        view->setLight({.across = *read});
+                });
+        });
+    };
+    base::dbus::Match changes;
     if (config.opening_light == "none") {
         view->setLight({.strength = 0});
     } else if (config.opening_light == "wallpaper") {
-        if (const auto known = search_core::known_wallpaper_light()) {
-            view->setLight({.across = *known});
-        } else {
-            reader = std::jthread([&, loop = app.loop().handle()] {
-                if (const auto light = search_core::read_wallpaper_light(&leaving))
-                    loop.post([&, light] {
-                        if (owned_window)
-                            view->setLight({.across = *light});
-                    });
+        light(true);
+        changes = search_core::watch_wallpaper([&] {
+            app.loop().post([&] {
+                if (owned_window)
+                    light(false);
             });
-        }
+        });
     }
     view->onShown = [&] {
         if (sound)
@@ -158,6 +177,7 @@ int main(int argc, char** argv)
     window.activate();
     view->setFocus();
     const int result = app.run();
-    leaving = true;
+    if (leaving)
+        *leaving = true;
     return result;
 }

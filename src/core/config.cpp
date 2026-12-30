@@ -106,6 +106,11 @@ Json config_to_json(const SearchConfig& cfg)
     root.insert("blur_strength", cfg.blur_strength);
     root.insert("glass_tint", cfg.glass_tint);
     root.insert("follow_dock_tint", cfg.follow_dock_tint);
+    root.insert("position_mode", cfg.position_mode);
+    root.insert("position_x", cfg.position_x);
+    root.insert("position_y", cfg.position_y);
+    root.insert("position_screen", cfg.position_screen);
+    root.insert("position_remember", cfg.position_remember);
     root.insert("simulate_answers", cfg.simulate_answers);
     root.insert("save_search_history", cfg.save_search_history);
     root.insert("indexed_dirs", list_json(cfg.indexed_dirs));
@@ -126,6 +131,7 @@ Json config_to_json(const SearchConfig& cfg)
     root.insert("appimage_action", cfg.appimage_action);
     root.insert("opening_light", cfg.opening_light);
     root.insert("opening_sound", cfg.opening_sound);
+    root.insert("morph_sounds", cfg.morph_sounds);
     root.insert("updates", cfg.updates);
     root.insert("apps_view_mode", cfg.apps_view_mode);
     root.insert("max_results_per_category", cfg.max_results_per_category);
@@ -145,6 +151,10 @@ void assign_field(SearchConfig& cfg, const std::string& key, const Json& value)
     auto set_clamped_int = [&](int& field, int lo, int hi) {
         if (value.isNumber())
             field = std::clamp(static_cast<int>(value.toInt()), lo, hi);
+    };
+    auto set_part = [&](double& field) {
+        if (value.isNumber() && std::isfinite(value.toDouble()))
+            field = std::clamp(value.toDouble(), 0.0, 1.0);
     };
     auto set_list = [&](std::vector<std::string>& field) {
         if (value.isArray())
@@ -169,6 +179,20 @@ void assign_field(SearchConfig& cfg, const std::string& key, const Json& value)
         set_clamped_int(cfg.glass_tint, SearchConfig::kMinGlassTint, SearchConfig::kMaxGlassTint);
     } else if (key == "follow_dock_tint") {
         set_bool(cfg.follow_dock_tint);
+    } else if (key == "position_mode") {
+        set_string(cfg.position_mode);
+        if (cfg.position_mode != "free")
+            cfg.position_mode = "grid";
+    } else if (key == "position_x") {
+        set_part(cfg.position_x);
+    } else if (key == "position_y") {
+        set_part(cfg.position_y);
+    } else if (key == "position_screen") {
+        set_string(cfg.position_screen);
+        if (cfg.position_screen.size() > 64)
+            cfg.position_screen.clear();
+    } else if (key == "position_remember") {
+        set_bool(cfg.position_remember);
     } else if (key == "simulate_answers") {
         set_bool(cfg.simulate_answers);
     } else if (key == "save_search_history") {
@@ -204,6 +228,8 @@ void assign_field(SearchConfig& cfg, const std::string& key, const Json& value)
         set_bool(cfg.enable_dictionary_online);
     } else if (key == "opening_sound") {
         set_bool(cfg.opening_sound);
+    } else if (key == "morph_sounds") {
+        set_bool(cfg.morph_sounds);
     } else if (key == "enable_reef_apps") {
         set_bool(cfg.enable_reef_apps);
     } else if (key == "appimage_action") {

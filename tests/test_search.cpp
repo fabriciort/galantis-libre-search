@@ -1366,6 +1366,37 @@ void test_history_skips_passwords()
         CHECK_EQ(entries.front().content, std::string("um"));
 }
 
+// Where the search opens, from a file that may say anything.
+void test_position_settings()
+{
+    TempDir tmp;
+    const fs::path file = tmp / "config.json";
+    SearchConfig config;
+    CHECK_EQ(config.position_mode, std::string("grid"));
+    CHECK(config.position_remember && config.morph_sounds);
+    config.position_mode = "free";
+    config.position_x = 0.3125;
+    config.position_y = 1;
+    config.position_screen = "HDMI-A-1";
+    config.position_remember = false;
+    config.morph_sounds = false;
+    config.save(file);
+    const SearchConfig read = SearchConfig::load(file);
+    CHECK_EQ(read.position_mode, std::string("free"));
+    CHECK_EQ(read.position_x, 0.3125);
+    CHECK_EQ(read.position_y, 1.0);
+    CHECK_EQ(read.position_screen, std::string("HDMI-A-1"));
+    CHECK_FALSE(read.position_remember);
+    CHECK_FALSE(read.morph_sounds);
+    write_text(file, R"({"position_mode":"moon","position_x":-4,"position_y":"low","position_remember":3,"position_screen":")"
+                         + std::string(300, 'a') + "\"}");
+    const SearchConfig odd = SearchConfig::load(file);
+    CHECK_EQ(odd.position_mode, std::string("grid"));
+    CHECK_EQ(odd.position_x, 0.0);
+    CHECK_EQ(odd.position_y, SearchConfig::kDefaultPositionY);
+    CHECK(odd.position_screen.empty() && odd.position_remember);
+}
+
 void test_wallpaper_light()
 {
     // The settings of the system, with what they escape.
@@ -1376,6 +1407,14 @@ void test_wallpaper_light()
     const Wallpaper plain = parse_wallpaper("[Appearance]\nBackgroundType=1\nBackgroundColor=#ff102030\n");
     CHECK(plain.path.empty());
     CHECK_EQ(int(plain.colour[2]), 0x30);
+
+    // What the service of the system says.
+    CHECK_EQ(wallpaper_of("/a/b c.png", 0, "#000000").path, std::string("/a/b c.png"));
+    CHECK_EQ(wallpaper_of("file:///a/b%20c.png", 0, "").path, std::string("/a/b c.png"));
+    CHECK_EQ(wallpaper_of("b.png", 0, "").path, std::string("/usr/share/backgrounds/cutefishos/default.jpg"));
+    CHECK_EQ(wallpaper_of("/" + std::string(5000, 'a'), 0, "").path, std::string("/usr/share/backgrounds/cutefishos/default.jpg"));
+    CHECK(wallpaper_of("/a.png", 1, "#102030") == plain);
+    CHECK_EQ(int(wallpaper_of("/a.png", 1, "red").colour[0]), 0);
 
     // Each side has its colour, at full brightness. Without colour, white.
     std::vector<uint32_t> pixels(90 * 60);
@@ -1389,28 +1428,25 @@ void test_wallpaper_light()
     CHECK(light_of(&black, 1, 1)[0][1] > 0.99f);
 
     // The picture is read by the thumbnailer, once.
-    const fs::path settings = config_dir().parent_path() / "cutefish" / "services.conf";
     const fs::path picture = config_dir().parent_path() / "wall.png";
-    fs::create_directories(settings.parent_path());
-    write_file(settings, "[Appearance]\nWallpaper=" + picture.string() + "\n");
-    CHECK_FALSE(known_wallpaper_light().has_value());
-    CHECK_FALSE(read_wallpaper_light().has_value());
+    const Wallpaper wall{picture.string()};
+    CHECK_FALSE(known_wallpaper_light(wall).has_value());
+    CHECK_FALSE(read_wallpaper_light(wall).has_value());
     write_file(picture, "not a picture");
-    CHECK_FALSE(read_wallpaper_light().has_value());
+    CHECK_FALSE(read_wallpaper_light(wall).has_value());
     cutefish::ui::Bitmap painted(64, 64, cutefish::ui::Bitmap::Format::Argb32Premultiplied);
     painted.fill(0xffc02020);
     write_file(picture, *painted.encodePng());
-    const auto read = read_wallpaper_light();
+    const auto read = read_wallpaper_light(wall);
     CHECK(read.has_value());
     CHECK(read && (*read)[1][0] > 0.99f && (*read)[1][1] < 0.6f);
-    CHECK(known_wallpaper_light().has_value());
+    CHECK(known_wallpaper_light(wall).has_value());
     CHECK_EQ(int(fs::status(cache_dir() / "wallpaper-light.json").permissions()), 0600);
     // Another picture, and something else in the cache.
     write_file(picture, *painted.encodePng() + " ");
-    CHECK_FALSE(known_wallpaper_light().has_value());
+    CHECK_FALSE(known_wallpaper_light(wall).has_value());
     write_file(cache_dir() / "wallpaper-light.json", "[1,2");
-    CHECK_FALSE(known_wallpaper_light().has_value());
-    fs::remove(settings);
+    CHECK_FALSE(known_wallpaper_light(wall).has_value());
     fs::remove(picture);
 }
 
@@ -2117,6 +2153,7 @@ int main()
     test_desktop_parsing_and_engine();
     test_reef_bundles();
     test_appimages();
+    test_position_settings();
     test_wallpaper_light();
     test_opening_appimages();
     test_filter_before_limit_and_preview();

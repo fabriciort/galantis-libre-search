@@ -184,7 +184,7 @@ void test_opening(double scale)
 // The sound comes with the window, and never while the device is waking up.
 void test_sound()
 {
-    std::ifstream file(GALANTIS_SEARCH_SOUND, std::ios::binary);
+    std::ifstream file(GALANTIS_SEARCH_SOUNDS "/appimage.wav", std::ios::binary);
     const std::string bytes((std::istreambuf_iterator<char>(file)), {});
     const auto sound = chime::read_wav(bytes);
     CHECK(sound && sound->size() > 2 * chime::kRate / 2);
@@ -211,6 +211,38 @@ void test_sound()
     cue.awake.reset(); // it does not wake up
     CHECK(cue.at(6) == Step::Wait);
     CHECK(cue.at(6.6) == Step::GiveUp);
+
+    // Those of the movements of the search.
+    for (const char* name : {"expand", "collapse", "switch"}) {
+        std::ifstream one(std::string(GALANTIS_SEARCH_SOUNDS "/") + name + ".wav", std::ios::binary);
+        const auto samples = chime::read_wav(std::string((std::istreambuf_iterator<char>(one)), {}));
+        CHECK(samples && samples->size() > chime::kRate / 2);
+        CHECK(samples && std::ranges::any_of(*samples, [](float v) { return v > 0.02f; }));
+    }
+    CHECK_EQ(chime::movement({false, 0}, {true, 3}), chime::kExpand);
+    CHECK_EQ(chime::movement({true, 3}, {true, 4}), chime::kSwitch);
+    CHECK_EQ(chime::movement({true, 3}, {false, 0}), chime::kCollapse);
+    CHECK_EQ(int(chime::movement({true, 3}, {true, 3})), 0);
+    CHECK_EQ(int(chime::movement({false, 1}, {false, 2})), 0);
+
+    // The one before fades away under the new one, and nothing is left after them.
+    const std::vector<float> high(2 * 9600, 0.5f), low(2 * 9600, 0.25f);
+    chime::Mixer mixer;
+    CHECK(mixer.isIdle());
+    std::vector<float> out(2 * 480, 0.0f);
+    mixer.play(high);
+    mixer.mix(out.data(), 480);
+    CHECK(out.front() == 0.5f && out.back() == 0.5f);
+    mixer.play(low);
+    std::vector<float> next(2 * 4800, 0.0f);
+    mixer.mix(next.data(), 4800);
+    CHECK(next[0] == 0.75f);
+    CHECK(std::ranges::is_sorted(next, std::greater<>()));
+    CHECK(next[2 * chime::Mixer::kFade] == 0.25f);
+    std::vector<float> rest(2 * 9600, 0.0f);
+    mixer.mix(rest.data(), 9600);
+    CHECK(rest[2 * 4799] == 0.25f && rest[2 * 4800] == 0.0f);
+    CHECK(mixer.isIdle());
 }
 
 // The corner of the Elegant style is rounder than that of the system.

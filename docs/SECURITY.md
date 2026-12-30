@@ -67,7 +67,9 @@ In the `Ctrl+Y` preview, the `thumbnailer` returns finished pixels, at the size 
 
 The thumbnails in the list are PNGs from the `thumbnailer` or from the system's shared cache (`~/.cache/thumbnails`), made by other programs.
 
-The wallpaper gives its colours to the light of the window that asks about an AppImage. Its path comes from the settings of the system (`~/.config/cutefish/services.conf`, at most 256 KB). The `thumbnailer` turns the picture into at most 96 × 96 pixels, with a limit of 3 s, and the window checks the measures and keeps only nine numbers.
+The wallpaper gives its colours to the light of the window that asks about an AppImage. Its path comes from the service of the system that changes it (`org.cutefish.Services`, with 150 ms to answer) or, without an answer, from its settings (`~/.config/cutefish/services.conf`, at most 256 KB). The `thumbnailer` turns the picture into at most 96 × 96 pixels, with a limit of 3 s, and the window checks the measures and keeps only nine numbers.
+
+To be moved, the search asks the session where its window is (`org.cutefish.WindowDebug1`). The answer lists every window: at most 4 MB are read, only the entry with the application identifier and the title of the search is used, and nothing of the others is kept or written to a log. The only window it moves is its own.
 
 The icon of a Reef application is the `.icns` that its `Info.plist` names, inside the `Resources` folder of the bundle. The `thumbnailer` reads it with the limits of an image. An application without an `.icns` keeps the generic icon.
 

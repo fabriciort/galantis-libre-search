@@ -66,6 +66,17 @@ struct SearchConfig {
     // "system" or one of ui_languages(). Not "language", which very old files
     // used for something else.
     std::string ui_language = "system";
+    // Where the search opens: "grid" takes it to the closest of its points and
+    // "free" leaves it anywhere. From 0 to 1 of the way that the bar can go
+    // (placement.h), in the output with that name or in the main one.
+    static constexpr double kDefaultPositionX = 0.5;
+    static constexpr double kDefaultPositionY = 0.275;
+    std::string position_mode = "grid";
+    double position_x = kDefaultPositionX;
+    double position_y = kDefaultPositionY;
+    std::string position_screen;
+    // Moving the search changes where it opens.
+    bool position_remember = true;
     // Hidden test-only toggle (not shown in Settings UI).
     bool simulate_answers = false;
     bool save_search_history = true;
@@ -91,6 +102,8 @@ struct SearchConfig {
     std::string opening_light = "wallpaper";
     // The sound of that window.
     bool opening_sound = true;
+    // The sounds of the search when it expands, collapses or changes.
+    bool morph_sounds = true;
     // New versions: "auto" installs them, "download" downloads and asks, and
     // "off" does not look for them.
     std::string updates = "download";

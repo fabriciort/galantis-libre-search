@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 
@@ -68,11 +69,10 @@ std::string unescaped(std::string_view value)
     return out;
 }
 
-Wallpaper current_wallpaper()
-{
-    const auto text = small_file(config_dir().parent_path() / "cutefish" / "services.conf", kSettingsLimit);
-    return parse_wallpaper(text.value_or(""));
-}
+constexpr const char* kService = "org.cutefish.Services";
+constexpr const char* kAppearance = "/org/cutefish/Services/Appearance";
+constexpr const char* kInterface = "org.cutefish.Services.Appearance";
+constexpr size_t kLongestPath = 4096;
 
 // Changes when the picture is another one or was written again.
 std::string stamp_of(const std::string& path)
@@ -91,34 +91,79 @@ fs::path cache_file()
 
 } // namespace
 
-Wallpaper parse_wallpaper(std::string_view settings)
+Wallpaper wallpaper_of(std::string path, int64_t type, std::string colour)
 {
     Wallpaper out;
-    out.path = kDefaultPicture;
-    const auto ini = IniFile::parse(settings);
-    if (!ini)
+    if (type == 0) {
+        if (path.starts_with("file://"))
+            path = percent_decode(path.substr(7));
+        out.path = is_absolute(path) && path.size() <= kLongestPath ? path : kDefaultPicture;
         return out;
-    if (const auto* path = ini->get("Appearance", "Wallpaper"); path && !path->empty()) {
-        std::string value = unescaped(*path);
-        if (value.starts_with("file://"))
-            value = percent_decode(value.substr(7));
-        if (is_absolute(value))
-            out.path = value;
     }
-    const auto* type = ini->get("Appearance", "BackgroundType");
-    if (!type || *type == "0")
-        return out;
-    out.path.clear();
-    if (const auto* text = ini->get("Appearance", "BackgroundColor")) {
-        std::string hex = unescaped(*text);
-        if (hex.size() == 9) // #AARRGGBB
-            hex.erase(1, 2);
-        unsigned value = 0;
-        if (hex.size() == 7 && hex[0] == '#'
-            && std::from_chars(hex.data() + 1, hex.data() + 7, value, 16).ptr == hex.data() + 7)
-            out.colour = {static_cast<uint8_t>(value >> 16), static_cast<uint8_t>(value >> 8), static_cast<uint8_t>(value)};
-    }
+    if (colour.size() == 9) // #AARRGGBB
+        colour.erase(1, 2);
+    unsigned value = 0;
+    if (colour.size() == 7 && colour[0] == '#'
+        && std::from_chars(colour.data() + 1, colour.data() + 7, value, 16).ptr == colour.data() + 7)
+        out.colour = {static_cast<uint8_t>(value >> 16), static_cast<uint8_t>(value >> 8), static_cast<uint8_t>(value)};
     return out;
+}
+
+Wallpaper parse_wallpaper(std::string_view settings)
+{
+    const auto ini = IniFile::parse(settings);
+    const auto value = [&](const char* key) {
+        const auto* text = ini ? ini->get("Appearance", key) : nullptr;
+        return text ? unescaped(*text) : std::string();
+    };
+    const std::string type = value("BackgroundType");
+    return wallpaper_of(value("Wallpaper"), type.empty() || type == "0" ? 0 : 1, value("BackgroundColor"));
+}
+
+Wallpaper current_wallpaper()
+{
+    using namespace cutefish::base;
+    if (const auto* bus = dbus::Connection::session()) {
+        auto question = bus->newMethodCall(kService, kAppearance, "org.freedesktop.DBus.Properties", "GetAll");
+        question.append(std::string(kInterface));
+        const auto answer = bus->call(question, std::chrono::milliseconds(150));
+        std::optional<std::string> path, colour;
+        std::optional<int32_t> type;
+        if (!answer.arguments().empty()) {
+            for (const dbus::Variant& entry : answer.arguments()[0].items()) {
+                if (entry.items().size() != 2 || entry.items()[1].items().size() != 1)
+                    continue;
+                const std::string name = entry.items()[0].value<std::string>();
+                const dbus::Variant& value = entry.items()[1].items()[0];
+                if (name == "wallpaper")
+                    path = value.get<std::string>();
+                else if (name == "backgroundType")
+                    type = value.get<int32_t>();
+                else if (name == "backgroundColor")
+                    colour = value.get<std::string>();
+            }
+        }
+        if (path && type)
+            return wallpaper_of(*path, *type, colour.value_or(""));
+    }
+    const auto text = small_file(config_dir().parent_path() / "cutefish" / "services.conf", kSettingsLimit);
+    return parse_wallpaper(text.value_or(""));
+}
+
+cutefish::base::dbus::Match watch_wallpaper(std::function<void()> changed)
+{
+    const auto* bus = cutefish::base::dbus::Connection::session();
+    if (!bus)
+        return {};
+    cutefish::base::dbus::MatchRule rule;
+    rule.sender = kService;
+    rule.path = kAppearance;
+    rule.interface = kInterface;
+    return bus->subscribe(rule, [changed = std::move(changed)](const cutefish::base::dbus::Message& message) {
+        const std::string what = message.member();
+        if (what == "wallpaperChanged" || what == "backgroundTypeChanged" || what == "backgroundColorChanged")
+            changed();
+    });
 }
 
 WallpaperLight light_of(const uint32_t* pixels, int width, int height)
@@ -161,9 +206,8 @@ WallpaperLight light_of(const uint32_t* pixels, int width, int height)
     return out;
 }
 
-std::optional<WallpaperLight> known_wallpaper_light()
+std::optional<WallpaperLight> known_wallpaper_light(const Wallpaper& wallpaper)
 {
-    const Wallpaper wallpaper = current_wallpaper();
     if (wallpaper.path.empty()) {
         const auto& c = wallpaper.colour;
         const uint32_t pixel = 0xff000000u | uint32_t(c[0]) << 16 | uint32_t(c[1]) << 8 | c[2];
@@ -182,9 +226,8 @@ std::optional<WallpaperLight> known_wallpaper_light()
     return light;
 }
 
-std::optional<WallpaperLight> read_wallpaper_light(const std::atomic<bool>* cancel)
+std::optional<WallpaperLight> read_wallpaper_light(const Wallpaper& wallpaper, const std::atomic<bool>* cancel)
 {
-    const Wallpaper wallpaper = current_wallpaper();
     std::error_code error;
     const fs::path picture = fs::canonical(wallpaper.path, error);
     const std::string stamp = stamp_of(wallpaper.path);

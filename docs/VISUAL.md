@@ -50,9 +50,24 @@ On screens of 90 Hz or more, the pace is adaptive:
 
 A steady 60 Hz looks smoother than alternating between 8 and 16 ms.
 
+## Position
+
+The place of the search is a part of the way the bar can go inside the work area, 12 px from its edges (`src/placement.h`), so it is the same on any screen. By default, the bar is centred with its top at about 26% of a 1920 × 1080 screen.
+
+| Mode | When the bar is dragged |
+|---|---|
+| Magnetic grid | the bar follows the pointer and is pulled by the closest of 25 points: 5 columns and 5 rows, the same from every side. Dropped, it glides to the point, or to the one it was thrown at. The points appear while it is held |
+| Free | the bar stays exactly where it is dropped |
+
+- The pull grows smoothly as the bar comes closer, inside 1.5 times the height of the bar.
+- The search opens where it was left, on the same screen. With `position_remember` off, it goes back to the chosen place. A screen that is no longer there gives way to the main one.
+- When what opens does not fit below the bar, the search moves just enough to show it, and goes back when it closes.
+- `src/placer.cpp` moves the window: it adds the movement of the pointer to the place the session gives, with one request at a time. Without that service, the compositor moves it, and there is no grid.
+- In the preferences, a picture of the screen shows the bar. It can be dragged, clicked or moved with the arrow keys.
+
 ## Elegant
 
-A pill centred at 14% from the top of the screen and a separate card below. The position is not remembered: it always opens in the centre.
+A pill and a separate card below.
 
 The measures are for a 384 × 64 pill and grow with the screen by `min(width × 210 / 990 / 384, height × 0.86 / 467)`. At 2560 × 1440 the pill is 543 px wide and the grid, 853 px.
 
@@ -94,7 +109,7 @@ Content that enters or leaves is blurred by `SoftLayer`, which captures the imag
 
 ## Modern
 
-A pill with four round buttons beside it. On typing, everything becomes a single panel. The position is remembered while the resident process is open.
+A pill with four round buttons beside it. On typing, everything becomes a single panel.
 
 | Element | Measure |
 |---|---|
@@ -174,13 +189,23 @@ The rest follows from that time. The content appears in the crest out of the dee
 
 **Light.** The crest is a tube with a white heart, a body with colour and a long aura over what it has just crossed. A highlight slides across it, the rim of the window catches it, and a few points of dust twinkle behind. In the dark theme the light adds up and covers the glass. In the light theme, where white says nothing, it is a translucent white with its colour and a soft shade at the sides.
 
-The colours come from the wallpaper (`src/core/wallpaper.h`): three parts of the middle of the picture, each with its vivid pixels weighing more, at full brightness and at most 62% of saturation. A picture without colour gives white. They are kept in the cache. For a wallpaper that is not there, the wave starts white and takes the colours when a thread has read them, in 15 to 170 ms in the measured pictures. `opening_light` also has `white` and `none`.
+The colours come from the wallpaper in use, and follow it when it changes with the window open (`src/core/wallpaper.h`): three parts of the middle of the picture, each with its vivid pixels weighing more, at full brightness and at most 62% of saturation. A picture without colour gives white. They are kept in the cache. For a wallpaper that is not there, the wave starts white and takes the colours when a thread has read them, in 15 to 170 ms in the measured pictures. `opening_light` also has `white` and `none`.
 
 **Primary button.** Under the pointer, the same colours appear behind the accent, darkened to keep the label readable, and a bright spot on the lower lip follows the pointer. The label keeps its colour. One spring controls the strength and another the position, so entering and leaving can turn around at any moment. The pointer is asked to the window, and works when it was over the button before the button was enabled. The layer covers the button and one radius around it, and goes away with the light. No frame is requested when nothing moves.
 
 **Sound.** `sounds/appimage.wav`, played by a program of its own (`chime`), so the window does not load PipeWire nor wait for it. `permission` starts it before the window and writes a byte to it when the first frame is presented, or 100 ms after it was sent when the compositor does not tell.
 
 A device without sound for some seconds is suspended, and the speakers of a monitor swallow the beginning of what wakes them. So the sound only begins when the device has been awake for 0.6 s. To have it awake by then, the resident search starts `chime --wake` as soon as a result is an AppImage that would be asked about: it plays silence for 20 s. When the window comes before that, the sound waits, and after 1.5 s it is not played. Without a device or without PipeWire nothing is heard and nothing else changes. `opening_sound` turns all of it off.
+
+The search has three sounds of its own, turned off by `morph_sounds`:
+
+| Sound | When |
+|---|---|
+| `sounds/expand.wav` | the card opens, or the bar becomes the panel |
+| `sounds/collapse.wav` | the card closes |
+| `sounds/switch.wav` | the card becomes another one: menu, applications, results, clipboard |
+
+`src/cues.h` compares what is on the screen in one frame with the one before, so a change in several steps has one sound. `chime --panel` starts with the first opening, keeps the device awake while the search is open and ends 90 s after it closes. A sound that would be more than 0.2 s late is not played, the same one is not repeated within 0.33 s, and a new one fades the one before in 55 ms.
 
 **Shaders.** The body is `src/shaders/permission_liquid.glsl`, shared by two hosts:
 

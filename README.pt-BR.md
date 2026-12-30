@@ -23,27 +23,8 @@ Use o atalho, digite e abra aplicativos, arquivos, ações do sistema e itens co
 - **Ações:** bloquear a tela, capturar a tela, esvaziar a lixeira e outras.
 - **Área de transferência:** encontre e reutilize o que você copiou.
 - **Calculadora:** contas, conversão de unidades e dicionário.
+- **Do seu jeito:** a busca abre onde você a deixar. Uma grade magnética ajuda a posicioná-la, ou ela pode ficar em qualquer lugar da tela.
 - **Atualizações:** as novas versões são baixadas e apresentadas em uma janela com o que mudou. Elas também podem ser instaladas automaticamente, ou não ser procuradas.
-
-<p align="center">
-  <img src="docs/images/reef.pt-BR.png" width="527" alt="Ghostty e Rex, dois aplicativos do macOS instalados pelo Reef, nos resultados da busca">
-</p>
-
-<p align="center">
-  <img src="docs/images/appimage.pt-BR.png" width="527" alt="Três AppImages soltos em uma pasta, com ícone e versão, nos resultados da busca">
-</p>
-
-<p align="center">
-  <img src="updates/0.6.5/wave.pt-BR.webp" width="620" alt="A janela que pergunta se um AppImage pode abrir: uma onda de luz com as cores do papel de parede traz o conteúdo de cima para baixo">
-</p>
-
-<p align="center">
-  <img src="docs/images/preferences-appimages.pt-BR.png" width="620" alt="A lista dos AppImages permitidos nas preferências, cada um com o ícone, o lugar e um botão para remover">
-</p>
-
-<p align="center">
-  <img src="docs/images/news-window.pt-BR.png" width="600" alt="A janela que apresenta uma nova versão, com uma imagem, o que mudou e o botão de atualizar">
-</p>
 
 O índice e o histórico ficam no seu computador. O dicionário on-line e a busca na web só usam a internet quando você pede, e uma nova versão é procurada uma vez por dia. Tudo isso pode ser desativado. Veja [Segurança e privacidade](docs/SECURITY.md) (em inglês).
 
@@ -56,7 +37,7 @@ Feita para o CutefishOS. Também funciona no Debian 13 (amd64) em uma sessão Wa
 Baixe o `.deb` em [Releases](https://github.com/fabriciort/galantis-libre-search/releases) e, na mesma pasta, execute:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.5_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.6_amd64.deb
 ```
 
 Saia da sessão, entre de novo e pressione `Super+Espaço`. As próximas versões chegam pela própria busca.

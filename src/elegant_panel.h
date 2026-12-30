@@ -27,6 +27,7 @@
 
 #include "flow_grid.h"
 #include "glass.h"
+#include "placement.h"
 #include "transition.h"
 #include "assistant.h"
 #include "overlay_panel.h"
@@ -37,7 +38,7 @@ namespace elegant {
 // Logical coordinates. The toolkit applies the output scale exactly once.
 struct Metrics {
     explicit Metrics(cutefish::ui::RectF screen)
-        : scale(std::min(screen.width * 210 / 990 / 384, screen.height * .86 / 467)) {}
+        : scale(placement::elegant_scale(screen.size())) {}
     const double scale;
     const double pillW = 384.0 * scale;
     const double pillH = 64.0 * scale;
@@ -154,16 +155,16 @@ public:
     void lostFocus() override;
     void motion(bool moved) override;
     bool isOpen() const override { return visible || closing; }
+    void pointerMove(const cutefish::ui::PointerEvent& e) override;
+    void pointerRelease(const cutefish::ui::PointerEvent& e) override;
 
     // Exposed strictly for the offscreen --render-states mode so it can
     // deterministically display the detached 4-row quick menu.
     void setQuickMenuVisible(bool show);
 
     // Screen coordinates refer to the pill, independent of the fixed surface.
-    void resetToScreenCenter();
     cutefish::ui::RectF pillScreenRect() const;
     cutefish::ui::RectF cardScreenRect() const;
-    void notifyScreenDragged(cutefish::ui::PointF newPillTopLeft);
     void cardPointerMoved(cutefish::ui::PointF cardLocalPos);
     cutefish::base::json::Value::Object navigationState() const;
 
@@ -245,6 +246,8 @@ private:
     void syncCaretOverlay();
     void syncFieldTextMirror();
     void resetCaretBlink();
+    void appear();
+    void fitOnScreen(cutefish::ui::SizeF card);
     void hideCard();
     void updateCardPlacement(double gapY);
     void updateWindowGeometry(double w, double h, bool hasCard);
@@ -306,9 +309,6 @@ private:
     History& history;
     int& generation;
     std::function<void()> closePanel;
-    cutefish::ui::RectF openingScreen;
-    cutefish::ui::PointF virtualPillTopLeft{};
-    bool virtualPosInitialized = false;
 
     InputField* field = nullptr;
     cutefish::ui::Label* fieldTextMirror = nullptr;

@@ -2,7 +2,24 @@
 
 What is new in each version. The packages are in the [releases](https://github.com/fabriciort/galantis-libre-search/releases).
 
-## 0.6.5 · 2026-12-30
+## 0.6.6 · 2026-12-30
+
+**The search where you want it.**
+
+<p align="center">
+  <img src="updates/0.6.6/position.webp" width="620" alt="The bar of the search being dragged over a desktop: the points of the grid appear, and the closest one is outlined">
+</p>
+
+- The search opens a little lower, at about a quarter of the height of the screen.
+- It opens where it was left, in both styles, also after the computer restarts. Preferences, Appearance, Position: this can be turned off, and a button takes it back to the default place.
+- Two ways of moving it. With the magnetic grid, the points of the screen appear while it is held, the closest one pulls it, and it glides there when it is dropped. In the free mode, it stays exactly where it is dropped.
+- In the preferences, the place can also be chosen on a picture of the screen, with the pointer or the arrow keys.
+- When it is near the bottom of the screen, the search moves up just enough to show the results, and goes back when it closes.
+- The search has sounds when it expands, collapses and changes. They can be turned off in Preferences, Appearance.
+- The window that asks about an AppImage has a new sound.
+- Fixed: the light of that window had the colors of the original wallpaper of the system. It has those of the one in use, and follows it when it changes.
+
+## [0.6.5](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.6.5) · 2026-12-30
 
 **A wave of light for the AppImages.**
 

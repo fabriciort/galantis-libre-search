@@ -145,11 +145,23 @@ public:
         return TextField::keyRelease(e);
     }
     bool keyPress(const KeyEvent& e) override { return handle(e) || TextField::keyPress(e); }
+    // With nothing written, the field moves the window too.
+    std::function<Placer*()> placer;
+    void pointerMove(const PointerEvent& e) override
+    {
+        if (!placer()->move(mapToWindow(e.position)))
+            TextField::pointerMove(e);
+    }
+    void pointerRelease(const PointerEvent& e) override
+    {
+        if (!placer()->release())
+            TextField::pointerRelease(e);
+    }
     void pointerPress(const PointerEvent& e) override
     {
         if (text().empty() && e.button == MouseButton::Left) {
             setFocus();
-            window()->startMove();
+            placer()->press(mapToWindow(e.position));
         } else TextField::pointerPress(e);
     }
 };
@@ -430,6 +442,7 @@ class Panel : public OverlayPanel {
         if (target == h) return;
         target = h;
         expansion.aim(h, {22.0, 0.84});
+        if (placer) placer->fit({0, 0, pill, h});
         frames.start();
     }
 
@@ -1082,6 +1095,7 @@ class Panel : public OverlayPanel {
         activeMimeFilter.clear();
         if (next != 2) suggestedFileApps.clear();
         mode = next == mode ? 0 : next;
+        frames.start(); // it has a sound also with the same height
         field->setFocus();
         search();
     }
@@ -1102,6 +1116,7 @@ class Panel : public OverlayPanel {
         thumbTimer.stop();
         indexPollTimer.stop();
         frames.stop();
+        cues->show(false, 0);
         // Wayland toplevels stay mapped on Window::hide() (embedded only).
         // Drop the window after the current input callback has unwound.
         closePanel();
@@ -1331,7 +1346,7 @@ class Panel : public OverlayPanel {
                 closeWelcome(true);
                 return;
             }
-            if (y < header) host.startMove();
+            if (y < header) placer->press(mapToWindow(e.position));
             return;
         }
         if (form == Form::Params) {
@@ -1353,7 +1368,7 @@ class Panel : public OverlayPanel {
                     return;
                 }
             }
-            if (y < curHeaderH()) host.startMove();
+            if (y < curHeaderH()) placer->press(mapToWindow(e.position));
             return;
         }
         if (form!=Form::None) return;
@@ -1367,7 +1382,7 @@ class Panel : public OverlayPanel {
         if (int next = buttonAt(x,y)) { switchMode(next); return; }
         if ((browsingApps() || browsingFiles()) && !looking && x>=pill-88 && y<header) { toggleLayout(); return; }
         if (mode && x<56 && y<header) { switchMode(0); return; }
-        if (y < header) { field->setFocus(); host.startMove(); return; }
+        if (y < header) { field->setFocus(); placer->press(mapToWindow(e.position)); return; }
         if (looking) { looking=false; confirming=false; refresh(); return; }
         if (grouped()) {
             double dy=y-header;
@@ -1697,6 +1712,7 @@ class Panel : public OverlayPanel {
     elegant::GlassSettings glass;
     double glassTint = 0.5;
     std::optional<GlassMaterial> appliedGlass;
+    motion::Spring seen{1};
 
 public:
     Panel(Window& w, int& serial, History& recent, std::function<void()> close)
@@ -1707,11 +1723,15 @@ public:
         host.setSkipTaskbar(true);
         host.setLevel(WindowLevel::AboveDock);
         host.setResizeAroundCenter(false);
-        host.setRestoreId(std::string(search_core::kPackage) + "-panel");
         glass = elegant::readGlassSettings();
         applyGlassMaterial();
         frames.advance = [this](double dt) {
             bool moving = expansion.step(dt);
+            cues->show(target > header, mode + 8 * int(form) + 64 * int(looking) + 128 * int(showingWelcome));
+            if (seen.x != seen.target) {
+                moving |= seen.step(dt, .002);
+                host.setOpacity(std::clamp(seen.x, 0., 1.));
+            }
             moving |= buttons.step(dt, .001);
             if (indexingActive && idxEstimated <= 0) {
                 idxPhase = std::fmod(idxPhase + dt * 3.0, M_PI * 2.0);
@@ -1749,6 +1769,7 @@ public:
             }
         };
         field = child<Field>({56, 0, pillRestWidth - 74, header});
+        field->placer = [this] { return placer; };
         field->setFrameVisible(false);
         field->setTextMargins(0, 0);
         field->setMaximumLength(1024);
@@ -2078,12 +2099,24 @@ public:
                 && Application::instance()->platform() == Application::Platform::Wayland) {
                 send({{"op", "status"}});
             }
+            placer->onReady = [this] {
+                seen.aim(1, {30, 1});
+                frames.start();
+            };
+            placer->fit({0, 0, pill, target});
+            placer->open({0, 0, pill, header}, {pill, height});
+            if (!placer->isReady()) {
+                seen = motion::Spring(0);
+                host.setOpacity(0);
+            }
             host.show();
             field->setFocus();
         }
     }
 
     void lostFocus() override { dismiss(); }
+    void pointerMove(const PointerEvent& e) override { placer->move(mapToWindow(e.position)); }
+    void pointerRelease(const PointerEvent&) override { placer->release(); }
     void preview()
     {
         auto point = host.pointerPosition();
@@ -2128,23 +2161,30 @@ int renderStates(const std::string& outputDir, const std::string& style, bool gl
     int serial = 0;
     History history;
     std::unique_ptr<Window> window;
+    std::unique_ptr<Placer> placer; // goes before its window
+    Cues cues;
     OverlayPanel* view = nullptr;
     auto loop = base::EventLoop::current();
     auto release = [&] {
         if (view && !view->isOpen()) {
             view = nullptr;
+            placer.reset();
             window.reset();
         }
     };
     auto create = [&] {
         view = nullptr;
+        placer.reset();
         window = std::make_unique<Window>();
+        placer = std::make_unique<Placer>(*window, PlaceSettings{}, RectF{0, 0, 2560, 1440});
         std::unique_ptr<OverlayPanel> panel;
         if (style == "golden-gate")
             panel = std::make_unique<ElegantPanel>(*window, serial, history, [&] { loop->post(release); });
         else
             panel = std::make_unique<Panel>(*window, serial, history, [&] { loop->post(release); });
         view = panel.get();
+        view->placer = placer.get();
+        view->cues = &cues;
         window->setContentView(std::move(panel));
     };
 
@@ -2444,9 +2484,14 @@ int main(int argc, char** argv)
     std::string buffer;
     auto loop = base::EventLoop::current();
     std::unique_ptr<Window> window;
+    std::unique_ptr<Placer> placer; // goes before its window
+    PlaceSettings place;
+    Cues cues;
+    std::string heard;
+    if (test)
+        cues.recorded = &heard;
     int serial = 0;
     History history;
-    bool firstOpen = true;
     auto primaryScreenRect = [&]() -> RectF {
         auto screens = app.screens();
         if (screens.empty())
@@ -2472,37 +2517,35 @@ int main(int argc, char** argv)
     auto release = [&] {
         if (view && !view->isOpen()) {
             view = nullptr;
+            placer.reset();
             window.reset();
+            cues.closed();
         }
     };
     auto open = [&] {
         window = std::make_unique<Window>();
         if (test) window->setScale(testScale);
+        placer = std::make_unique<Placer>(*window, place, primaryScreenRect());
+        placer->onPlaced = [&](const PlaceSettings& to) {
+            if (place.remember)
+                place = to;
+            send({{"op", "place"}, {"x", to.spot.x}, {"y", to.spot.y}, {"screen", to.screen}});
+        };
         std::unique_ptr<OverlayPanel> panel;
         if (activeStyle == "golden-gate") {
             auto gg = std::make_unique<ElegantPanel>(*window, serial, history, [&] { loop->post(release); },
-                                                        primaryScreenRect());
+                                                        placer->screen());
             panel = std::move(gg);
         } else {
             panel = std::make_unique<Panel>(*window, serial, history, [&] { loop->post(release); });
         }
         view = panel.get();
+        view->placer = placer.get();
+        view->cues = &cues;
+        loop->post([&] { cues.opened(); }); // the window comes first
         window->setContentView(std::move(panel));
         window->onCloseRequested = [&] { if (view) view->lostFocus(); };
         window->onActiveChanged = [&] { if (view && !window->isActive()) view->lostFocus(); };
-        // The golden-gate style always opens centered at 14% from top of the primary screen
-        // (forgetting any previous drag on close). Classic preserves
-        // its original firstOpen-only behavior.
-        if (activeStyle == "golden-gate" || firstOpen) {
-            auto screens = app.screens();
-            if (!screens.empty() || activeStyle == "golden-gate") {
-                const RectF r = primaryScreenRect();
-                window->setPlacementAnchor(PlacementAnchor{
-                    {r.x + r.width/2, r.y + .14*r.height, 1, 1}, PopupAnchor::Bottom, PopupAnchor::Bottom});
-            }
-            if (activeStyle != "golden-gate")
-                firstOpen = false;
-        }
     };
     // The resident has no session bus of its own: it follows the language that
     // the toolkit reads here, so the results and the panel always agree.
@@ -2536,6 +2579,11 @@ int main(int argc, char** argv)
                     themeChoice = (*msg)["theme"].toString();
                     applyTheme();
                 }
+                place.update(*msg);
+                if (placer)
+                    placer->setGrid(place.grid);
+                if ((*msg)["morph_sounds"].isBool())
+                    cues.setEnabled(!test && (*msg)["morph_sounds"].toBool());
                 if (op == "reload_config") {
                     if (view) view->receive(*msg);
                     buffer.erase(0, end+1);
@@ -2544,7 +2592,8 @@ int main(int argc, char** argv)
                 if (op == "reset") {
                     if (view) view->lostFocus();
                     release();
-                    firstOpen = true;
+                    place.spot = {};
+                    place.screen.clear();
                     open();
                     view->receive(Json::object({{"op", "show"}}));
                 } else if (!window && (op == "toggle" || op == "show")) {
@@ -2556,7 +2605,7 @@ int main(int argc, char** argv)
                 } else if (test && op == "glass") {
                     TestInput::setGlassAvailable((*msg)["available"].toBool());
                 } else if (test && op == "state") {
-                    send({{"open", bool(window)}, {"style", activeStyle}});
+                    send({{"open", bool(window)}, {"style", activeStyle}, {"heard", std::exchange(heard, {})}});
                 } else if (!window) {
                     // Late results from a dismissed search.
                 } else if (test && op == "frame") {
@@ -2592,8 +2641,15 @@ int main(int argc, char** argv)
                         TestInput::scroll(*window, pt, e);
                     }
                 } else if (test && op == "drag") {
-                    if (auto* gg = dynamic_cast<ElegantPanel*>(view))
-                        gg->notifyScreenDragged({(*msg)["x"].toDouble(), (*msg)["y"].toDouble()});
+                    // Where the top left of the bar goes, as with the pointer: a step
+                    // starts it and the other one takes it there.
+                    auto* gg = dynamic_cast<ElegantPanel*>(view);
+                    const PointF corner = gg ? gg->windowPoint({0, 0}) : PointF{};
+                    placer->press({0, 0});
+                    placer->move({5, 0});
+                    placer->move(PointF{(*msg)["x"].toDouble() + 5, (*msg)["y"].toDouble()} - corner - placer->windowPosition());
+                    std::this_thread::sleep_for(70ms); // held still, not thrown
+                    placer->release();
                 } else if (test && op == "move") {
                     const double mx = (*msg)["x"].toDouble();
                     const double my = (*msg).contains("y") ? (*msg)["y"].toDouble() : 25.0;
