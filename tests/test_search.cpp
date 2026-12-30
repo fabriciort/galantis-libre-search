@@ -38,6 +38,7 @@
 #include <filesystem>
 #include <fstream>
 #include <mutex>
+#include <memory>
 #include <optional>
 #include <string>
 #include <thread>
@@ -2145,9 +2146,15 @@ void test_migration_from_old_name()
 int main()
 {
     using namespace search_test;
-    // The engines of the tests keep application icons away from the real cache.
-    const TempDir private_cache;
-    const EnvGuard cache_home("XDG_CACHE_HOME", private_cache.path().string());
+    // Nothing here reads or changes the files of who runs the tests.
+    const TempDir home;
+    std::vector<std::unique_ptr<EnvGuard>> places;
+    for (const auto& [name, folder] : {std::pair{"XDG_CONFIG_HOME", "config"}, {"XDG_DATA_HOME", "data"},
+                                       {"XDG_CACHE_HOME", "cache"}, {"XDG_STATE_HOME", "state"}, {"XDG_RUNTIME_DIR", "run"}}) {
+        fs::create_directories(home / folder);
+        fs::permissions(home / folder, fs::perms::owner_all);
+        places.push_back(std::make_unique<EnvGuard>(name, (home / folder).string()));
+    }
     test_calculator_and_conversions();
     test_indexer_and_search();
     test_desktop_parsing_and_engine();

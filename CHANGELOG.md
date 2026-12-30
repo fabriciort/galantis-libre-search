@@ -17,7 +17,7 @@ What is new in each version. The packages are in the [releases](https://github.c
 - When it is near the bottom of the screen, the search moves up just enough to show the results, and goes back when it closes.
 - The search has sounds when it expands, collapses and changes. They can be turned off in Preferences, Appearance.
 - The window that asks about an AppImage has a new sound.
-- Fixed: the light of that window had the colors of the original wallpaper of the system. It has those of the one in use, and follows it when it changes.
+- The light of that window follows the wallpaper when it changes while the window is open. The wallpaper is asked to the system, and no longer depends on its settings file.
 
 ## [0.6.5](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.6.5) · 2026-12-30
 

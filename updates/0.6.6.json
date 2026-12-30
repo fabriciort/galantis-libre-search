@@ -38,9 +38,9 @@
           "text": "The window that asks about an AppImage has a new sound."
         },
         {
-          "kind": "fixed",
-          "title": "The colors of your wallpaper",
-          "text": "The wave of light had the colors of the original wallpaper of the system. Now it has those of yours, and follows it when it changes."
+          "kind": "better",
+          "title": "The light follows your wallpaper",
+          "text": "When the wallpaper changes, the light of the window that asks about an AppImage changes with it."
         }
       ]
     },
@@ -80,9 +80,9 @@
           "text": "A janela que pergunta sobre um AppImage tem um som novo."
         },
         {
-          "kind": "fixed",
-          "title": "As cores do seu papel de parede",
-          "text": "A onda de luz tinha as cores do papel de parede original do sistema. Agora tem as do seu, e o acompanha quando ele muda."
+          "kind": "better",
+          "title": "A luz acompanha o papel de parede",
+          "text": "Quando o papel de parede muda, a luz da janela que pergunta sobre um AppImage muda junto."
         }
       ]
     }
