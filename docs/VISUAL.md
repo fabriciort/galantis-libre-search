@@ -120,7 +120,7 @@ Buttons and panel use the same spring, `(22; 0.84)`.
 
 ## Preferences
 
-A window with the header, the colours and the measures of the settings of the system. `src/settings_view.h` has the parts and `src/settings.cpp`, the sections.
+A window with the header, the colours and the measures of the settings of the system. `src/settings_view.h` has the parts, `src/search_preview.h`, the preview of the search, and `src/settings.cpp`, the sections.
 
 | Part | Background |
 |---|---|
@@ -135,6 +135,20 @@ A window with the header, the colours and the measures of the settings of the sy
 - **Row:** the title at the left, a text under it only when it helps, and the control at the right. At least 44 high, and as high as its text needs. A thin line separates the rows. A row with an arrow opens a page inside the section.
 - **Default values:** a control that is not at its default has a round button at its left, which takes it back. The place of the button is always kept, so nothing moves.
 - **Sliders** say what each end means, and show the value while they are held. They save when released.
+
+### Preview of the search
+
+A small desktop of 204 high, in Appearance, where the search is only shapes: no text, no icon of the system and nothing of the user.
+
+| Part of the story | Time |
+|---|---|
+| Opening: the search appears, the text is typed, the results come in | 2.4 s |
+| Use: two steps down, `Enter`, the application opens and closes | 5.6 s |
+
+- **Elegant:** a pill and a card apart, the glow of the caret and the symbol of the best result in the pill. **Modern:** four buttons go into the pill, which becomes the panel, and the selection turns blue after the first arrow key.
+- It plays twice on a visit to the section, and once when the style changes or the pointer enters. It rests with the results open, and rests at once when a value of the glass is moved, the window is not the active one or the page scrolls it away. At rest it draws nothing.
+- The desktop is drawn once, sharp and blurred, and the glass is a part of the blurred image. Each frame repaints only what moved.
+- **Style and theme:** pictures of 88 × 56, radius 8, with the name under each. The chosen one has a ring of 2.5 in the accent of the system. The arrow keys change it.
 
 The veil keeps the sections readable when what is behind the window has the opposite tone. The glass uses `rim = 0`: the outline is the one that the system gives to every window.
 

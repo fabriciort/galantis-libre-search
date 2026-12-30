@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-29 20:17-0300\n"
+"POT-Creation-Date: 2026-12-29 20:57-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -427,15 +427,15 @@ msgid "All"
 msgstr ""
 
 #: src/core/engine.cpp src/core/filters.cpp src/elegant_panel.cpp
-#: src/overlay.cpp src/settings.cpp
+#: src/overlay.cpp
 msgid "Applications"
 msgstr ""
 
-#: src/core/engine.cpp src/elegant_panel.cpp src/overlay.cpp src/settings.cpp
+#: src/core/engine.cpp src/elegant_panel.cpp src/overlay.cpp
 msgid "Files"
 msgstr ""
 
-#: src/core/engine.cpp src/elegant_panel.cpp src/overlay.cpp src/settings.cpp
+#: src/core/engine.cpp src/elegant_panel.cpp src/overlay.cpp
 msgid "Actions"
 msgstr ""
 

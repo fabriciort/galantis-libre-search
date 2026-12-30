@@ -202,7 +202,7 @@ void test_controls_save()
 
 void test_sliders_save_once()
 {
-    Shown shown("aparencia");
+    Shown shown("aparencia", {920, 900});
     auto* slider = shown.in<Slider>("Background blur");
     const int before = SearchConfig::load().blur_strength;
     const auto at = [&](double part) {
@@ -237,7 +237,7 @@ void test_theme_choice_repaints()
 {
     Shown shown("aparencia");
     for (const double part : {0.5, 0.85}) { // light, dark
-        shown.click(shown.in<SegmentedControl>("Theme"), part);
+        shown.click(shown.in<PictureChoice>("Theme"), part);
         TestInput::leavePointer(shown.window);
         shown.draw();
         const auto followed = shown.window.grab(shown.time += 1000000000);
@@ -251,6 +251,111 @@ void test_theme_choice_repaints()
         CHECK_EQ(different, size_t{0});
     }
     CHECK_EQ(SearchConfig::load().theme, std::string("dark"));
+}
+
+void test_picture_choices()
+{
+    Shown shown("aparencia");
+    auto* style = shown.in<PictureChoice>("Style");
+    CHECK_EQ(style->currentIndex(), 0);
+    shown.click(style, 0.8);
+    CHECK_EQ(SearchConfig::load().visual_style, std::string("classic"));
+    CHECK(shown.in<ResetDotButton>("Style")->isVisible());
+    // The keys stop at the ends.
+    style->setFocus(FocusReason::Keyboard);
+    shown.key(key::Right);
+    CHECK_EQ(style->currentIndex(), 1);
+    shown.key(key::Left);
+    CHECK_EQ(SearchConfig::load().visual_style, std::string("golden-gate"));
+    shown.key(key::Left);
+    CHECK_EQ(style->currentIndex(), 0);
+    shown.click(style, 0.8);
+    shown.click(shown.in<ResetDotButton>("Style"));
+    CHECK_EQ(style->currentIndex(), 0);
+    CHECK_EQ(SearchConfig::load().visual_style, std::string("golden-gate"));
+    // A press that leaves its picture chooses nothing.
+    const auto at = [&](double part) {
+        return style->mapToWindow({style->geometry().width * part, style->geometry().height * 0.4});
+    };
+    TestInput::press(shown.window, at(0.8));
+    TestInput::movePointer(shown.window, at(0.2));
+    TestInput::release(shown.window, at(0.2));
+    shown.draw();
+    CHECK_EQ(style->currentIndex(), 0);
+}
+
+// The story of the preview ends by itself, and stops when nobody sees it.
+void test_preview_rests()
+{
+    Shown shown("aparencia", {760, 520});
+    auto* scene = shown.all<SearchScene>().front();
+    const auto seconds = [&](double length) {
+        for (int i = 0; i < static_cast<int>(length * 20); ++i)
+            shown.window.grab(shown.time += 50000000);
+    };
+    const auto still = shown.window.grab(shown.time += 16666667);
+    const auto same = [&] {
+        const auto now = shown.window.grab(shown.time += 16666667);
+        return std::equal(still.bits(), still.bits() + static_cast<size_t>(still.width()) * static_cast<size_t>(still.height()), now.bits());
+    };
+    CHECK_FALSE(scene->isPlaying());
+    scene->setActive(true);
+    CHECK(scene->isPlaying());
+    seconds(5);
+    CHECK_FALSE(same());
+    seconds(15);
+    CHECK_FALSE(scene->isPlaying());
+    CHECK(same());
+    // Coming back to the window does not start it again; another window in use stops it.
+    scene->setActive(false);
+    scene->setActive(true);
+    CHECK_FALSE(scene->isPlaying());
+    shown.click(shown.in<PictureChoice>("Style"), 0.8);
+    CHECK(scene->isPlaying());
+    seconds(1);
+    scene->setActive(false);
+    seconds(1);
+    CHECK_FALSE(scene->isPlaying());
+    // Out of sight it stops too, and a value being chosen shows the search open.
+    scene->setActive(true);
+    shown.click(shown.in<PictureChoice>("Style"), 0.2);
+    CHECK(scene->isPlaying());
+    shown.all<ScrollView>().front()->setScrollPosition({0, 300});
+    seconds(0.2);
+    CHECK_FALSE(scene->isPlaying());
+    shown.all<ScrollView>().front()->setScrollPosition({0, 0});
+    shown.click(shown.in<PictureChoice>("Style"), 0.8);
+    auto* slider = shown.in<Slider>("Background blur");
+    slider->setFocus();
+    shown.key(key::Right);
+    seconds(0.5);
+    CHECK_FALSE(scene->isPlaying());
+}
+
+// Each part of the story begins as the one before it ends.
+void test_preview_is_continuous()
+{
+    const auto near = [](const ScenePose& a, const ScenePose& b, double most) {
+        // Without the search on the screen, the rest of it is not seen.
+        const bool hidden = a.pill < 0.01 && b.pill < 0.01;
+        for (double ScenePose::*value : {&ScenePose::pill, &ScenePose::app, &ScenePose::running, &ScenePose::bounce}) {
+            if (std::abs(a.*value - b.*value) > most)
+                return false;
+        }
+        for (double ScenePose::*value : {&ScenePose::typed, &ScenePose::found, &ScenePose::card, &ScenePose::rows,
+                                         &ScenePose::select, &ScenePose::press}) {
+            if (!hidden && std::abs(a.*value - b.*value) > most)
+                return false;
+        }
+        return true;
+    };
+    CHECK(near(scene::opening(scene::kOpening), {}, 0.004));
+    CHECK(near(scene::use(0), {}, 0.004));
+    CHECK(near(scene::use(scene::kUsing), scene::opening(0), 0.004));
+    for (double t = 0; t < scene::kOpening; t += 1 / 60.0)
+        CHECK(near(scene::opening(t), scene::opening(t + 1 / 60.0), 0.3));
+    for (double t = 0; t < scene::kUsing; t += 1 / 60.0)
+        CHECK(near(scene::use(t), scene::use(t + 1 / 60.0), 0.55));
 }
 
 void test_ignored_lists()
@@ -397,7 +502,8 @@ int main(int argc, char** argv)
     search_core::use_language("en_US");
     TestInput::setVerifiesLayout(true);
     int number = 0;
-    for (const auto test : {test_history, test_scroll_is_kept, test_controls_save, test_sliders_save_once, test_theme_choice_repaints, test_ignored_lists,
+    for (const auto test : {test_history, test_scroll_is_kept, test_controls_save, test_sliders_save_once, test_theme_choice_repaints, test_picture_choices,
+        test_preview_rests, test_preview_is_continuous, test_ignored_lists,
                             test_limits_and_keys, test_recording_a_shortcut, test_filter, test_room_for_the_texts}) {
         // Each one starts from the defaults.
         const std::string root = folder + "/" + std::to_string(++number);

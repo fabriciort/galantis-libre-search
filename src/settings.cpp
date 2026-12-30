@@ -1,6 +1,5 @@
 // Standalone Settings window (native Cutefish window
 // controls, solid content, sidebar with the glass of the search, live apply).
-#include "apps_glyph.h"
 #include "core/action_service.h"
 #include "core/actions.h"
 #include "core/app_icon.h"
@@ -16,6 +15,7 @@
 #include "core/thumbs.h"
 #include "core/update.h"
 #include "glass.h"
+#include "search_preview.h"
 #include "settings_view.h"
 #include "system_theme.h"
 
@@ -23,11 +23,9 @@
 #include <base/json.h>
 #include <base/timer.h>
 #include <ui/application.h>
-#include <ui/canvas_2d.h>
 #include <ui/check_box.h>
 #include <ui/dialog_window.h>
 #include <ui/event.h>
-#include <ui/fast_blur.h>
 #include <ui/file_chooser.h>
 #include <ui/header_backdrop.h>
 #include <ui/header_button.h>
@@ -103,6 +101,13 @@ constexpr double kHeaderHeight = 40.0;
 double glassTintOf(const SearchConfig& config)
 {
     return config.follow_dock_tint ? elegant::readDockGlassTint() : config.glass_tint / 100.0;
+}
+
+SearchLook lookOf(const SearchConfig& config)
+{
+    return {config.visual_style == "classic",
+            config.theme == "dark" || (config.theme != "light" && isDarkUi()),
+            config.blur_strength / 100.0, glassTintOf(config), config.follow_dock_tint};
 }
 
 std::optional<int64_t> parseStrictInt(std::string_view raw)
@@ -228,117 +233,6 @@ std::string vacuumError(const std::string& code)
     return tr("Try again in a moment.");
 }
 
-// The sections, in the order of the sidebar.
-constexpr int kAppearance = 0;
-constexpr int kSearch = 1;
-constexpr int kFiles = 2;
-constexpr int kClipboard = 3;
-constexpr int kShortcuts = 4;
-constexpr int kPrivacy = 5;
-constexpr int kUpdates = 6;
-constexpr int kActionsIcon = 7; // not a section: used by the style previews
-
-// Original minimal stroke icons.
-void drawNavIcon(Painter& p, int index, PointF center, Color color, double size = 16.0)
-{
-    const double s = size / 24.0;
-    Path g;
-    switch (index) {
-    case kAppearance: // contrast circle
-        g.addEllipse({4 * s, 4 * s, 16 * s, 16 * s});
-        g.moveTo(12 * s, 4 * s);
-        g.lineTo(12 * s, 20 * s);
-        break;
-    case kSearch: // lens
-        g.addEllipse({4.5 * s, 4.5 * s, 12 * s, 12 * s});
-        g.moveTo(15.2 * s, 15.2 * s);
-        g.lineTo(20 * s, 20 * s);
-        break;
-    case kFiles: // folder
-        g.moveTo(3 * s, 8.2 * s);
-        g.quadTo(3 * s, 5.8 * s, 5.4 * s, 5.8 * s);
-        g.lineTo(8.8 * s, 5.8 * s);
-        g.quadTo(9.9 * s, 5.8 * s, 10.6 * s, 6.7 * s);
-        g.lineTo(11.6 * s, 7.9 * s);
-        g.quadTo(12.2 * s, 8.5 * s, 13.1 * s, 8.5 * s);
-        g.lineTo(18.6 * s, 8.5 * s);
-        g.quadTo(21 * s, 8.5 * s, 21 * s, 10.9 * s);
-        g.lineTo(21 * s, 16.6 * s);
-        g.quadTo(21 * s, 19 * s, 18.6 * s, 19 * s);
-        g.lineTo(5.4 * s, 19 * s);
-        g.quadTo(3 * s, 19 * s, 3 * s, 16.6 * s);
-        g.close();
-        break;
-    case kClipboard: // two sheets
-        g.addRoundedRect({10.2 * s, 7.8 * s, 8.8 * s, 11.4 * s}, 2.1 * s, 2.1 * s);
-        g.moveTo(9.4 * s, 16 * s);
-        g.lineTo(7.4 * s, 16.6 * s);
-        g.quadTo(5.4 * s, 17.1 * s, 4.9 * s, 15.1 * s);
-        g.lineTo(3.4 * s, 8.6 * s);
-        g.quadTo(2.9 * s, 6.6 * s, 4.9 * s, 6 * s);
-        g.lineTo(10.4 * s, 4.6 * s);
-        g.quadTo(12.4 * s, 4.1 * s, 12.9 * s, 6.1 * s);
-        g.lineTo(13.2 * s, 7 * s);
-        break;
-    case kShortcuts: // keyboard
-        g.addRoundedRect({3 * s, 6 * s, 18 * s, 12 * s}, 3 * s, 3 * s);
-        g.moveTo(7 * s, 10 * s); g.lineTo(9 * s, 10 * s);
-        g.moveTo(11 * s, 10 * s); g.lineTo(13 * s, 10 * s);
-        g.moveTo(15 * s, 10 * s); g.lineTo(17 * s, 10 * s);
-        g.moveTo(7.5 * s, 14 * s); g.lineTo(16.5 * s, 14 * s);
-        break;
-    case kUpdates: // arrow into a tray
-        g.moveTo(12 * s, 3.6 * s);
-        g.lineTo(12 * s, 14.6 * s);
-        g.moveTo(7.6 * s, 10.4 * s);
-        g.lineTo(12 * s, 14.8 * s);
-        g.lineTo(16.4 * s, 10.4 * s);
-        g.moveTo(4 * s, 15.4 * s);
-        g.lineTo(4 * s, 17.4 * s);
-        g.quadTo(4 * s, 20 * s, 6.6 * s, 20 * s);
-        g.lineTo(17.4 * s, 20 * s);
-        g.quadTo(20 * s, 20 * s, 20 * s, 17.4 * s);
-        g.lineTo(20 * s, 15.4 * s);
-        break;
-    case kActionsIcon: // stacked diamonds
-        g.moveTo(10.8 * s, 3.9 * s);
-        g.quadTo(12 * s, 3.1 * s, 13.2 * s, 3.9 * s);
-        g.lineTo(19.6 * s, 7.9 * s);
-        g.quadTo(20.7 * s, 8.6 * s, 19.6 * s, 9.3 * s);
-        g.lineTo(13.2 * s, 13.3 * s);
-        g.quadTo(12 * s, 14.1 * s, 10.8 * s, 13.3 * s);
-        g.lineTo(4.4 * s, 9.3 * s);
-        g.quadTo(3.3 * s, 8.6 * s, 4.4 * s, 7.9 * s);
-        g.close();
-        g.moveTo(3.9 * s, 13.6 * s);
-        g.lineTo(10.8 * s, 18 * s);
-        g.quadTo(12 * s, 18.8 * s, 13.2 * s, 18 * s);
-        g.lineTo(20.1 * s, 13.6 * s);
-        break;
-    default: // kPrivacy: shield
-        g.moveTo(12 * s, 3 * s);
-        g.lineTo(19 * s, 6 * s);
-        g.lineTo(19 * s, 11.5 * s);
-        g.quadTo(19 * s, 17.5 * s, 12 * s, 21 * s);
-        g.quadTo(5 * s, 17.5 * s, 5 * s, 11.5 * s);
-        g.lineTo(5 * s, 6 * s);
-        g.close();
-        g.moveTo(9.2 * s, 12.2 * s);
-        g.lineTo(11.1 * s, 14.1 * s);
-        g.lineTo(14.9 * s, 10.1 * s);
-        break;
-    }
-    g.translate(center.x - 12 * s, center.y - 12 * s);
-    if (index == kAppearance) { // half of it is dark
-        Path half;
-        half.arcTo({4 * s, 4 * s, 16 * s, 16 * s}, 270, 180);
-        half.close();
-        half.translate(center.x - 12 * s, center.y - 12 * s);
-        p.fillPath(half, color);
-    }
-    strokeGlyph(p, g, color, std::max(1.3, 1.8 * s));
-}
-
 struct SectionInfo {
     const char* key; // for --section, not shown
     const char* title;
@@ -397,437 +291,6 @@ bool sectionExists(size_t index)
 {
     return static_cast<int>(index) != kUpdates || search_core::updates_available();
 }
-
-// Matches the overlay's 3-layer capsule rim (inner glow, lit hairline, dark outer edge).
-void paintPreviewCapsuleRim(Painter& p, const RectF& rect, double radius, bool darkMode)
-{
-    const double r = std::clamp(radius, 0.0, std::min(rect.width, rect.height) * 0.5);
-    if (rect.width < 4.0 || rect.height < 4.0 || r < 2.0)
-        return;
-
-    const double s = std::max(1.0, p.scale());
-    const double shadeW = std::max(0.5, 1.0 / s);
-    const double litStart = shadeW;
-    const double litW = std::max(0.75, 1.0 / s);
-    const double litEnd = litStart + litW;
-
-    auto ringPath = [&](double a, double b) {
-        Path path;
-        path.setFillRule(Path::FillRule::EvenOdd);
-        const RectF outer{rect.x + a, rect.y + a, rect.width - 2.0 * a, rect.height - 2.0 * a};
-        if (outer.width <= 0.0 || outer.height <= 0.0)
-            return path;
-        const double ro = std::clamp(r - a, 0.0, std::min(outer.width, outer.height) * 0.5);
-        path.addRoundedRect(outer, ro, ro);
-        const RectF inner{rect.x + b, rect.y + b, rect.width - 2.0 * b, rect.height - 2.0 * b};
-        if (inner.width > 0.0 && inner.height > 0.0) {
-            const double ri = std::clamp(r - b, 0.0, std::min(inner.width, inner.height) * 0.5);
-            path.addRoundedRect(inner, ri, ri);
-        }
-        return path;
-    };
-
-    auto litStops = [](double peak) -> std::vector<GradientStopF> {
-        return {
-            {0.000, {1.0, 1.0, 1.0, 1.000 * peak}},
-            {0.250, {1.0, 1.0, 1.0, 0.419 * peak}},
-            {0.500, {1.0, 1.0, 1.0, 0.000}},
-            {0.750, {1.0, 1.0, 1.0, 0.256 * peak}},
-            {1.000, {1.0, 1.0, 1.0, 0.350 * peak}},
-        };
-    };
-
-    Path outerClip;
-    outerClip.addRoundedRect(rect, r, r);
-    const PointF gStart{rect.x, rect.y};
-    const PointF gEnd{rect.x, rect.bottom()};
-    const double glowScale = darkMode ? 1.0 : 0.35;
-
-    Canvas2D c(p);
-    c.save();
-    c.clipToPath(outerClip);
-
-    c.setComposite(Canvas2D::Composite::Screen);
-    for (const auto& [a, b, alpha] : std::array<std::tuple<double, double, double>, 2>{{
-             {litStart, litEnd + 1.2 / s, 0.055 * glowScale},
-             {litEnd + 1.2 / s, litEnd + 2.6 / s, 0.025 * glowScale},
-         }}) {
-        c.save();
-        c.clipToPath(ringPath(a, b));
-        c.fillLinearGradient(litStops(alpha), gStart, gEnd, true, true);
-        c.restore();
-    }
-
-    c.save();
-    c.clipToPath(ringPath(litStart, litEnd));
-    c.fillLinearGradient(litStops(0.46), gStart, gEnd, true, true);
-    c.restore();
-
-    c.setComposite(Canvas2D::Composite::SourceOver);
-    const double shadePeak = darkMode ? 0.46 : 0.20;
-    const std::vector<GradientStopF> shadeStops = {
-        {0.000, {0.0, 0.0, 0.0, 0.300 * shadePeak}},
-        {0.500, {0.0, 0.0, 0.0, 1.000 * shadePeak}},
-        {1.000, {0.0, 0.0, 0.0, 0.300 * shadePeak}},
-    };
-    c.save();
-    c.clipToPath(ringPath(0.0, shadeW));
-    c.fillLinearGradient(shadeStops, gStart, gEnd, true, true);
-    c.restore();
-
-    c.restore();
-}
-
-// Rich miniature desktop wallpaper + window behind the search so live blur/theme changes pop unmistakably.
-class PreviewDesktopScene : public View {
-public:
-    bool dark = true;
-
-    void setDark(bool d)
-    {
-        if (dark != d) {
-            dark = d;
-            requestPaint();
-        }
-    }
-
-protected:
-    void paint(Painter& p) override
-    {
-        const double w = geometry().width;
-        const double h = geometry().height;
-        const RectF r{0, 0, w, h};
-        if (w <= 1.0 || h <= 1.0)
-            return;
-
-        // Multi-stop diagonal desktop wallpaper.
-        const Color bgTop = dark ? Color::rgb(0x0f2042) : Color::rgb(0x6fb7f0);
-        const Color bgBot = dark ? Color::rgb(0x0d363c) : Color::rgb(0xdff1f7);
-        p.fillRoundedRect(r, 0.0, LinearGradient::vertical(r, bgTop, bgBot));
-
-        // Layered diagonal color ribbons for high-contrast refraction behind glass.
-        Path wave1;
-        wave1.moveTo(-20, h * 0.85);
-        wave1.cubicTo(w * 0.22, h * 0.15, w * 0.56, h * 0.95, w + 20, h * 0.18);
-        wave1.lineTo(w + 20, h + 20);
-        wave1.lineTo(-20, h + 20);
-        wave1.close();
-        p.fillPath(wave1, Color::rgb(dark ? 0x2a6fe8 : 0x2f8cf2).withAlpha(dark ? 0.52 : 0.34));
-
-        Path wave2;
-        wave2.moveTo(w * 0.18, h + 10);
-        wave2.cubicTo(w * 0.42, h * 0.08, w * 0.72, h * 0.68, w + 20, -10);
-        wave2.lineTo(w + 20, h + 20);
-        wave2.close();
-        p.fillPath(wave2, Color::rgb(dark ? 0x1eb9a2 : 0x3ed4be).withAlpha(dark ? 0.44 : 0.36));
-
-        p.fillEllipse({w * 0.06, -34, 190, 130}, Color::rgb(dark ? 0x7b56e6 : 0xffc66b).withAlpha(dark ? 0.48 : 0.42));
-        p.fillEllipse({w * 0.66, h * 0.28, 220, 140}, Color::rgb(dark ? 0xe060a6 : 0x9b72f2).withAlpha(dark ? 0.36 : 0.28));
-
-        // Crisp sample window positioned behind the pill/card edge so blur level is obvious.
-        const RectF doc{w * 0.14, 16, w * 0.38, h - 32};
-        const Color docFill = dark ? Color::rgb(0x181c28).withAlpha(0.84) : Color::rgb(0xffffff).withAlpha(0.88);
-        const Color docEdge = dark ? Color::rgb(0xffffff).withAlpha(0.18) : Color::rgb(0x000000).withAlpha(0.12);
-        p.fillRoundedRect(doc, 9.0, docFill);
-        p.strokeRoundedRect(doc, 9.0, docEdge, 1.0);
-        p.fillEllipse({doc.x + 10, doc.y + 9, 6.5, 6.5}, Color::rgb(0xff605c));
-        p.fillEllipse({doc.x + 21, doc.y + 9, 6.5, 6.5}, Color::rgb(0xffbd44));
-        p.fillEllipse({doc.x + 32, doc.y + 9, 6.5, 6.5}, Color::rgb(0x00ca4e));
-        p.drawHorizontalLine(doc.x + 1, doc.y + 22, doc.width - 2, docEdge);
-
-        const Color ink = dark ? Color::rgb(0xffffff) : Color::rgb(0x1a2230);
-        p.fillRoundedRect({doc.x + 12, doc.y + 32, 84, 7}, 3.5, Color::rgb(0x3a90ff).withAlpha(0.90));
-        for (int i = 0; i < 6; ++i) {
-            const double lw = doc.width * (0.68 - (i % 3) * 0.14);
-            p.fillRoundedRect({doc.x + 12, doc.y + 48 + i * 14, lw, 4.5}, 2.2, ink.withAlpha(0.55));
-        }
-
-        // Crisp high-contrast stripes on the right so blur transitions read clearly across both sides.
-        for (int i = 0; i < 5; ++i) {
-            const double sx = w * 0.64 + i * 32;
-            const Color sc = (i % 2 == 0) ? Color::rgb(0xffb84d) : Color::rgb(0xffffff);
-            p.fillRoundedRect({sx, static_cast<double>(20 + (i % 2) * 18), 14.0, h - 54.0}, 5.0, sc.withAlpha(dark ? 0.56 : 0.62));
-        }
-
-        // Small desktop folder icon on far left edge (unblurred reference outside the glass).
-        const RectF fi{16, 22, 28, 22};
-        p.fillRoundedRect(fi, 5.0, Color::rgb(0x4ea1ff).withAlpha(0.95));
-        p.fillRoundedRect({fi.x, fi.y - 3, 12, 7}, 3.0, Color::rgb(0x73b6ff).withAlpha(0.95));
-    }
-};
-
-// Live visual preview widget rendering the actual search pill & card with real frosted blur.
-class AppearancePreview : public View {
-public:
-    AppearancePreview()
-    {
-        setClipsChildren(true);
-        setChildClipRadius(kGroupRadius);
-
-        m_scene = addChild<PreviewDesktopScene>();
-
-        for (auto& slot : m_slots) {
-            slot.clip = addChild<View>();
-            slot.clip->setClipsChildren(true);
-            slot.blur = slot.clip->addChild<FastBlurredCopy>(10.0);
-            slot.scene = slot.blur->setContent<PreviewDesktopScene>();
-        }
-
-        m_fg = addChild<PreviewForeground>(*this);
-
-        m_placeholder = m_fg->addChild<Label>(tr("Search"));
-        m_placeholder->setFontSize(13.2);
-        m_placeholder->setWeight(450);
-        m_placeholder->setVerticallyCentered(true);
-
-        static constexpr std::array<const char*, 3> kTitles{{trNoop("Applications"), trNoop("Files"), trNoop("Actions")}};
-        static constexpr std::array<const char*, 3> kHints{{"Ctrl+1", "Ctrl+2", "Ctrl+3"}};
-        for (size_t i = 0; i < 3; ++i) {
-            m_rowTitles[i] = m_fg->addChild<Label>(tr(kTitles[i]));
-            m_rowTitles[i]->setFontSize(12.2);
-            m_rowTitles[i]->setWeight(i == 0 ? 550 : 480);
-            m_rowTitles[i]->setVerticallyCentered(true);
-
-            m_rowHints[i] = m_fg->addChild<Label>(kHints[i]);
-            m_rowHints[i]->setFontSize(10.8);
-            m_rowHints[i]->setTextAlignment(Label::TextAlignment::Right);
-            m_rowHints[i]->setVerticallyCentered(true);
-        }
-
-        refreshState(SearchConfig{});
-    }
-
-    std::string style = "golden-gate";
-    std::string theme = "auto";
-    int blurStrength = SearchConfig::kDefaultBlurStrength;
-    double tint = SearchConfig::kDefaultGlassTint / 100.0;
-    bool dockScale = false;
-
-    bool effectiveDark() const
-    {
-        return theme == "dark" ? true : theme == "light" ? false : isDarkUi();
-    }
-
-    double heightForWidth(double) const override { return 172.0; }
-
-    void refreshState(const SearchConfig& config)
-    {
-        const bool oldDark = m_scene->dark;
-        style = config.visual_style;
-        theme = config.theme;
-        blurStrength = config.blur_strength;
-        tint = glassTintOf(config);
-        dockScale = config.follow_dock_tint;
-        const bool dark = effectiveDark();
-        const double blurRadius = (blurStrength / 100.0) * 20.0;
-
-        m_scene->setDark(dark);
-        for (auto& slot : m_slots) {
-            slot.scene->setDark(dark);
-            slot.blur->setRadius(blurRadius);
-            if (oldDark != dark)
-                slot.blur->contentChanged();
-        }
-
-        const Color fg = dark ? Color::rgb(0xffffff) : Color::rgb(0x15171a);
-        m_placeholder->setColor(fg.withAlpha(dark ? 0.62 : 0.56));
-        for (size_t i = 0; i < 3; ++i) {
-            m_rowTitles[i]->setColor(fg.withAlpha(i == 0 ? 0.96 : 0.86));
-            m_rowHints[i]->setColor(fg.withAlpha(dark ? 0.48 : 0.50));
-        }
-
-        layoutPreviewParts();
-        requestPaint();
-        m_fg->requestPaint();
-    }
-
-protected:
-    void layout() override
-    {
-        layoutPreviewParts();
-        for (auto& slot : m_slots)
-            slot.blur->contentChanged();
-    }
-
-private:
-    struct GlassSlot {
-        View* clip = nullptr;
-        FastBlurredCopy* blur = nullptr;
-        PreviewDesktopScene* scene = nullptr;
-    };
-
-    class PreviewForeground : public View {
-    public:
-        explicit PreviewForeground(AppearancePreview& owner) : m_owner(owner) {}
-
-    protected:
-        void paint(Painter& p) override { m_owner.paintForeground(p); }
-
-    private:
-        AppearancePreview& m_owner;
-    };
-
-    struct GeometryCache {
-        bool classic = false;
-        RectF pill;
-        RectF card;
-        std::array<RectF, 4> buttons{};
-    };
-
-    GeometryCache computeGeometry() const
-    {
-        GeometryCache g;
-        const double w = geometry().width;
-        const double h = geometry().height;
-        g.classic = (style == "classic");
-        if (g.classic) {
-            const double pillH = 38.0;
-            const double btnD = 38.0;
-            const double gap = 7.0;
-            const double pillW = std::clamp(w * 0.42, 180.0, 260.0);
-            const double totalW = pillW + 4.0 * (gap + btnD);
-            const double x0 = (w - totalW) * 0.5;
-            const double y0 = (h - pillH) * 0.5;
-            g.pill = {x0, y0, pillW, pillH};
-            for (size_t i = 0; i < 4; ++i)
-                g.buttons[i] = {x0 + pillW + gap + i * (btnD + gap), y0, btnD, btnD};
-        } else {
-            const double pw = std::clamp(w * 0.62, 260.0, 380.0);
-            const double ph = 36.0;
-            const double gap = 7.0;
-            const double ch = 98.0;
-            const double x0 = (w - pw) * 0.5;
-            const double y0 = (h - (ph + gap + ch)) * 0.5;
-            g.pill = {x0, y0, pw, ph};
-            g.card = {x0, y0 + ph + gap, pw, ch};
-        }
-        return g;
-    }
-
-    void layoutPreviewParts()
-    {
-        const double w = geometry().width;
-        const double h = geometry().height;
-        if (w <= 2.0 || h <= 2.0)
-            return;
-        m_scene->setGeometry({0, 0, w, h});
-        m_fg->setGeometry({0, 0, w, h});
-
-        const GeometryCache g = computeGeometry();
-        auto placeSlot = [&](size_t idx, const RectF& rect, double radius, bool visible) {
-            GlassSlot& slot = m_slots[idx];
-            slot.clip->setVisible(visible);
-            if (!visible)
-                return;
-            slot.clip->setGeometry(rect);
-            slot.clip->setChildClipRadius(radius);
-            slot.blur->setGeometry({-rect.x, -rect.y, w, h});
-        };
-
-        placeSlot(0, g.pill, g.pill.height * 0.5, true);
-        if (g.classic) {
-            for (size_t i = 0; i < 4; ++i)
-                placeSlot(1 + i, g.buttons[i], g.buttons[i].height * 0.5, true);
-            m_placeholder->setGeometry({g.pill.x + 36, g.pill.y, std::max(0.0, g.pill.width - 48), g.pill.height});
-            for (size_t i = 0; i < 3; ++i) {
-                m_rowTitles[i]->setVisible(false);
-                m_rowHints[i]->setVisible(false);
-            }
-        } else {
-            placeSlot(1, g.card, 16.0, true);
-            for (size_t i = 2; i < 5; ++i)
-                placeSlot(i, {0, 0, 0, 0}, 0.0, false);
-
-            m_placeholder->setGeometry({g.pill.x + 38, g.pill.y, std::max(0.0, g.pill.width - 52), g.pill.height});
-            double ry = g.card.y + 4.0;
-            for (size_t i = 0; i < 3; ++i) {
-                m_rowTitles[i]->setVisible(true);
-                m_rowHints[i]->setVisible(true);
-                m_rowTitles[i]->setGeometry({g.card.x + 36, ry, std::max(0.0, g.card.width - 102), 30.0});
-                m_rowHints[i]->setGeometry({g.card.right() - 62, ry, 48.0, 30.0});
-                ry += 30.0;
-            }
-        }
-    }
-
-    void paintForeground(Painter& p)
-    {
-        const double w = geometry().width;
-        const double h = geometry().height;
-        if (w <= 2.0 || h <= 2.0)
-            return;
-
-        const bool dark = effectiveDark();
-        const double dockAmount = elegant::dockGlassAmount(tint);
-        const double boost = elegant::dockGlassBlend(dockAmount, -0.06, 0.04, 0.14);
-        const auto tintAlpha = [&](double base) {
-            return dockScale ? base + boost : std::lerp(base - 0.22, 1.0, tint);
-        };
-        const Color pillTint = dark ? Color::rgb(0x101218).withAlpha(tintAlpha(0.40))
-                                    : Color::rgb(0xffffff).withAlpha(tintAlpha(0.44));
-        const Color cardTint = dark ? Color::rgb(0x171921).withAlpha(tintAlpha(0.46))
-                                    : Color::rgb(0xf8fbff).withAlpha(tintAlpha(0.50));
-        const GeometryCache g = computeGeometry();
-        const Color fg = dark ? Color::rgb(0xffffff) : Color::rgb(0x15171a);
-
-        // Pill fill + 3-layer rim + lens icon
-        p.fillRoundedRect(g.pill, g.pill.height * 0.5, pillTint);
-        paintPreviewCapsuleRim(p, g.pill, g.pill.height * 0.5, dark);
-        drawNavIcon(p, kSearch, {g.pill.x + 20, g.pill.y + g.pill.height * 0.5}, fg.withAlpha(0.78), 15.0);
-
-        if (g.classic) {
-            constexpr std::array<int, 4> kIcons{{0, kFiles, kActionsIcon, kClipboard}};
-            for (size_t i = 0; i < 4; ++i) {
-                const RectF& br = g.buttons[i];
-                const double rad = br.height * 0.5;
-                p.fillRoundedRect(br, rad, pillTint);
-                paintPreviewCapsuleRim(p, br, rad, dark);
-                const PointF bc{br.x + br.width * 0.5, br.y + br.height * 0.5};
-                if (kIcons[i] == 0) {
-                    constexpr double s = 14.0 / 24.0;
-                    Path apps = appsGlyph(s);
-                    apps.translate(bc.x - 12 * s, bc.y - 12 * s);
-                    p.strokePath(apps, fg.withAlpha(0.84), 1.4, LineCap::Round, LineJoin::Round);
-                } else {
-                    drawNavIcon(p, kIcons[i], bc, fg.withAlpha(0.84), 14.0);
-                }
-            }
-        } else {
-            p.fillRoundedRect(g.card, 16.0, cardTint, Corners::Continuous);
-            paintPreviewCapsuleRim(p, g.card, 16.0, dark);
-
-            // Active selection pill on first row
-            p.fillRoundedRect({g.card.x + 6, g.card.y + 4, g.card.width - 12, 30},
-                              9.0, fg.withAlpha(dark ? 0.13 : 0.09));
-
-            constexpr std::array<int, 3> kRowIcons{{0, kFiles, kActionsIcon}};
-            double ry = g.card.y + 4.0;
-            for (size_t i = 0; i < 3; ++i) {
-                const PointF ic{g.card.x + 21, ry + 15.0};
-                if (kRowIcons[i] == 0) {
-                    constexpr double s = 14.0 / 24.0;
-                    Path apps = appsGlyph(s);
-                    apps.translate(ic.x - 12 * s, ic.y - 12 * s);
-                    p.strokePath(apps, fg.withAlpha(0.88), 1.4, LineCap::Round, LineJoin::Round);
-                } else {
-                    drawNavIcon(p, kRowIcons[i], ic, fg.withAlpha(i == 0 ? 0.92 : 0.78), 14.0);
-                }
-                ry += 30.0;
-            }
-        }
-
-        // Crisp outer frame
-        p.strokeRoundedRect({0.5, 0.5, std::max(0.0, w - 1.0), std::max(0.0, h - 1.0)},
-                            kGroupRadius, uiInk().withAlpha(isDarkUi() ? 0.11 : 0.10), 1);
-    }
-
-    PreviewDesktopScene* m_scene = nullptr;
-    std::array<GlassSlot, 5> m_slots{};
-    PreviewForeground* m_fg = nullptr;
-    Label* m_placeholder = nullptr;
-    std::array<Label*, 3> m_rowTitles{};
-    std::array<Label*, 3> m_rowHints{};
-};
 
 class ShortcutCaptureView : public View {
 public:
@@ -903,6 +366,15 @@ struct UndoEntry {
 
 class SettingsAppView : public View {
 public:
+    // Only a window in use has something moving in it.
+    void activeChanged(bool active)
+    {
+        if (m_preview && !m_headless)
+            m_preview->setActive(active);
+        if (active)
+            refreshAllowed();
+    }
+
     // An AppImage may have been allowed while this window was open.
     void refreshAllowed()
     {
@@ -1453,7 +925,9 @@ private:
         m_navigation->back()->setEnabled(m_visit > 0);
         m_navigation->forward()->setEnabled(m_visit + 1 < m_history.size());
         m_titleLabel->setText(titleOf(m_place));
+        m_introduce = true;
         rebuildPage();
+        m_introduce = false;
         m_keepScroll = place.scroll;
         requestLayout();
         if (m_place.section == kFiles)
@@ -1562,6 +1036,7 @@ private:
 
     void rebuildPage()
     {
+        m_preview = nullptr;
         m_idxRow = nullptr;
         m_idxBar = nullptr;
         m_reindexBtn = nullptr;
@@ -1618,12 +1093,29 @@ private:
 
     // The options of a value, side by side. `values` are what the configuration keeps.
     void choiceRow(Group* group, const std::string& title, const std::string& about, std::string SearchConfig::*field,
-                   std::vector<std::string> values, std::vector<std::string> names, const char* label,
-                   std::function<void()> after = {})
+                   std::vector<std::string> values, std::vector<std::string> names, const char* label)
     {
         auto* row = group->row(title, about);
         auto* control = row->add<SegmentedControl>(280, std::move(names));
         control->setContentHeight(28);
+        chooses(row, control, field, std::move(values), label);
+    }
+
+    // The same, with a picture for each option.
+    PictureChoice* pictureRow(Group* group, const std::string& title, std::string SearchConfig::*field,
+                              std::vector<std::string> values, std::vector<std::string> names, const char* label,
+                              PictureChoice::Draw draw, std::function<void()> after)
+    {
+        auto* row = group->row(title);
+        auto* control = row->add<PictureChoice>(0, std::move(names), std::move(draw));
+        chooses(row, control, field, std::move(values), label, std::move(after));
+        return control;
+    }
+
+    template<typename Control>
+    void chooses(SettingRow* row, Control* control, std::string SearchConfig::*field, std::vector<std::string> values,
+                 const char* label, std::function<void()> after = {})
+    {
         const auto chosen = std::ranges::find(values, m_config.*field);
         control->setCurrentIndex(chosen == values.end() ? 0 : static_cast<int>(chosen - values.begin()), false);
         auto* reset = row->resets(m_config.*field != m_defaults.*field, nullptr);
@@ -1668,7 +1160,7 @@ private:
     // The value is shown while it moves and saved, once, when it is released.
     void sliderRow(Group* group, const std::string& title, const std::string& start, const std::string& end,
                    int SearchConfig::*field, int least, int most, int shown, bool enabled, const char* label,
-                   AppearancePreview* preview)
+                   SearchScene* preview)
     {
         auto* row = group->row(title);
         auto* control = row->add<CaptionedSlider>(280, start, end);
@@ -1687,7 +1179,8 @@ private:
         const auto draw = [this, field, reset, preview](int value) {
             SearchConfig next = m_config;
             next.*field = value;
-            preview->refreshState(next);
+            preview->rest();
+            preview->setLook(lookOf(next));
             applyGlass(next);
             reset->setVisible(value != m_defaults.*field);
         };
@@ -1720,15 +1213,47 @@ private:
     // ---------- Appearance ----------
     void buildAppearance(Page* page)
     {
-        auto* preview = page->add<AppearancePreview>(0);
-        preview->refreshState(m_config);
-        const auto refresh = [this, preview] { preview->refreshState(m_config); };
-
+        auto* preview = page->add<SearchScene>(0);
+        m_preview = preview;
+        preview->setLook(lookOf(m_config));
+        // The story starts by itself on a visit, not when the page is made again.
+        if (!m_introduce)
+            preview->skipIntroduction();
+        if (!m_headless)
+            preview->setActive(m_window.isActive());
+        // Each picture has the other choice as it is now.
         auto* look = page->group();
-        choiceRow(look, tr("Style"), "", &SearchConfig::visual_style, {"golden-gate", "classic"},
-                  {tr("Elegant"), tr("Modern")}, trNoop("style"), refresh);
-        choiceRow(look, tr("Theme"), "", &SearchConfig::theme, {"auto", "light", "dark"},
-                  {tr("System"), tr("Light"), tr("Dark")}, trNoop("theme"), refresh);
+        const auto pictures = std::make_shared<std::array<PictureChoice*, 2>>();
+        const auto refresh = [this, preview, pictures] {
+            preview->setLook(lookOf(m_config));
+            for (PictureChoice* one : *pictures)
+                one->redraw();
+        };
+        (*pictures)[0] = pictureRow(
+            look, tr("Style"), &SearchConfig::visual_style, {"golden-gate", "classic"}, {tr("Elegant"), tr("Modern")},
+            trNoop("style"),
+            [this](Painter& p, const RectF& at, int index) {
+                SearchLook shown = lookOf(m_config);
+                shown.modern = index == 1;
+                paintSmallSearch(p, at, shown);
+            },
+            refresh);
+        (*pictures)[1] = pictureRow(
+            look, tr("Theme"), &SearchConfig::theme, {"auto", "light", "dark"}, {tr("System"), tr("Light"), tr("Dark")},
+            trNoop("theme"),
+            [this](Painter& p, const RectF& at, int index) {
+                SearchLook shown = lookOf(m_config);
+                shown.dark = index == 2;
+                paintSmallSearch(p, at, shown);
+                if (index != 0)
+                    return;
+                shown.dark = true; // the system may be one or the other
+                p.save();
+                p.clip({at.x + at.width * 0.5, at.y, at.width * 0.5, at.height});
+                paintSmallSearch(p, at, shown);
+                p.restore();
+            },
+            refresh);
 
         auto* glass = page->group(tr("Glass"));
         sliderRow(glass, tr("Background blur"), tr("Sharp"), tr("Blurred"), &SearchConfig::blur_strength, 0, 100,
@@ -2370,6 +1895,8 @@ private:
     bool m_applyingTheme = false;
     base::Subscription m_themeWatch;
     bool m_headless = false;
+    SearchScene* m_preview = nullptr;
+    bool m_introduce = false;
     bool m_corruptOnOpen = false;
     bool m_pendingReindex = false;
     Place m_place;
@@ -2488,8 +2015,7 @@ int main(int argc, char** argv)
     window.resize({width, height});
     window.onCloseRequested = [&] { app.quit(0); };
     window.onActiveChanged = [&] {
-        if (window.isActive())
-            root->refreshAllowed();
+        root->activeChanged(window.isActive());
     };
     const auto languageWatch = app.languageChanged.connect([root] {
         search_core::capture_session_variables();

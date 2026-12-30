@@ -80,7 +80,7 @@ Log out and back in, then press `Super+Space`. The next versions arrive in Searc
 Style, language, folders and the global shortcut can be changed in **Search Preferences**.
 
 <p align="center">
-  <img src="docs/images/preferences.png" width="620" alt="The Appearance section of the preferences, with a preview of the search and the options in groups">
+  <img src="updates/0.6.4/preferences.webp" width="620" alt="The Appearance section of the preferences: a small desktop where the search opens, finds and starts an application, and pictures to choose the style and the theme">
 </p>
 
 ## Build

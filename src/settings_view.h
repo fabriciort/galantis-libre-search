@@ -2,6 +2,8 @@
 // the colours of the settings of the system.
 #pragma once
 
+#include "apps_glyph.h"
+
 #include <ui/canvas_2d.h>
 #include <ui/event.h>
 #include <ui/keys.h>
@@ -59,6 +61,122 @@ inline void strokeGlyph(Painter& p, const Path& path, Color color, double width)
     c.setLineJoin(LineJoin::Round);
     c.strokePath(path);
     c.restore();
+}
+
+// The sections, in the order of the sidebar.
+inline constexpr int kAppearance = 0;
+inline constexpr int kSearch = 1;
+inline constexpr int kFiles = 2;
+inline constexpr int kClipboard = 3;
+inline constexpr int kShortcuts = 4;
+inline constexpr int kPrivacy = 5;
+inline constexpr int kUpdates = 6;
+// Not sections: only in the preview of the search.
+inline constexpr int kActionsIcon = 7;
+inline constexpr int kAppsIcon = 8;
+
+// Original minimal stroke icons.
+inline void drawNavIcon(Painter& p, int index, PointF center, Color color, double size = 16.0)
+{
+    const double s = size / 24.0;
+    Path g;
+    switch (index) {
+    case kAppearance: // contrast circle
+        g.addEllipse({4 * s, 4 * s, 16 * s, 16 * s});
+        g.moveTo(12 * s, 4 * s);
+        g.lineTo(12 * s, 20 * s);
+        break;
+    case kSearch: // lens
+        g.addEllipse({4.5 * s, 4.5 * s, 12 * s, 12 * s});
+        g.moveTo(15.2 * s, 15.2 * s);
+        g.lineTo(20 * s, 20 * s);
+        break;
+    case kFiles: // folder
+        g.moveTo(3 * s, 8.2 * s);
+        g.quadTo(3 * s, 5.8 * s, 5.4 * s, 5.8 * s);
+        g.lineTo(8.8 * s, 5.8 * s);
+        g.quadTo(9.9 * s, 5.8 * s, 10.6 * s, 6.7 * s);
+        g.lineTo(11.6 * s, 7.9 * s);
+        g.quadTo(12.2 * s, 8.5 * s, 13.1 * s, 8.5 * s);
+        g.lineTo(18.6 * s, 8.5 * s);
+        g.quadTo(21 * s, 8.5 * s, 21 * s, 10.9 * s);
+        g.lineTo(21 * s, 16.6 * s);
+        g.quadTo(21 * s, 19 * s, 18.6 * s, 19 * s);
+        g.lineTo(5.4 * s, 19 * s);
+        g.quadTo(3 * s, 19 * s, 3 * s, 16.6 * s);
+        g.close();
+        break;
+    case kClipboard: // two sheets
+        g.addRoundedRect({10.2 * s, 7.8 * s, 8.8 * s, 11.4 * s}, 2.1 * s, 2.1 * s);
+        g.moveTo(9.4 * s, 16 * s);
+        g.lineTo(7.4 * s, 16.6 * s);
+        g.quadTo(5.4 * s, 17.1 * s, 4.9 * s, 15.1 * s);
+        g.lineTo(3.4 * s, 8.6 * s);
+        g.quadTo(2.9 * s, 6.6 * s, 4.9 * s, 6 * s);
+        g.lineTo(10.4 * s, 4.6 * s);
+        g.quadTo(12.4 * s, 4.1 * s, 12.9 * s, 6.1 * s);
+        g.lineTo(13.2 * s, 7 * s);
+        break;
+    case kShortcuts: // keyboard
+        g.addRoundedRect({3 * s, 6 * s, 18 * s, 12 * s}, 3 * s, 3 * s);
+        g.moveTo(7 * s, 10 * s); g.lineTo(9 * s, 10 * s);
+        g.moveTo(11 * s, 10 * s); g.lineTo(13 * s, 10 * s);
+        g.moveTo(15 * s, 10 * s); g.lineTo(17 * s, 10 * s);
+        g.moveTo(7.5 * s, 14 * s); g.lineTo(16.5 * s, 14 * s);
+        break;
+    case kUpdates: // arrow into a tray
+        g.moveTo(12 * s, 3.6 * s);
+        g.lineTo(12 * s, 14.6 * s);
+        g.moveTo(7.6 * s, 10.4 * s);
+        g.lineTo(12 * s, 14.8 * s);
+        g.lineTo(16.4 * s, 10.4 * s);
+        g.moveTo(4 * s, 15.4 * s);
+        g.lineTo(4 * s, 17.4 * s);
+        g.quadTo(4 * s, 20 * s, 6.6 * s, 20 * s);
+        g.lineTo(17.4 * s, 20 * s);
+        g.quadTo(20 * s, 20 * s, 20 * s, 17.4 * s);
+        g.lineTo(20 * s, 15.4 * s);
+        break;
+    case kActionsIcon: // stacked diamonds
+        g.moveTo(10.8 * s, 3.9 * s);
+        g.quadTo(12 * s, 3.1 * s, 13.2 * s, 3.9 * s);
+        g.lineTo(19.6 * s, 7.9 * s);
+        g.quadTo(20.7 * s, 8.6 * s, 19.6 * s, 9.3 * s);
+        g.lineTo(13.2 * s, 13.3 * s);
+        g.quadTo(12 * s, 14.1 * s, 10.8 * s, 13.3 * s);
+        g.lineTo(4.4 * s, 9.3 * s);
+        g.quadTo(3.3 * s, 8.6 * s, 4.4 * s, 7.9 * s);
+        g.close();
+        g.moveTo(3.9 * s, 13.6 * s);
+        g.lineTo(10.8 * s, 18 * s);
+        g.quadTo(12 * s, 18.8 * s, 13.2 * s, 18 * s);
+        g.lineTo(20.1 * s, 13.6 * s);
+        break;
+    case kAppsIcon:
+        g = appsGlyph(s);
+        break;
+    default: // kPrivacy: shield
+        g.moveTo(12 * s, 3 * s);
+        g.lineTo(19 * s, 6 * s);
+        g.lineTo(19 * s, 11.5 * s);
+        g.quadTo(19 * s, 17.5 * s, 12 * s, 21 * s);
+        g.quadTo(5 * s, 17.5 * s, 5 * s, 11.5 * s);
+        g.lineTo(5 * s, 6 * s);
+        g.close();
+        g.moveTo(9.2 * s, 12.2 * s);
+        g.lineTo(11.1 * s, 14.1 * s);
+        g.lineTo(14.9 * s, 10.1 * s);
+        break;
+    }
+    g.translate(center.x - 12 * s, center.y - 12 * s);
+    if (index == kAppearance) { // half of it is dark
+        Path half;
+        half.arcTo({4 * s, 4 * s, 16 * s, 16 * s}, 270, 180);
+        half.close();
+        half.translate(center.x - 12 * s, center.y - 12 * s);
+        p.fillPath(half, color);
+    }
+    strokeGlyph(p, g, color, std::max(1.3, 1.8 * s));
 }
 
 inline Label* addText(View& parent, const std::string& text, double size, int weight, ColorRecipe color)

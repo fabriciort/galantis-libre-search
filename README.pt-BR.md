@@ -80,7 +80,7 @@ Saia da sessão, entre de novo e pressione `Super+Espaço`. As próximas versõe
 O estilo, o idioma, as pastas e o atalho global podem ser alterados em **Preferências da Busca**.
 
 <p align="center">
-  <img src="docs/images/preferences.pt-BR.png" width="620" alt="A seção Aparência das preferências, com uma prévia da busca e as opções em grupos">
+  <img src="updates/0.6.4/preferences.pt-BR.webp" width="620" alt="A seção Aparência das preferências: uma pequena área de trabalho em que a busca abre, encontra e inicia um aplicativo, e imagens para escolher o estilo e o tema">
 </p>
 
 ## Compilação

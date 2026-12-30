@@ -7,10 +7,12 @@ What is new in each version. The packages are in the [releases](https://github.c
 **Preferences that look like the rest of the system.**
 
 <p align="center">
-  <img src="docs/images/preferences.png" width="620" alt="The Appearance section of the preferences, with colored icons in the sidebar, a preview of the search and the options in groups">
+  <img src="updates/0.6.4/preferences.webp" width="620" alt="The Appearance section of the preferences: a small desktop where the search opens, finds and starts an application, and pictures to choose the style and the theme">
 </p>
 
-- The preferences follow the settings of the system: colored icons in the sidebar, options in groups with one line each, the title in the header with the arrows to go back and forward, and the page scrolling under it. The glass of the search is still in the sidebar, and the preview still changes with each choice.
+- The preferences follow the settings of the system: colored icons in the sidebar, options in groups with one line each, the title in the header with the arrows to go back and forward, and the page scrolling under it. The glass of the search is still in the sidebar.
+- The preview of the search moves: on a small desktop, it opens, finds an application and starts it, with the shapes and the movement of the chosen style. It follows the theme, the blur and the tint as they change, plays when the page opens, when the style changes and under the pointer, and rests the other times.
+- The style and the theme are chosen by pictures.
 - The allowed AppImages, the ignored folders and types, and the quick keys have pages of their own.
 - Ignored folders and types: what was added is in a list, and each item can be removed.
 - Every option that is not at its default has a button beside it to take it back. What was saved, and the button to undo it, are in the header.
