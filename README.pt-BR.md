@@ -34,7 +34,7 @@ Use o atalho, digite e abra aplicativos, arquivos, ações do sistema e itens co
 </p>
 
 <p align="center">
-  <img src="docs/images/appimage-open.pt-BR.png" width="527" alt="A janela que pergunta se um AppImage pode abrir, com o nome do arquivo, a pasta e de onde foi baixado">
+  <img src="updates/0.6.5/wave.pt-BR.webp" width="620" alt="A janela que pergunta se um AppImage pode abrir: uma onda de luz com as cores do papel de parede traz o conteúdo de cima para baixo">
 </p>
 
 <p align="center">
@@ -56,7 +56,7 @@ Feita para o CutefishOS. Também funciona no Debian 13 (amd64) em uma sessão Wa
 Baixe o `.deb` em [Releases](https://github.com/fabriciort/galantis-libre-search/releases) e, na mesma pasta, execute:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.4_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.5_amd64.deb
 ```
 
 Saia da sessão, entre de novo e pressione `Super+Espaço`. As próximas versões chegam pela própria busca.

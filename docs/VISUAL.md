@@ -154,6 +154,39 @@ The veil keeps the sections readable when what is behind the window has the oppo
 
 The window buttons, the accent, the fonts and the icons are the ones of the system, and follow it while the window is open. Choosing the light or the dark theme changes only the colours of the mode (`src/system_theme.h`). A text that stays when the mode changes has a colour that follows it (`followingMode` in `src/settings_view.h`), not a fixed one.
 
+## AppImage permission
+
+The compositor supplies the backdrop blur, the glass and the animation of the window. The client draws the content and two effects over it, with `ViewUnderlay` layers of the last child, `LiquidView` in `src/permission_liquid.h`. The layers read only the pixels of the window, never the desktop. `LiquidView` takes no input, and no view changes place.
+
+**Corner.** In the Modern style, the corner of the windows of the system. In the Elegant style, 36 (`kElegantCorner`), with the same continuous curve: the window then gives its outline to the compositor (`setBodyShape`), so the edge and the shadow follow it.
+
+**Movement.** The window appears with the glass alone, and the wave starts with it. The model has two springs:
+
+- The front of the wave is a critically damped spring of 6.2 rad/s (`Opening` in `src/permission_liquid.h`), let go above the window. It is an arc, because the wave comes from 1.15 heights above, and it gets flatter on the way. It crosses the window in about 0.45 s.
+- Every point of the content is a damped spring at rest until the front gets to it. `arrival()` inverts the first spring, so the shader knows for how long each point is moving. The wave drags the point 30 px along and widens it 5.5%, and the point goes back, passes its place a little and rests after 0.42 s.
+
+The rest follows from that time. The content appears in the crest out of the deepest blur, with a motion blur of nine overlapping taps along the movement, red and blue slightly apart. Both go away in about a tenth of a second. The crest also bends what it crosses. The whole opening takes 0.88 s, and then the layer is removed and the pixels are the original ones.
+
+- The clock is the one of the frames, `CLOCK_MONOTONIC`, and starts when the first frame is presented (`FrameStatistics::firstPresentedNs`). Preparing the shaders happens in that frame, which is empty. The progress of the animation of the compositor is not available to clients, so the two start together but are not tied.
+- The buttons are in focus when the answer is accepted, 700 ms after the window is made. The guard has its own timer and does not depend on the effect. The main button then goes from the look of a disabled button to its full colour in about 150 ms, and answers from the start.
+- The rim of 4 to 12 px keeps its own pixels under the light, so the outline and the corners do not change.
+- An error removes the layer at once and shows the message in focus. Captures with `--render` do not have it.
+
+**Light.** The crest is a tube with a white heart, a body with colour and a long aura over what it has just crossed. A highlight slides across it, the rim of the window catches it, and a few points of dust twinkle behind. In the dark theme the light adds up and covers the glass. In the light theme, where white says nothing, it is a translucent white with its colour and a soft shade at the sides.
+
+The colours come from the wallpaper (`src/core/wallpaper.h`): three parts of the middle of the picture, each with its vivid pixels weighing more, at full brightness and at most 62% of saturation. A picture without colour gives white. They are kept in the cache. For a wallpaper that is not there, the wave starts white and takes the colours when a thread has read them, in 15 to 170 ms in the measured pictures. `opening_light` also has `white` and `none`.
+
+**Primary button.** Under the pointer, the same colours appear behind the accent, darkened to keep the label readable, and a bright spot on the lower lip follows the pointer. The label keeps its colour. One spring controls the strength and another the position, so entering and leaving can turn around at any moment. The pointer is asked to the window, and works when it was over the button before the button was enabled. The layer covers the button and one radius around it, and goes away with the light. No frame is requested when nothing moves.
+
+**Shaders.** The body is `src/shaders/permission_liquid.glsl`, shared by two hosts:
+
+- SkSL, in `src/shaders/permission.sksl.in`, compiled by the toolkit. The inputs `fine`, `soft` and `deep` are the card through a Gaussian with `blur` 2, 4.6 and 11.
+- Vulkan, in `src/shaders/permission.frag.in`. With `glslangValidator` installed, the target `permission_spirv` builds `generated/permission.frag.spv`. The program does not use it.
+
+The Vulkan stage expects premultiplied textures in set 0, with linear filter, clamp to edge and the origin at the top left: the card in binding 0 and the three blurred ones in 1, 2 and 3. Blending replaces. Binding 4 is a uniform buffer with the `std140` layout and the meaning of each value in the source.
+
+The `permission` test checks the opening at two scales (empty at first, at rest above and nothing below halfway, readable buttons at 700 ms), the colours of the light, that the end is a window without the effect, pixel by pixel, and the light of the button with a controlled clock.
+
 ## The window of a new version
 
 A window of 640 px (`src/update_view.h`) with the same glass and the same light and dark colours as the one that asks about an AppImage.

@@ -34,7 +34,7 @@ Press a shortcut, type, and open apps, files, system actions and clipboard items
 </p>
 
 <p align="center">
-  <img src="docs/images/appimage-open.png" width="527" alt="The window that asks whether an AppImage may open, with the name of the file, its folder and where it was downloaded from">
+  <img src="updates/0.6.5/wave.webp" width="620" alt="The window that asks whether an AppImage may open: a wave of light with the colors of the wallpaper brings its content from top to bottom">
 </p>
 
 <p align="center">
@@ -56,7 +56,7 @@ Built for CutefishOS. It also runs on Debian 13 (amd64) in a Cutefish Wayland se
 Download the `.deb` from [Releases](https://github.com/fabriciort/galantis-libre-search/releases) and, in the same folder, run:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.4_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.5_amd64.deb
 ```
 
 Log out and back in, then press `Super+Space`. The next versions arrive in Search itself.

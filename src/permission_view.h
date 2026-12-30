@@ -9,7 +9,9 @@
 #include "core/file_meta.h"
 #include "core/i18n.h"
 #include "core/text.h"
+#include "glass.h"
 #include "icon_file.h"
+#include "permission_liquid.h"
 #include "transition.h"
 
 #include <base/timer.h>
@@ -26,6 +28,7 @@
 #include <cmath>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -43,6 +46,8 @@ using search_core::trNoop;
 inline constexpr double kWidth = 460.0;
 inline constexpr double kMargin = 28.0;
 inline constexpr double kIcon = 84.0;
+// The corner in the Elegant style. In the Modern one, it is that of the system.
+inline constexpr double kElegantCorner = 36.0;
 // Enter opened this window: the same key, held or pressed twice, is not an
 // answer. Neither is a click that was meant for what was here before.
 inline constexpr auto kTimeToRead = 700ms;
@@ -74,9 +79,12 @@ public:
 protected:
     void paint(Painter& p) override
     {
-        const double size = 30.0 * std::max(0.0, grown);
-        if (size < 1.0)
-            return;
+        // Before it grows, it is drawn too faint to be seen, so that the GPU
+        // has its programs ready and no frame of the opening waits for them.
+        const bool hidden = 30.0 * grown < 1.0;
+        const double size = hidden ? 30.0 : 30.0 * grown;
+        p.save();
+        p.multiplyOpacity(hidden ? 0.003 : 1.0);
         const PointF center{geometry().width / 2, geometry().height / 2};
         p.fillEllipse({center.x - size / 2 - 2.5, center.y - size / 2 - 2.5, size + 5, size + 5},
                       Theme::current().darkMode ? Color::rgb(0x202227) : Color::rgb(0xf6f8fc));
@@ -85,6 +93,7 @@ protected:
         const double s = size / 30.0;
         p.fillRoundedRect({center.x - 1.7 * s, center.y - 8.5 * s, 3.4 * s, 10.5 * s}, 1.7 * s, Color::rgb(0xffffff));
         p.fillEllipse({center.x - 2.0 * s, center.y + 4.4 * s, 4.0 * s, 4.0 * s}, Color::rgb(0xffffff));
+        p.restore();
     }
 };
 
@@ -144,16 +153,31 @@ public:
         m_mark->grown = m_pop.x;
         m_pop.aim(1.0, {16, .55});
         m_frames.advance = [this](double dt) {
-            const bool moving = m_pop.step(dt, .002);
-            m_mark->grown = m_pop.x;
-            m_mark->requestPaint();
-            return moving;
+            if (m_failed)
+                return false;
+            if (m_liquid)
+                m_liquid->panel = panelColor();
+            const bool liquid = m_liquid && m_liquid->advance(dt, m_frames.now());
+            if (!m_open->isEnabled())
+                return liquid;
+            const bool moving = m_pop.step(dt, .002) | m_ready.step(dt, .002);
+            m_open->setOpacity(m_ready.x);
+            if (m_mark->grown != m_pop.x) {
+                m_mark->grown = m_pop.x;
+                m_mark->requestPaint();
+            }
+            return liquid || moving;
         };
         if (!still) {
+            m_liquid = addChild<LiquidView>(m_window, *m_open);
             m_open->setEnabled(false);
+            setTracksHover(true);
+            m_frames.start();
             m_reading.setSingleShot(true);
             m_reading.onTimeout = [this] {
                 m_open->setEnabled(true);
+                m_open->setOpacity(m_ready.x); // from the look of a disabled one
+                m_ready.aim(1.0, {32, 1.0});
                 m_frames.start();
             };
             m_reading.start(kTimeToRead);
@@ -163,11 +187,26 @@ public:
     // The window has nothing else to say. It goes after the event is over.
     std::function<void()> onDone;
 
-
     const DialogButton& openButton() const { return *m_open; }
     const DialogButton& folderButton() const { return *m_folder; }
     const DialogButton& cancelButton() const { return *m_cancel; }
     bool failed() const { return m_failed; }
+
+    // Without one, the corner is that of the windows of the system.
+    void setCornerRadius(double radius)
+    {
+        m_radius = radius;
+        layout();
+        requestPaint();
+    }
+
+    void setLight(const Light& light)
+    {
+        if (!m_liquid || m_failed)
+            return;
+        m_liquid->setLight(light);
+        m_frames.start();
+    }
 
     double heightForWidth(double) const override { return place(false); }
     bool acceptsFocus() const override { return true; }
@@ -176,6 +215,11 @@ public:
     void fail(const std::string& reason)
     {
         m_failed = true;
+        m_frames.stop();
+        m_reading.stop();
+        if (m_liquid)
+            m_liquid->cancel();
+        m_mark->grown = 1.0;
         m_mark->error = true;
         m_mark->setVisible(true);
         m_title->setText(format(tr("{name} could not be opened"), {{"name", plain(m_request.name)}}));
@@ -199,9 +243,23 @@ protected:
     void layout() override
     {
         place(true);
-        const double radius = Theme::current().windowRadius;
-        m_window.setBackgroundBlur({0, 0, geometry().width, geometry().height}, radius);
+        if (m_liquid && !m_failed) {
+            m_liquid->setGeometry(localRect());
+            m_liquid->panel = panelColor();
+            m_liquid->radius = cornerRadius();
+            m_liquid->update();
+        }
+        const RectF all = localRect();
+        m_window.setBackgroundBlur(all, cornerRadius());
+        // The compositor rounds a window by itself with the corner of the
+        // system. Another one needs its outline, for the edge and the shadow.
+        if (m_radius)
+            m_window.setBodyShape(elegant::roundedRectPath(all, *m_radius, Theme::current().continuousCorners));
     }
+
+    // Asked here and not to the button, because the liquid is over it.
+    void hoverChanged() override { follow(); }
+    void hoverMove(const PointerEvent&) override { follow(); }
 
     bool keyPress(const KeyEvent& e) override
     {
@@ -231,11 +289,8 @@ protected:
         const RectF all{0, 0, geometry().width, geometry().height};
         const Corners corners = theme.continuousCorners ? Corners::Continuous : Corners::Circular;
         p.save();
-        p.clipRoundedRect(all, theme.windowRadius, corners);
-        // The text has to be read over anything: more solid than the search.
-        p.fillRect(all, m_window.backgroundGlassAvailable()
-                            ? (theme.darkMode ? Color::rgb(0x17181c).withAlpha(0.66) : Color::rgb(0xf8faff).withAlpha(0.74))
-                            : theme.background);
+        p.clipRoundedRect(all, cornerRadius(), corners);
+        p.fillRect(all, panelColor());
         p.restore();
         p.fillRoundedRect(m_card, 14.0, ink(theme.darkMode ? 0.075 : 0.05));
         for (size_t i = 1; i < m_rows.size(); ++i)
@@ -243,6 +298,23 @@ protected:
     }
 
 private:
+    double cornerRadius() const { return m_radius.value_or(Theme::current().windowRadius); }
+
+    void follow()
+    {
+        if (m_liquid && !m_failed && m_liquid->follows())
+            m_frames.start();
+    }
+
+    // The text has to be read over anything: more solid than the search.
+    Color panelColor() const
+    {
+        const Theme& theme = Theme::current();
+        if (!m_window.backgroundGlassAvailable())
+            return theme.background;
+        return theme.darkMode ? Color::rgb(0x17181c).withAlpha(0.66) : Color::rgb(0xf8faff).withAlpha(0.74);
+    }
+
     Label* text(const std::string& value, double size, int weight, double alpha)
     {
         auto* label = addChild<Label>(value);
@@ -331,7 +403,9 @@ private:
     search_core::AppImageLauncher& m_launcher;
     motion::FrameLoop m_frames;
     motion::Spring m_pop;
+    motion::Spring m_ready{0.5}; // opacity of the main button once it answers
     base::Timer m_reading;
+    std::optional<double> m_radius;
     bool m_answered = false;
     bool m_failed = false;
     ThemeIcon* m_icon = nullptr;
@@ -341,6 +415,7 @@ private:
     Label* m_note = nullptr;
     std::vector<std::pair<Label*, Label*>> m_rows;
     DialogButton* m_open = nullptr;
+    LiquidView* m_liquid = nullptr;
     DialogButton* m_folder = nullptr;
     DialogButton* m_cancel = nullptr;
     mutable RectF m_card;

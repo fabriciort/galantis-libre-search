@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-29 20:57-0300\n"
+"POT-Creation-Date: 2026-12-30 01:23-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1482,6 +1482,30 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "opening of AppImages"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Light of the opening"
+msgstr ""
+
+#: src/settings.cpp
+msgid "The wave has the colors of the wallpaper. Without light, only the movement and the blur stay."
+msgstr ""
+
+#: src/settings.cpp
+msgid "Colorful"
+msgstr ""
+
+#: src/settings.cpp
+msgid "White"
+msgstr ""
+
+#: src/settings.cpp
+msgid "No Light"
+msgstr ""
+
+#: src/settings.cpp
+msgid "light of the opening"
 msgstr ""
 
 #: src/settings.cpp

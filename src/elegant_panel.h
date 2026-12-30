@@ -108,11 +108,6 @@ cutefish::ui::RectF alignRectToPixels(const cutefish::ui::RectF& rect);
 // std::min(width, height) / 2 clamp (within +/-0.5 px of height / 2).
 double capsuleRadius(const cutefish::ui::RectF& rect);
 
-// Build a rounded-rectangle path matching cutefish-compositor's exact corner
-// geometry: cubic superellipse (cornerExtent = clamp(r*1.5, 0, half),
-// (x/rx)^3 + (y/ry)^3 = 1) when continuous is true, circular arcs otherwise.
-cutefish::ui::Path roundedRectPath(const cutefish::ui::RectF& rect, double radius, bool continuous);
-
 // Paint the pill surface (vertical dark scrim gradient in dark mode, light
 // translucent glass in light mode) and a solid fallback when glass is unavailable.
 void paintPillSurface(cutefish::ui::Painter& p, const cutefish::ui::RectF& pillRect,

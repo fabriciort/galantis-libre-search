@@ -25,6 +25,7 @@
 #include "sqlite.h"
 #include "text.h"
 #include "thumbs.h"
+#include "wallpaper.h"
 
 #include <ui/bitmap.h>
 
@@ -1365,6 +1366,54 @@ void test_history_skips_passwords()
         CHECK_EQ(entries.front().content, std::string("um"));
 }
 
+void test_wallpaper_light()
+{
+    // The settings of the system, with what they escape.
+    CHECK_EQ(parse_wallpaper("").path, std::string("/usr/share/backgrounds/cutefishos/default.jpg"));
+    CHECK_EQ(parse_wallpaper("[Appearance]\nWallpaper=/a/Praia ver\\xe3o.jpg\n").path, std::string("/a/Praia verão.jpg"));
+    CHECK_EQ(parse_wallpaper("[Appearance]\nWallpaper=file:///a/b%20c.png\n").path, std::string("/a/b c.png"));
+    CHECK_EQ(parse_wallpaper("[Appearance]\nWallpaper=../b.png\n").path, std::string("/usr/share/backgrounds/cutefishos/default.jpg"));
+    const Wallpaper plain = parse_wallpaper("[Appearance]\nBackgroundType=1\nBackgroundColor=#ff102030\n");
+    CHECK(plain.path.empty());
+    CHECK_EQ(int(plain.colour[2]), 0x30);
+
+    // Each side has its colour, at full brightness. Without colour, white.
+    std::vector<uint32_t> pixels(90 * 60);
+    for (size_t i = 0; i < pixels.size(); ++i)
+        pixels[i] = i % 90 < 36 ? 0xff602020 : i % 90 < 63 ? 0xff202020 : 0xff202060;
+    const WallpaperLight light = light_of(pixels.data(), 90, 60);
+    CHECK(light[0][0] > 0.99f && light[0][2] < 0.6f);
+    CHECK(light[1][0] > 0.99f && light[1][1] > 0.99f && light[1][2] > 0.99f);
+    CHECK(light[2][2] > 0.99f && light[2][0] < 0.6f);
+    const uint32_t black = 0xff000000;
+    CHECK(light_of(&black, 1, 1)[0][1] > 0.99f);
+
+    // The picture is read by the thumbnailer, once.
+    const fs::path settings = config_dir().parent_path() / "cutefish" / "services.conf";
+    const fs::path picture = config_dir().parent_path() / "wall.png";
+    fs::create_directories(settings.parent_path());
+    write_file(settings, "[Appearance]\nWallpaper=" + picture.string() + "\n");
+    CHECK_FALSE(known_wallpaper_light().has_value());
+    CHECK_FALSE(read_wallpaper_light().has_value());
+    write_file(picture, "not a picture");
+    CHECK_FALSE(read_wallpaper_light().has_value());
+    cutefish::ui::Bitmap painted(64, 64, cutefish::ui::Bitmap::Format::Argb32Premultiplied);
+    painted.fill(0xffc02020);
+    write_file(picture, *painted.encodePng());
+    const auto read = read_wallpaper_light();
+    CHECK(read.has_value());
+    CHECK(read && (*read)[1][0] > 0.99f && (*read)[1][1] < 0.6f);
+    CHECK(known_wallpaper_light().has_value());
+    CHECK_EQ(int(fs::status(cache_dir() / "wallpaper-light.json").permissions()), 0600);
+    // Another picture, and something else in the cache.
+    write_file(picture, *painted.encodePng() + " ");
+    CHECK_FALSE(known_wallpaper_light().has_value());
+    write_file(cache_dir() / "wallpaper-light.json", "[1,2");
+    CHECK_FALSE(known_wallpaper_light().has_value());
+    fs::remove(settings);
+    fs::remove(picture);
+}
+
 void test_thumbnailer_refuses_bad_files()
 {
     TempDir tmp;
@@ -2068,6 +2117,7 @@ int main()
     test_desktop_parsing_and_engine();
     test_reef_bundles();
     test_appimages();
+    test_wallpaper_light();
     test_opening_appimages();
     test_filter_before_limit_and_preview();
     test_quick_key_and_draft();

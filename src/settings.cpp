@@ -249,8 +249,8 @@ constexpr std::array<SectionInfo, 7> kSections = {{
      "appearance style theme dark light blur tint dock transparency glass elegant modern language"},
     {"busca", trNoop("Search"),
      trNoop("Search section"), 1, 0x2a9dff, 0x0a7bf0,
-     "busca resultados categoria reef appimage permitir permissão permissao confiar web buscador endereço endereco dicionário dicionario internet "
-     "search results category allow permission trust address dictionary online"},
+     "busca resultados categoria reef appimage permitir permissão permissao confiar onda luz cor cores papel de parede animação animacao web buscador endereço endereco dicionário dicionario internet "
+     "search results category allow permission trust wave light color wallpaper animation address dictionary online"},
     {"arquivos", trNoop("Files & Index"),
      trNoop("Files & Index section"), 1, 0xffa04f, 0xf9822b,
      "arquivos índice indice pastas incluir ignorar ocultos texto limite reindexar atualizar "
@@ -840,6 +840,7 @@ private:
             next.max_results_per_category = m_defaults.max_results_per_category;
             next.enable_reef_apps = m_defaults.enable_reef_apps;
             next.appimage_action = m_defaults.appimage_action;
+            next.opening_light = m_defaults.opening_light;
             next.enable_plocate_fallback = m_defaults.enable_plocate_fallback;
             next.enable_web_search = m_defaults.enable_web_search;
             next.web_search_url = m_defaults.web_search_url;
@@ -1305,6 +1306,9 @@ private:
         choiceRow(images, tr("When you press Enter"), tr("The first time, Search always asks before opening."),
                   &SearchConfig::appimage_action, {"open", "ask"}, {tr("Open"), tr("Always Ask")},
                   trNoop("opening of AppImages"));
+        choiceRow(images, tr("Light of the opening"), tr("The wave has the colors of the wallpaper. Without light, only the movement and the blur stay."),
+                  &SearchConfig::opening_light, {"wallpaper", "white", "none"}, {tr("Colorful"), tr("White"), tr("No Light")},
+                  trNoop("light of the opening"));
         m_shownAllowed = m_usageStore ? m_usageStore->allowed_appimages() : decltype(m_shownAllowed){};
         images->row(tr("Allowed AppImages"))
             ->opens(m_shownAllowed.empty() ? std::string(tr("None"))
@@ -2050,9 +2054,9 @@ int main(int argc, char** argv)
     std::unique_ptr<search_core::UnixIpcServer> singleServer;
     if (!headless) {
         singleServer = std::make_unique<search_core::UnixIpcServer>(
-            sockPath, [&](const Json& msg) -> Json {
+            sockPath, [&, loop = app.loop().handle()](const Json& msg) -> Json { // on the thread of the server
                 if (search_core::json_string(msg, "op") == "raise") {
-                    base::EventLoop::current()->post([&] {
+                    loop.post([&] {
                         window.show();
                         window.activate({});
                     });

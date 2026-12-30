@@ -86,6 +86,9 @@ struct SearchConfig {
     bool enable_reef_apps = true;
     // What Enter does with an AppImage: "open" it or "ask" every time.
     std::string appimage_action = "open";
+    // The light of the window that asks about an AppImage: the colours of the
+    // "wallpaper", "white" or "none", which leaves the movement and the blur.
+    std::string opening_light = "wallpaper";
     // New versions: "auto" installs them, "download" downloads and asks, and
     // "off" does not look for them.
     std::string updates = "download";

@@ -1,12 +1,20 @@
-// The glass that the panels and the preferences ask the compositor for.
+// The glass and the outline that the panels, the preferences and the window of
+// permission ask the compositor for.
 #pragma once
 
 #include <base/json.h>
+#include <ui/path.h>
 #include <ui/window.h>
+
 
 #include "core/config.h"
 
 namespace elegant {
+
+// Build a rounded-rectangle path matching cutefish-compositor's exact corner
+// geometry: cubic superellipse (cornerExtent = clamp(r*1.5, 0, half),
+// (x/rx)^3 + (y/ry)^3 = 1) when continuous is true, circular arcs otherwise.
+cutefish::ui::Path roundedRectPath(const cutefish::ui::RectF& rect, double radius, bool continuous);
 
 // Read [Dock] GlassTint from Cutefish shell.conf (0 = clear, 0.5 = default, 1 = tinted).
 double readDockGlassTint();

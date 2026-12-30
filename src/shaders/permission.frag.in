@@ -1,0 +1,41 @@
+#version 450
+// Premultiplied RGBA, linear sampler, clamp to edge, top left origin. The
+// three others are the first one through a Gaussian; see docs/VISUAL.md.
+layout(set = 0, binding = 0) uniform sampler2D backdrop;
+layout(set = 0, binding = 1) uniform sampler2D fineCard;
+layout(set = 0, binding = 2) uniform sampler2D softCard;
+layout(set = 0, binding = 3) uniform sampler2D deepCard;
+layout(std140, set = 0, binding = 4) uniform Parameters {
+    vec4 u_panel;       // the window with nothing on it, premultiplied
+    vec4 u_button;      // left, top, right, bottom in pixels
+    vec3 u_accent;
+    float u_unit;       // pixels in a logical pixel
+    vec3 u_spring;      // where the front starts, how far it goes, rad/s
+    float u_time;       // seconds since the opening began
+    vec3 u_left;        // the light across the window
+    float u_front;      // fraction of the height
+    vec3 u_middle;
+    float u_light;      // 0 has no light
+    vec3 u_right;
+    float u_radius;
+    vec2 u_resolution;
+    float u_hover;
+    float u_pointer;    // fraction across the button
+    float u_dark;
+};
+layout(location = 0) out vec4 outColor;
+
+vec4 readCard(vec2 p) { return textureLod(backdrop, p / u_resolution, 0.0); }
+vec4 readFine(vec2 p) { return textureLod(fineCard, p / u_resolution, 0.0); }
+vec4 readSoft(vec2 p) { return textureLod(softCard, p / u_resolution, 0.0); }
+vec4 readDeep(vec2 p) { return textureLod(deepCard, p / u_resolution, 0.0); }
+
+#define float2 vec2
+#define float3 vec3
+#define float4 vec4
+@PERMISSION_LIQUID@
+
+void main() {
+    vec4 col = reveal(gl_FragCoord.xy);
+    outColor = u_hover > 0.0 ? illuminate(gl_FragCoord.xy, col) : col;
+}

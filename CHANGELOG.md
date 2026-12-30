@@ -2,7 +2,21 @@
 
 What is new in each version. The packages are in the [releases](https://github.com/fabriciort/galantis-libre-search/releases).
 
-## 0.6.4 · 2026-12-29
+## 0.6.5 · 2026-12-30
+
+**A wave of light for the AppImages.**
+
+<p align="center">
+  <img src="updates/0.6.5/wave.webp" width="620" alt="The window that asks whether an AppImage may open: a wave of light with the colors of the wallpaper brings its content from top to bottom">
+</p>
+
+- The AppImage permission window opens with a wave of light that brings its content from top to bottom. Each line is dragged by the wave, blurs with the movement and swings back to its place like a spring.
+- The light of the wave has the colors of the wallpaper. Preferences, Search, AppImages: it can also be white, or have no light and keep only the movement and the blur.
+- The primary button of that window lights up under the pointer with the same colors, and the light follows it.
+- In the Elegant style, that window has rounder corners. In the Modern style, they are still those of the system.
+- Fixed: the preferences closed when they were opened again while already open. Now the open window comes to the front.
+
+## [0.6.4](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.6.4) · 2026-12-29
 
 **Preferences that look like the rest of the system.**
 

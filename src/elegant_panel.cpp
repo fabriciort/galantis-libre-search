@@ -212,65 +212,6 @@ double capsuleRadius(const RectF& rect)
     return std::floor(std::min(rect.width, rect.height) * 0.5);
 }
 
-Path roundedRectPath(const RectF& rect, double radius, bool continuous)
-{
-    Path path;
-    if (rect.width <= 0.0 || rect.height <= 0.0)
-        return path;
-    const double halfW = rect.width * 0.5;
-    const double halfH = rect.height * 0.5;
-    if (!continuous) {
-        const double r = std::clamp(radius, 0.0, std::min(halfW, halfH));
-        path.addRoundedRect(rect, r, r);
-        return path;
-    }
-    // Exact cubic superellipse from cutefish-compositor shaders/rounded_clip.glsl:
-    // cornerExtent = clamp(radius * 1.5, 0, halfSize), (x/rx)^3 + (y/ry)^3 = 1.
-    const double rx = std::clamp(radius * 1.5, 0.0, halfW);
-    const double ry = std::clamp(radius * 1.5, 0.0, halfH);
-    if (rx <= 0.0 || ry <= 0.0) {
-        path.addRect(rect);
-        return path;
-    }
-    constexpr int kSteps = 20;
-    const double left = rect.x;
-    const double top = rect.y;
-    const double right = rect.right();
-    const double bottom = rect.bottom();
-    auto cornerPoint = [&](double cx, double cy, double sx, double sy, double t) {
-        const double c = std::cos(t);
-        const double s = std::sin(t);
-        return PointF{cx + sx * rx * std::cbrt(c * c), cy + sy * ry * std::cbrt(s * s)};
-    };
-    path.moveTo(left + rx, top);
-    path.lineTo(right - rx, top);
-    for (int i = 1; i <= kSteps; ++i) {
-        const double t = (M_PI * 0.5) * (1.0 - double(i) / kSteps);
-        const PointF pt = cornerPoint(right - rx, top + ry, 1.0, -1.0, t);
-        path.lineTo(pt.x, pt.y);
-    }
-    path.lineTo(right, bottom - ry);
-    for (int i = 1; i <= kSteps; ++i) {
-        const double t = (M_PI * 0.5) * (double(i) / kSteps);
-        const PointF pt = cornerPoint(right - rx, bottom - ry, 1.0, 1.0, t);
-        path.lineTo(pt.x, pt.y);
-    }
-    path.lineTo(left + rx, bottom);
-    for (int i = 1; i <= kSteps; ++i) {
-        const double t = (M_PI * 0.5) * (1.0 - double(i) / kSteps);
-        const PointF pt = cornerPoint(left + rx, bottom - ry, -1.0, 1.0, t);
-        path.lineTo(pt.x, pt.y);
-    }
-    path.lineTo(left, top + ry);
-    for (int i = 1; i <= kSteps; ++i) {
-        const double t = (M_PI * 0.5) * (double(i) / kSteps);
-        const PointF pt = cornerPoint(left + rx, top + ry, -1.0, -1.0, t);
-        path.lineTo(pt.x, pt.y);
-    }
-    path.close();
-    return path;
-}
-
 void paintPillSurface(Painter& p, const RectF& pillRect, bool darkMode, bool nativeGlass, double radius,
                       bool continuous)
 {

@@ -1,0 +1,58 @@
+{
+  "version": "0.6.5",
+  "published": "2026-12-30",
+  "news": {
+    "en_US": {
+      "title": "A wave of light for the AppImages",
+      "notes": [
+        {
+          "kind": "new",
+          "title": "The question arrives in a wave",
+          "text": "When an AppImage asks to open, a wave of light brings the window with it, in the colors of your wallpaper.",
+          "picture": "wave.webp"
+        },
+        {
+          "kind": "new",
+          "title": "The light is your choice",
+          "text": "In the preferences, under Search, the wave can have the colors of the wallpaper, be white, or have no light."
+        },
+        {
+          "kind": "better",
+          "title": "Rounder corners",
+          "text": "In the Elegant style, the window that asks about an AppImage has rounder corners."
+        },
+        {
+          "kind": "fixed",
+          "title": "Preferences that stay open",
+          "text": "Opening the preferences again while they were open closed them. Now their window comes to the front."
+        }
+      ]
+    },
+    "pt_BR": {
+      "title": "Uma onda de luz para os AppImages",
+      "notes": [
+        {
+          "kind": "new",
+          "title": "A pergunta chega em uma onda",
+          "text": "Quando um AppImage pede para abrir, uma onda de luz traz a janela com ela, nas cores do seu papel de parede.",
+          "picture": "wave.pt-BR.webp"
+        },
+        {
+          "kind": "new",
+          "title": "A luz fica do seu jeito",
+          "text": "Nas preferências, em Busca, a onda pode ter as cores do papel de parede, ser branca ou não ter luz."
+        },
+        {
+          "kind": "better",
+          "title": "Cantos mais redondos",
+          "text": "No estilo Elegante, a janela que pergunta sobre um AppImage tem cantos mais redondos."
+        },
+        {
+          "kind": "fixed",
+          "title": "Preferências que continuam abertas",
+          "text": "Abrir as preferências de novo, com elas já abertas, fechava a janela. Agora ela vem para a frente."
+        }
+      ]
+    }
+  }
+}

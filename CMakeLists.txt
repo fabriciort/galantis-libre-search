@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(search VERSION 0.6.4 LANGUAGES CXX)
+project(search VERSION 0.6.5 LANGUAGES CXX)
 
 # The identity of this edition. Everything that carries a name comes from these
 # two and from the version above: code, services, menu entry and package.
@@ -107,6 +107,7 @@ add_library(search_core STATIC
     src/core/update.cpp
     src/core/update_install.cpp
     src/core/url.cpp
+    src/core/wallpaper.cpp
     src/core/xml.cpp
 )
 target_include_directories(search_core PUBLIC
@@ -148,6 +149,21 @@ add_executable(permission src/permission.cpp src/glass.cpp)
 target_compile_features(permission PRIVATE cxx_std_20)
 target_compile_options(permission PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(permission PRIVATE search_core)
+
+# The toolkit compiles SkSL. Keep the same optical model available for
+# Vulkan builds without adding a shader compiler dependency to the popup.
+set(liquid_source "${CMAKE_CURRENT_SOURCE_DIR}/src/shaders/permission_liquid.glsl")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${liquid_source}")
+file(READ "${liquid_source}" PERMISSION_LIQUID)
+configure_file(src/shaders/permission.sksl.in ${generated}/permission_shader.h @ONLY)
+configure_file(src/shaders/permission.frag.in ${generated}/permission.frag @ONLY)
+find_program(GLSLANG_VALIDATOR glslangValidator)
+if(GLSLANG_VALIDATOR)
+    add_custom_command(OUTPUT ${generated}/permission.frag.spv
+        COMMAND ${GLSLANG_VALIDATOR} -V -Os ${generated}/permission.frag -o ${generated}/permission.frag.spv
+        DEPENDS ${generated}/permission.frag VERBATIM)
+    add_custom_target(permission_spirv ALL DEPENDS ${generated}/permission.frag.spv)
+endif()
 
 # The window that presents a new version.
 add_executable(update-window src/update_window.cpp src/glass.cpp)
@@ -279,6 +295,7 @@ foreach(test_name search language native elegant permission update update_window
     add_test(NAME ${test_name} COMMAND test_${test_name})
 endforeach()
 target_sources(test_settings PRIVATE src/glass.cpp)
+target_sources(test_permission PRIVATE src/glass.cpp)
 set_tests_properties(native PROPERTIES
     ENVIRONMENT "GALANTIS_SEARCH_OVERLAY=$<TARGET_FILE:overlay>"
     TIMEOUT 180)

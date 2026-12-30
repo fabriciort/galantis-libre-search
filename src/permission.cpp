@@ -4,6 +4,7 @@
 #include "core/appimage_launch.h"
 #include "core/config.h"
 #include "core/i18n.h"
+#include "core/wallpaper.h"
 #include "glass.h"
 #include "identity.h"
 #include "permission_view.h"
@@ -16,10 +17,12 @@
 #include <ui/window.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
 #include <string>
+#include <thread>
 
 using namespace cutefish;
 using namespace cutefish::ui;
@@ -95,6 +98,8 @@ int main(int argc, char** argv)
     auto owned = std::make_unique<permission::PermissionView>(window, request, launcher, headless);
     permission::PermissionView* view = owned.get();
     window.setContentView(std::move(owned));
+    if (config.visual_style != "classic")
+        view->setCornerRadius(permission::kElegantCorner);
     view->resizeToContent();
     if (!failure.empty())
         view->fail(failure);
@@ -119,8 +124,29 @@ int main(int argc, char** argv)
         });
     };
     window.onCloseRequested = [&] { view->onDone(); };
+    // The colours of the wallpaper are kept from the last time. When it is
+    // another one, the wave starts white while a thread reads the picture.
+    std::atomic<bool> leaving = false;
+    std::jthread reader;
+    if (config.opening_light == "none") {
+        view->setLight({.strength = 0});
+    } else if (config.opening_light == "wallpaper") {
+        if (const auto known = search_core::known_wallpaper_light()) {
+            view->setLight({.across = *known});
+        } else {
+            reader = std::jthread([&, loop = app.loop().handle()] {
+                if (const auto light = search_core::read_wallpaper_light(&leaving))
+                    loop.post([&, light] {
+                        if (owned_window)
+                            view->setLight({.across = *light});
+                    });
+            });
+        }
+    }
     window.show();
     window.activate();
     view->setFocus();
-    return app.run();
+    const int result = app.run();
+    leaving = true;
+    return result;
 }

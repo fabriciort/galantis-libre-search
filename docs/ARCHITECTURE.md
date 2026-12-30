@@ -98,6 +98,7 @@ Known limits with Chinese, Japanese and Korean:
 | `~/.local/share/galantis-libre-search/update-state.json` | last check, version that is ready and version to skip |
 | `~/.cache/galantis-libre-search/updates` | the version that was downloaded, its pictures and the package of the installed one |
 | `~/.cache/galantis-libre-search/thumbs` | thumbnails |
+| `~/.cache/galantis-libre-search/wallpaper-light.json` | the colours of the current wallpaper, with its path, size and date |
 | `~/.cache/galantis-libre-search/app-icons` | icons of Reef applications and AppImages, in 32, 64 and 128 px, and the shortcut inside each AppImage |
 
 `config.json` is optional. The preferences window covers almost everything; these are the keys:
@@ -120,6 +121,7 @@ Known limits with Chinese, Japanese and Korean:
 | `max_indexed_files` | `120000` | from 1,000 to 500,000 |
 | `enable_plocate_fallback`, `enable_reef_apps` | `true` | extra sources |
 | `appimage_action` | `open` | what `Enter` does with an allowed AppImage: `open` or `ask` |
+| `opening_light` | `wallpaper` | light of the window that asks about an AppImage: colours of the `wallpaper`, `white` or `none` |
 | `updates` | `download` | new versions: `auto` installs, `download` downloads and asks, `off` does not look for them |
 | `enable_clipboard_history`, `max_clipboard_items` | `true`, `200` | clipboard, from 20 to 1,000 |
 | `enable_web_search`, `web_search_url` | `true`, DuckDuckGo | the URL must contain `{query}` |

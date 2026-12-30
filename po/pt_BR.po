@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-29 20:57-0300\n"
+"POT-Creation-Date: 2026-12-30 01:12-0300\n"
 "PO-Revision-Date: 2026-12-22 22:28-0300\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1490,6 +1490,30 @@ msgstr "Perguntar"
 #: src/settings.cpp
 msgid "opening of AppImages"
 msgstr "abertura de AppImages"
+
+#: src/settings.cpp
+msgid "Light of the opening"
+msgstr "Luz da abertura"
+
+#: src/settings.cpp
+msgid "The wave has the colors of the wallpaper. Without light, only the movement and the blur stay."
+msgstr "A onda tem as cores do papel de parede. Sem luz, ficam só o movimento e o desfoque."
+
+#: src/settings.cpp
+msgid "Colorful"
+msgstr "Colorida"
+
+#: src/settings.cpp
+msgid "White"
+msgstr "Branca"
+
+#: src/settings.cpp
+msgid "No Light"
+msgstr "Sem luz"
+
+#: src/settings.cpp
+msgid "light of the opening"
+msgstr "luz da abertura"
 
 #: src/settings.cpp
 msgid "None"

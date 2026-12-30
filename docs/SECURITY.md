@@ -67,6 +67,8 @@ In the `Ctrl+Y` preview, the `thumbnailer` returns finished pixels, at the size 
 
 The thumbnails in the list are PNGs from the `thumbnailer` or from the system's shared cache (`~/.cache/thumbnails`), made by other programs.
 
+The wallpaper gives its colours to the light of the window that asks about an AppImage. Its path comes from the settings of the system (`~/.config/cutefish/services.conf`, at most 256 KB). The `thumbnailer` turns the picture into at most 96 × 96 pixels, with a limit of 3 s, and the window checks the measures and keeps only nine numbers.
+
 The icon of a Reef application is the `.icns` that its `Info.plist` names, inside the `Resources` folder of the bundle. The `thumbnailer` reads it with the limits of an image. An application without an `.icns` keeps the generic icon.
 
 An AppImage is a file with the extension `.AppImage` and the mark of the format, in an indexed folder, in the personal folder, in `~/Applications` or in `~/AppImages`. Finding it never runs it: the `thumbnailer` reads the shortcut and the icon from the squashfs inside it, with `libsquashfs`, and follows links only inside that image. The name, the description, the categories and the keywords come from the shortcut. Its command and its file types are ignored. Only type 2 has its contents read; type 1 appears with the name of the file.

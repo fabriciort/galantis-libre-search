@@ -1,0 +1,50 @@
+#pragma once
+
+#include <string>
+
+namespace permission {
+
+inline constexpr char kLiquidHead[] = R"SkSL(
+uniform shader backdrop;
+uniform float2 origin;
+uniform float2 u_resolution;
+uniform float u_unit;
+uniform float u_time;
+uniform float u_front;
+uniform float3 u_spring;
+uniform float u_light;
+uniform float3 u_left;
+uniform float3 u_middle;
+uniform float3 u_right;
+uniform float u_radius;
+uniform float4 u_button;
+uniform float3 u_accent;
+uniform float4 u_panel;
+uniform float u_hover;
+uniform float u_pointer;
+uniform float u_dark;
+float4 readCard(float2 p) { return float4(backdrop.eval(origin + p)); }
+)SkSL";
+
+inline constexpr char kLiquidBody[] = R"SkSL(
+@PERMISSION_LIQUID@
+)SkSL";
+
+// The opening. The three inputs are the card through a Gaussian.
+inline const std::string kRevealShader = std::string(kLiquidHead) + R"SkSL(
+uniform shader fine;
+uniform shader soft;
+uniform shader deep;
+float4 readFine(float2 p) { return float4(fine.eval(origin + p)); }
+float4 readSoft(float2 p) { return float4(soft.eval(origin + p)); }
+float4 readDeep(float2 p) { return float4(deep.eval(origin + p)); }
+)SkSL" + kLiquidBody + "half4 main(float2 p) { return half4(reveal(p - origin)); }";
+
+// The button under the pointer, which needs nothing blurred.
+inline const std::string kHoverShader = std::string(kLiquidHead) + R"SkSL(
+float4 readFine(float2 p) { return readCard(p); }
+float4 readSoft(float2 p) { return readCard(p); }
+float4 readDeep(float2 p) { return readCard(p); }
+)SkSL" + kLiquidBody + "half4 main(float2 p) { return half4(illuminate(p - origin, readCard(p - origin))); }";
+
+}

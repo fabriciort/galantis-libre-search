@@ -85,6 +85,8 @@ public:
         startTicking();
     }
     void stop() { stopTicking(); }
+    // The time of the frame that is advancing, CLOCK_MONOTONIC.
+    uint64_t now() const { return previous; }
     bool isLocked60() const { return false; }
 private:
     // Submit on every compositor frame callback without locking to 60 Hz:

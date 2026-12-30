@@ -176,6 +176,12 @@ void test_controls_save()
     shown.click(shown.button("Undo"));
     CHECK_EQ(SearchConfig::load().appimage_action, std::string("open"));
     CHECK_EQ(shown.in<SegmentedControl>("When you press Enter")->currentIndex(), 0);
+    shown.click(shown.in<SegmentedControl>("Light of the opening"), 0.5);
+    CHECK_EQ(SearchConfig::load().opening_light, std::string("white"));
+    shown.click(shown.in<SegmentedControl>("Light of the opening"), 0.9);
+    CHECK_EQ(SearchConfig::load().opening_light, std::string("none"));
+    shown.click(shown.in<SegmentedControl>("Light of the opening"), 0.1);
+    CHECK_EQ(SearchConfig::load().opening_light, std::string("wallpaper"));
 
     // The page is made again by an undo, and the keys still work after it.
     shown.click(shown.in<Switch>("Reef applications"));
