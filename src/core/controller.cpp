@@ -591,8 +591,6 @@ int run_overlay()
             enriched.insert("follow_dock_tint", config->follow_dock_tint);
         if (!enriched.contains("apps_view_mode"))
             enriched.insert("apps_view_mode", config->apps_view_mode);
-        if (!enriched.contains("morph_sounds"))
-            enriched.insert("morph_sounds", config->morph_sounds);
         if (!enriched.contains("position_mode")) {
             enriched.insert("position_mode", config->position_mode);
             enriched.insert("position_x", config->position_x);

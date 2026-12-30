@@ -102,8 +102,6 @@ struct SearchConfig {
     std::string opening_light = "wallpaper";
     // The sound of that window.
     bool opening_sound = true;
-    // The sounds of the search when it expands, collapses or changes.
-    bool morph_sounds = true;
     // New versions: "auto" installs them, "download" downloads and asks, and
     // "off" does not look for them.
     std::string updates = "download";

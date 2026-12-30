@@ -37,7 +37,7 @@ Built for CutefishOS. It also runs on Debian 13 (amd64) in a Cutefish Wayland se
 Download the `.deb` from [Releases](https://github.com/fabriciort/galantis-libre-search/releases) and, in the same folder, run:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.6_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.7_amd64.deb
 ```
 
 Log out and back in, then press `Super+Space`. The next versions arrive in Search itself.

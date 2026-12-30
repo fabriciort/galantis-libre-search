@@ -37,7 +37,7 @@ Feita para o CutefishOS. Também funciona no Debian 13 (amd64) em uma sessão Wa
 Baixe o `.deb` em [Releases](https://github.com/fabriciort/galantis-libre-search/releases) e, na mesma pasta, execute:
 
 ```bash
-sudo apt install ./galantis-libre-search_0.6.6_amd64.deb
+sudo apt install ./galantis-libre-search_0.6.7_amd64.deb
 ```
 
 Saia da sessão, entre de novo e pressione `Super+Espaço`. As próximas versões chegam pela própria busca.

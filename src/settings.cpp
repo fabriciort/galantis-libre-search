@@ -249,7 +249,7 @@ constexpr std::array<SectionInfo, 7> kSections = {{
      "aparência aparencia estilo tema escuro claro desfoque tingimento dock transparência transparencia vidro elegante moderno idioma "
      "posição posicao lugar local onde grade magnética magnetica ímã ima livre mover arrastar redefinir "
      "appearance style theme dark light blur tint dock transparency glass elegant modern language "
-     "som sons position place where magnetic grid magnet free move drag reset sound sounds"},
+     "position place where magnetic grid magnet free move drag reset"},
     {"busca", trNoop("Search"),
      trNoop("Search section"), 1, 0x2a9dff, 0x0a7bf0,
      "busca resultados categoria reef appimage permitir permissão permissao confiar onda som luz cor cores papel de parede animação animacao web buscador endereço endereco dicionário dicionario internet "
@@ -852,7 +852,6 @@ private:
             next.blur_strength = m_defaults.blur_strength;
             next.glass_tint = m_defaults.glass_tint;
             next.follow_dock_tint = m_defaults.follow_dock_tint;
-            next.morph_sounds = m_defaults.morph_sounds;
             next.position_mode = m_defaults.position_mode;
             next.position_x = m_defaults.position_x;
             next.position_y = m_defaults.position_y;
@@ -1308,8 +1307,6 @@ private:
                   &SearchConfig::follow_dock_tint, trNoop("tint of the dock"), false, [this] { rebuildPage(); });
 
         auto* words = page->group();
-        switchRow(words, tr("Sounds of the search"), tr("Heard when it expands, collapses or changes."),
-                  &SearchConfig::morph_sounds, trNoop("sounds of the search"));
         std::vector<std::string> languages = {search_core::kSystemLanguage};
         std::vector<std::string> names = {tr("System")};
         for (const std::string& language : search_core::ui_languages()) {

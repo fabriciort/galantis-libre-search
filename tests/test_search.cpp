@@ -1374,13 +1374,12 @@ void test_position_settings()
     const fs::path file = tmp / "config.json";
     SearchConfig config;
     CHECK_EQ(config.position_mode, std::string("grid"));
-    CHECK(config.position_remember && config.morph_sounds);
+    CHECK(config.position_remember);
     config.position_mode = "free";
     config.position_x = 0.3125;
     config.position_y = 1;
     config.position_screen = "HDMI-A-1";
     config.position_remember = false;
-    config.morph_sounds = false;
     config.save(file);
     const SearchConfig read = SearchConfig::load(file);
     CHECK_EQ(read.position_mode, std::string("free"));
@@ -1388,7 +1387,6 @@ void test_position_settings()
     CHECK_EQ(read.position_y, 1.0);
     CHECK_EQ(read.position_screen, std::string("HDMI-A-1"));
     CHECK_FALSE(read.position_remember);
-    CHECK_FALSE(read.morph_sounds);
     write_text(file, R"({"position_mode":"moon","position_x":-4,"position_y":"low","position_remember":3,"position_screen":")"
                          + std::string(300, 'a') + "\"}");
     const SearchConfig odd = SearchConfig::load(file);

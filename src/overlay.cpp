@@ -1116,7 +1116,6 @@ class Panel : public OverlayPanel {
         thumbTimer.stop();
         indexPollTimer.stop();
         frames.stop();
-        cues->show(false, 0);
         // Wayland toplevels stay mapped on Window::hide() (embedded only).
         // Drop the window after the current input callback has unwound.
         closePanel();
@@ -1727,7 +1726,6 @@ public:
         applyGlassMaterial();
         frames.advance = [this](double dt) {
             bool moving = expansion.step(dt);
-            cues->show(target > header, mode + 8 * int(form) + 64 * int(looking) + 128 * int(showingWelcome));
             if (seen.x != seen.target) {
                 moving |= seen.step(dt, .002);
                 host.setOpacity(std::clamp(seen.x, 0., 1.));
@@ -2162,7 +2160,6 @@ int renderStates(const std::string& outputDir, const std::string& style, bool gl
     History history;
     std::unique_ptr<Window> window;
     std::unique_ptr<Placer> placer; // goes before its window
-    Cues cues;
     OverlayPanel* view = nullptr;
     auto loop = base::EventLoop::current();
     auto release = [&] {
@@ -2184,7 +2181,6 @@ int renderStates(const std::string& outputDir, const std::string& style, bool gl
             panel = std::make_unique<Panel>(*window, serial, history, [&] { loop->post(release); });
         view = panel.get();
         view->placer = placer.get();
-        view->cues = &cues;
         window->setContentView(std::move(panel));
     };
 
@@ -2486,10 +2482,6 @@ int main(int argc, char** argv)
     std::unique_ptr<Window> window;
     std::unique_ptr<Placer> placer; // goes before its window
     PlaceSettings place;
-    Cues cues;
-    std::string heard;
-    if (test)
-        cues.recorded = &heard;
     int serial = 0;
     History history;
     auto primaryScreenRect = [&]() -> RectF {
@@ -2519,7 +2511,6 @@ int main(int argc, char** argv)
             view = nullptr;
             placer.reset();
             window.reset();
-            cues.closed();
         }
     };
     auto open = [&] {
@@ -2541,8 +2532,6 @@ int main(int argc, char** argv)
         }
         view = panel.get();
         view->placer = placer.get();
-        view->cues = &cues;
-        loop->post([&] { cues.opened(); }); // the window comes first
         window->setContentView(std::move(panel));
         window->onCloseRequested = [&] { if (view) view->lostFocus(); };
         window->onActiveChanged = [&] { if (view && !window->isActive()) view->lostFocus(); };
@@ -2582,8 +2571,6 @@ int main(int argc, char** argv)
                 place.update(*msg);
                 if (placer)
                     placer->setGrid(place.grid);
-                if ((*msg)["morph_sounds"].isBool())
-                    cues.setEnabled(!test && (*msg)["morph_sounds"].toBool());
                 if (op == "reload_config") {
                     if (view) view->receive(*msg);
                     buffer.erase(0, end+1);
@@ -2605,7 +2592,7 @@ int main(int argc, char** argv)
                 } else if (test && op == "glass") {
                     TestInput::setGlassAvailable((*msg)["available"].toBool());
                 } else if (test && op == "state") {
-                    send({{"open", bool(window)}, {"style", activeStyle}, {"heard", std::exchange(heard, {})}});
+                    send({{"open", bool(window)}, {"style", activeStyle}});
                 } else if (!window) {
                     // Late results from a dismissed search.
                 } else if (test && op == "frame") {

@@ -1,11 +1,8 @@
-// Plays the sounds of the search and of the window that asks about an AppImage.
-// It is a program of its own: they do not load what the sound needs, nor wait
-// for it.
+// Plays the sound of the window that asks about an AppImage. It is a program
+// of its own: the window does not load what the sound needs, nor waits for it.
 //
 // Without arguments, it opens the device in silence and plays when it reads a
 // byte from the standard input, which the window writes with its first frame.
-// With --panel, each byte is a movement of the search (chime.h), and it ends
-// some time after the search closed.
 // With --wake, it only keeps the device awake for a while.
 //
 // Without PipeWire or without a device nothing is heard, and nothing else
@@ -34,7 +31,6 @@
 namespace {
 
 constexpr double kAwake = 20.0;    // how long --wake lasts
-constexpr double kLinger = 90.0;   // of --panel after the search closes, for the next opening
 constexpr double kPatience = 10.0; // for a window that never appears
 constexpr double kTail = 0.3;      // what is still on its way to the speakers
 constexpr off_t kMaxSound = 8 << 20;
@@ -50,12 +46,12 @@ double now(clockid_t clock = CLOCK_MONOTONIC)
     return seconds(time);
 }
 
-std::vector<float> load_sound(const std::string& name)
+std::vector<float> load_sound()
 {
     namespace fs = std::filesystem;
-    fs::path file = fs::path(search_core::self_executable()).parent_path() / name;
+    fs::path file = fs::path(search_core::self_executable()).parent_path() / "appimage.wav";
     if (std::error_code error; !fs::exists(file, error))
-        file = fs::path("/usr/share") / search_core::kPackage / "sounds" / name;
+        file = fs::path("/usr/share") / search_core::kPackage / "sounds" / "appimage.wav";
     const int fd = ::open(file.c_str(), O_RDONLY | O_CLOEXEC);
     struct stat info{};
     std::string bytes;
@@ -121,13 +117,9 @@ struct Sink {
 };
 
 struct Chime {
-    Chime(bool wake, bool panel) : wake(wake), panel(panel), mark(wake || panel)
-    {
-        if (panel)
-            cue.late = chime::kLateMovement;
-    }
+    explicit Chime(bool wake) : wake(wake), mark(wake) {}
 
-    const bool wake, panel;
+    const bool wake;
     Mark mark;
     pw_main_loop* loop = nullptr;
     pw_core* link = nullptr;
@@ -137,13 +129,10 @@ struct Chime {
     spa_hook news{}, core{};
     int rounds = 0;
     std::map<uint32_t, std::unique_ptr<Sink>> sinks;
-    std::map<char, std::vector<float>> sounds; // the one of the window has no letter
-    char next = 0;                             // the one that was asked for
+    std::vector<float> sound;
+    size_t place = 0; // the next sample
     chime::Cue cue;
-    chime::Mixer mixer;
     bool playing = false;
-    std::pair<char, double> latest{0, -1}; // of the panel
-    std::optional<double> closed;
     uint32_t noise = 1;
     const double began = now();
     double last = 0; // when the last sample was given
@@ -227,23 +216,17 @@ void wanted(void* data)
         if (buffer->requested)
             frames = std::min(frames, buffer->requested);
         auto* out = static_cast<float*>(to.data);
-        const auto step = self.cue.at(now());
-        if (step == chime::Cue::Step::Begin) {
+        if (!self.playing && self.cue.at(now()) == chime::Cue::Step::Begin)
             self.playing = true;
-            self.mixer.play(self.sounds[self.next]);
-        }
-        if (step != chime::Cue::Step::Wait && (step == chime::Cue::Step::Begin || self.panel))
-            self.cue.asked.reset();
-        const bool silent = self.mixer.isIdle();
         for (uint64_t i = 0; i < 2 * frames; ++i) {
-            out[i] = 0;
-            if (silent) {
+            if (self.playing && self.place < self.sound.size()) {
+                out[i] = self.sound[self.place++];
+            } else {
                 self.noise = self.noise * 1664525u + 1013904223u;
                 out[i] = self.noise >> 31 ? kAlmostNothing : -kAlmostNothing;
             }
         }
-        self.mixer.mix(out, frames);
-        if (self.playing && self.mixer.isIdle() && self.last == 0)
+        if (self.playing && self.place >= self.sound.size() && self.last == 0)
             self.last = now();
         to.chunk->offset = 0;
         to.chunk->stride = kFrame;
@@ -270,8 +253,7 @@ void looked(void* data, uint64_t)
 {
     auto& self = *static_cast<Chime*>(data);
     const double time = now();
-    const bool over = self.panel ? self.closed && time - *self.closed > kLinger
-        : self.wake ? time - self.began > kAwake
+    const bool over = self.wake ? time - self.began > kAwake
         : self.playing ? self.last > 0 && time - self.last > kTail
         : self.cue.asked ? self.cue.at(time) == chime::Cue::Step::GiveUp
                          : time - self.began > kPatience;
@@ -328,24 +310,10 @@ void called(void* data, int fd, uint32_t)
     auto& self = *static_cast<Chime*>(data);
     char byte = 0;
     const ssize_t got = ::read(fd, &byte, 1);
-    if (self.panel) {
-        if (got <= 0)
-            self.quit();
-        else if (byte == chime::kOpened)
-            self.closed.reset();
-        else if (byte == chime::kClosed)
-            self.closed = now();
-        else if (self.sounds.contains(byte) && (self.latest.first != byte || now() - self.latest.second >= chime::kApart)) {
-            self.latest = {byte, now()};
-            self.next = byte;
-            self.cue.asked = self.latest.second;
-        }
-        return;
-    }
-    if (got == 1 && !self.cue.asked && !self.playing)
+    if (got == 1 && !self.cue.asked)
         self.cue.asked = now();
     if (got <= 0) {
-        if (!self.cue.asked && !self.playing)
+        if (!self.cue.asked)
             self.quit();
         pw_loop_destroy_source(pw_main_loop_get_loop(self.loop), std::exchange(self.window, nullptr));
     }
@@ -356,20 +324,16 @@ void called(void* data, int fd, uint32_t)
 int main(int argc, char** argv)
 {
     const bool wake = argc > 1 && std::string_view(argv[1]) == "--wake";
-    const bool panel = argc > 1 && std::string_view(argv[1]) == "--panel";
-    if (argc > 1 && !wake && !panel) {
+    if (argc > 1 && !wake) {
         std::fputs("Search starts this program by itself.\n", stderr);
         return 2;
     }
-    Chime self(wake, panel);
+    Chime self(wake);
     if (wake && !self.mark.own)
         return 0; // another one does it
-    const std::map<char, const char*> files = wake ? std::map<char, const char*>{}
-        : panel ? std::map<char, const char*>{{chime::kExpand, "expand.wav"}, {chime::kCollapse, "collapse.wav"}, {chime::kSwitch, "switch.wav"}}
-                : std::map<char, const char*>{{0, "appimage.wav"}};
-    for (const auto& [name, file] : files) {
-        self.sounds[name] = load_sound(file);
-        if (self.sounds[name].empty())
+    if (!wake) {
+        self.sound = load_sound();
+        if (self.sound.empty())
             return 1;
     }
     pw_init(&argc, &argv);

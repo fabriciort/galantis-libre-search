@@ -2,7 +2,13 @@
 
 What is new in each version. The packages are in the [releases](https://github.com/fabriciort/galantis-libre-search/releases).
 
-## 0.6.6 · 2026-12-30
+## 0.6.7 · 2026-12-30
+
+**A quiet search.**
+
+- The search makes no sound when it opens, changes and closes, as before 0.6.6. The window that asks about an AppImage keeps its own, which can be turned off in Preferences, Search.
+
+## [0.6.6](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.6.6) · 2026-12-30
 
 **The search where you want it.**
 

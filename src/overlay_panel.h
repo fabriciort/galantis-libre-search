@@ -3,7 +3,6 @@
 // classic rendering or interaction code.
 #pragma once
 
-#include "cues.h"
 #include "placer.h"
 
 #include <base/json.h>
@@ -19,7 +18,6 @@ public:
     virtual void lostFocus() = 0;
     // What moves the window, from before it is shown until it closes.
     Placer* placer = nullptr;
-    Cues* cues = nullptr;
     // Notify the panel about pointer movement inside the window.
     virtual void motion(bool moved) = 0;
     // Return whether the panel is still open and owns an active window.

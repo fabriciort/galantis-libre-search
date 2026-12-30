@@ -197,16 +197,6 @@ The colours come from the wallpaper in use, and follow it when it changes with t
 
 A device without sound for some seconds is suspended, and the speakers of a monitor swallow the beginning of what wakes them. So the sound only begins when the device has been awake for 0.6 s. To have it awake by then, the resident search starts `chime --wake` as soon as a result is an AppImage that would be asked about: it plays silence for 20 s. When the window comes before that, the sound waits, and after 1.5 s it is not played. Without a device or without PipeWire nothing is heard and nothing else changes. `opening_sound` turns all of it off.
 
-The search has three sounds of its own, turned off by `morph_sounds`:
-
-| Sound | When |
-|---|---|
-| `sounds/expand.wav` | the card opens, or the bar becomes the panel |
-| `sounds/collapse.wav` | the card closes |
-| `sounds/switch.wav` | the card becomes another one: menu, applications, results, clipboard |
-
-`src/cues.h` compares what is on the screen in one frame with the one before, so a change in several steps has one sound. `chime --panel` starts with the first opening, keeps the device awake while the search is open and ends 90 s after it closes. A sound that would be more than 0.2 s late is not played, the same one is not repeated within 0.33 s, and a new one fades the one before in 55 ms.
-
 **Shaders.** The body is `src/shaders/permission_liquid.glsl`, shared by two hosts:
 
 - SkSL, in `src/shaders/permission.sksl.in`, compiled by the toolkit. The inputs `fine`, `soft` and `deep` are the card through a Gaussian with `blur` 2, 4.6 and 11.

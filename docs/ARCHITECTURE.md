@@ -12,7 +12,7 @@ shortcut / command line ──IPC──> galantis-libre-search (resident) ──
 | `galantis-libre-search` | command line and resident process: search, ranking, activation | `controller`, `engine` |
 | `overlay` | draws the pill, the cards and the preview; searches nothing | `src/overlay.cpp`, `src/elegant_panel.cpp`, `src/placer.cpp`, `src/placement.h`, `src/glass.cpp` |
 | `permission` | the window that asks whether an AppImage may open, gives the permission and opens it | `src/permission.cpp`, `src/permission_view.h`, `appimage_launch` |
-| `chime` | the sounds, through PipeWire: the one of that window and, with `--panel`, those of the search; with `--wake`, only silence that keeps the device awake | `src/chime.cpp`, `src/chime.h`, `src/cues.h` |
+| `chime` | the sound of that window, through PipeWire; with `--wake`, only silence that keeps the device awake | `src/chime.cpp`, `src/chime.h` |
 | `settings` | the Search Preferences window | `src/settings.cpp`, `src/settings_view.h`, `src/search_preview.h`, `src/position_picker.h`, `src/glass.cpp` |
 | `update` | looks for a new version, downloads it and starts its installation; a `systemd --user` timer runs it ([steps](#updates)) | `main_update`, `update`, `release` |
 | `update-install` | the only program that runs as root: checks and installs a downloaded version ([limits](SECURITY.md#updates)) | `main_update_install`, `update_install` |
@@ -119,7 +119,6 @@ Known limits with Chinese, Japanese and Korean:
 | `position_screen` | empty | name of the screen; empty is the main one |
 | `position_mode` | `grid` | `grid` takes the bar to the closest point when it is moved; `free` leaves it where it is dropped |
 | `position_remember` | `true` | keeps the place where the search was left |
-| `morph_sounds` | `true` | sounds of the search when it expands, collapses or changes |
 | `max_results_per_category` | `6` | from 3 to 20 |
 | `indexed_dirs` | the user's folders | empty uses the folders in `user-dirs.dirs` |
 | `excluded_dirs`, `excluded_paths`, `excluded_extensions` | lists | a list replaces the whole default |

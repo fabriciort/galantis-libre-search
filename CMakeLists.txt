@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(search VERSION 0.6.6 LANGUAGES CXX)
+project(search VERSION 0.6.7 LANGUAGES CXX)
 
 # The identity of this edition. Everything that carries a name comes from these
 # two and from the version above: code, services, menu entry and package.
@@ -135,8 +135,7 @@ target_link_libraries(search_daemon PRIVATE search_core)
 
 pkg_check_modules(GLES REQUIRED IMPORTED_TARGET egl glesv2)
 
-add_executable(overlay src/overlay.cpp src/elegant_panel.cpp src/glass.cpp src/placer.cpp
-    src/core/platform.cpp src/core/url.cpp)
+add_executable(overlay src/overlay.cpp src/elegant_panel.cpp src/glass.cpp src/placer.cpp)
 target_compile_features(overlay PRIVATE cxx_std_20)
 target_link_libraries(overlay PRIVATE search_i18n Cutefish::Toolkit PkgConfig::GLES)
 
@@ -158,10 +157,7 @@ target_compile_features(chime PRIVATE cxx_std_20)
 target_compile_options(chime PRIVATE -Wall -Wextra -Wpedantic)
 target_link_options(chime PRIVATE -Wl,--as-needed)
 target_link_libraries(chime PRIVATE search_core PkgConfig::PIPEWIRE)
-set(sounds appimage expand collapse switch)
-foreach(name ${sounds})
-    configure_file(sounds/${name}.wav ${CMAKE_CURRENT_BINARY_DIR}/${name}.wav COPYONLY)
-endforeach()
+configure_file(sounds/appimage.wav ${CMAKE_CURRENT_BINARY_DIR}/appimage.wav COPYONLY)
 
 # The toolkit compiles SkSL. Keep the same optical model available for
 # Vulkan builds without adding a shader compiler dependency to the popup.
@@ -201,8 +197,7 @@ target_link_libraries(thumbnailer PRIVATE Cutefish::Toolkit PkgConfig::SquashFS)
 
 option(GALANTIS_SEARCH_GPU_PROBE "Build optional GLES timer-query overlay" OFF)
 if(GALANTIS_SEARCH_GPU_PROBE)
-    add_executable(overlay_probe src/overlay.cpp src/elegant_panel.cpp src/glass.cpp src/placer.cpp
-    src/core/platform.cpp src/core/url.cpp)
+    add_executable(overlay_probe src/overlay.cpp src/elegant_panel.cpp src/glass.cpp src/placer.cpp)
     target_compile_definitions(overlay_probe PRIVATE GALANTIS_SEARCH_GPU_PROBE)
     target_link_libraries(overlay_probe PRIVATE search_i18n Cutefish::Toolkit PkgConfig::GLES)
 endif()
@@ -238,10 +233,8 @@ if(GALANTIS_SEARCH_UPDATE_KEY)
 endif()
 configure_file(packaging/icons/search.svg
     ${package_tree}/usr/share/icons/hicolor/scalable/apps/${GALANTIS_SEARCH_PACKAGE}.svg COPYONLY)
-foreach(name ${sounds})
-    configure_file(sounds/${name}.wav
-        ${package_tree}/usr/share/${GALANTIS_SEARCH_PACKAGE}/sounds/${name}.wav COPYONLY)
-endforeach()
+configure_file(sounds/appimage.wav
+    ${package_tree}/usr/share/${GALANTIS_SEARCH_PACKAGE}/sounds/appimage.wav COPYONLY)
 foreach(size 16 22 24 32 48 64 96 128 256 512)
     configure_file(packaging/icons/search-${size}.png
         ${package_tree}/usr/share/icons/hicolor/${size}x${size}/apps/${GALANTIS_SEARCH_PACKAGE}.png COPYONLY)
@@ -314,7 +307,7 @@ foreach(test_name search language native elegant permission update update_window
 endforeach()
 target_sources(test_settings PRIVATE src/glass.cpp)
 target_sources(test_permission PRIVATE src/glass.cpp)
-target_compile_definitions(test_permission PRIVATE GALANTIS_SEARCH_SOUNDS="${CMAKE_CURRENT_SOURCE_DIR}/sounds")
+target_compile_definitions(test_permission PRIVATE GALANTIS_SEARCH_SOUND="${CMAKE_CURRENT_SOURCE_DIR}/sounds/appimage.wav")
 set_tests_properties(native PROPERTIES
     ENVIRONMENT "GALANTIS_SEARCH_OVERLAY=$<TARGET_FILE:overlay>"
     TIMEOUT 180)

@@ -1733,8 +1733,6 @@ void ElegantPanel::layoutTransition()
 bool ElegantPanel::advance(double dt)
 {
     bool moving = opacity.step(dt, .001);
-    if (visible || closing)
-        cues->show(targetCardKind != CardKind::None, static_cast<int>(targetCardKind) * 8 + mode);
     if (!closing) moving |= advanceAssistant(dt);
     const double idxTarget = indexingActive ? 1.0 : 0.0;
     if (std::abs(idxBarOpacity - idxTarget) > 0.01) {
@@ -1848,7 +1846,6 @@ void ElegantPanel::dismiss(bool immediate)
         host.setOpacity(0);
         if (cardWin)
             cardWin->setOpacity(0);
-        cues->show(false, 0);
         closePanel();
         return;
     }

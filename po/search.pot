@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-30 04:34-0300\n"
+"POT-Creation-Date: 2026-12-30 05:24-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1414,18 +1414,6 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "tint of the dock"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Sounds of the search"
-msgstr ""
-
-#: src/settings.cpp
-msgid "Heard when it expands, collapses or changes."
-msgstr ""
-
-#: src/settings.cpp
-msgid "sounds of the search"
 msgstr ""
 
 #: src/settings.cpp

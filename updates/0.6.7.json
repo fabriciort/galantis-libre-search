@@ -1,0 +1,26 @@
+{
+  "version": "0.6.7",
+  "published": "2026-12-30",
+  "news": {
+    "en_US": {
+      "title": "A quiet search",
+      "notes": [
+        {
+          "kind": "fixed",
+          "title": "No sounds while you search",
+          "text": "The search makes no sound when it opens, changes and closes. The window that asks about an AppImage keeps its own."
+        }
+      ]
+    },
+    "pt_BR": {
+      "title": "Uma busca silenciosa",
+      "notes": [
+        {
+          "kind": "fixed",
+          "title": "Sem sons enquanto você busca",
+          "text": "A busca não faz som quando abre, muda e fecha. A janela que pergunta sobre um AppImage continua com o dela."
+        }
+      ]
+    }
+  }
+}
