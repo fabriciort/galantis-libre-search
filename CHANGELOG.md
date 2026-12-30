@@ -12,8 +12,10 @@ What is new in each version. The packages are in the [releases](https://github.c
 
 - The AppImage permission window opens with a wave of light that brings its content from top to bottom. Each line is dragged by the wave, blurs with the movement and swings back to its place like a spring.
 - The light of the wave has the colors of the wallpaper. Preferences, Search, AppImages: it can also be white, or have no light and keep only the movement and the blur.
+- That window has a sound, which comes with its first frame. It can be turned off in the same place.
 - The primary button of that window lights up under the pointer with the same colors, and the light follows it.
 - In the Elegant style, that window has rounder corners. In the Modern style, they are still those of the system.
+- The buttons to close, minimize and maximize the preferences are where the other windows of the system have them.
 - Fixed: the preferences closed when they were opened again while already open. Now the open window comes to the front.
 
 ## [0.6.4](https://github.com/fabriciort/galantis-libre-search/releases/tag/v0.6.4) · 2026-12-29

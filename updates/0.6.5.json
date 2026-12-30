@@ -13,6 +13,11 @@
         },
         {
           "kind": "new",
+          "title": "With a sound of its own",
+          "text": "A short sound comes with the window. It can be turned off in the preferences, under Search."
+        },
+        {
+          "kind": "new",
           "title": "The light is your choice",
           "text": "In the preferences, under Search, the wave can have the colors of the wallpaper, be white, or have no light."
         },
@@ -36,6 +41,11 @@
           "title": "A pergunta chega em uma onda",
           "text": "Quando um AppImage pede para abrir, uma onda de luz traz a janela com ela, nas cores do seu papel de parede.",
           "picture": "wave.pt-BR.webp"
+        },
+        {
+          "kind": "new",
+          "title": "Com um som próprio",
+          "text": "Um som curto acompanha a janela. Ele pode ser desligado nas preferências, em Busca."
         },
         {
           "kind": "new",

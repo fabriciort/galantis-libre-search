@@ -12,6 +12,7 @@ shortcut / command line ──IPC──> galantis-libre-search (resident) ──
 | `galantis-libre-search` | command line and resident process: search, ranking, activation | `controller`, `engine` |
 | `overlay` | draws the pill, the cards and the preview; searches nothing | `src/overlay.cpp`, `src/elegant_panel.cpp`, `src/glass.cpp` |
 | `permission` | the window that asks whether an AppImage may open, gives the permission and opens it | `src/permission.cpp`, `src/permission_view.h`, `appimage_launch` |
+| `chime` | the sound of that window, through PipeWire; with `--wake`, only silence that keeps the device awake | `src/chime.cpp`, `src/chime.h` |
 | `settings` | the Search Preferences window | `src/settings.cpp`, `src/settings_view.h`, `src/search_preview.h`, `src/glass.cpp` |
 | `update` | looks for a new version, downloads it and starts its installation; a `systemd --user` timer runs it ([steps](#updates)) | `main_update`, `update`, `release` |
 | `update-install` | the only program that runs as root: checks and installs a downloaded version ([limits](SECURITY.md#updates)) | `main_update_install`, `update_install` |
@@ -122,6 +123,7 @@ Known limits with Chinese, Japanese and Korean:
 | `enable_plocate_fallback`, `enable_reef_apps` | `true` | extra sources |
 | `appimage_action` | `open` | what `Enter` does with an allowed AppImage: `open` or `ask` |
 | `opening_light` | `wallpaper` | light of the window that asks about an AppImage: colours of the `wallpaper`, `white` or `none` |
+| `opening_sound` | `true` | sound of that window |
 | `updates` | `download` | new versions: `auto` installs, `download` downloads and asks, `off` does not look for them |
 | `enable_clipboard_history`, `max_clipboard_items` | `true`, `200` | clipboard, from 20 to 1,000 |
 | `enable_web_search`, `web_search_url` | `true`, DuckDuckGo | the URL must contain `{query}` |

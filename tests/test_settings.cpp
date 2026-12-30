@@ -182,6 +182,10 @@ void test_controls_save()
     CHECK_EQ(SearchConfig::load().opening_light, std::string("none"));
     shown.click(shown.in<SegmentedControl>("Light of the opening"), 0.1);
     CHECK_EQ(SearchConfig::load().opening_light, std::string("wallpaper"));
+    CHECK(SearchConfig::load().opening_sound);
+    shown.click(shown.in<Switch>("Sound of the opening"));
+    CHECK_FALSE(SearchConfig::load().opening_sound);
+    shown.click(shown.in<Switch>("Sound of the opening"));
 
     // The page is made again by an undo, and the keys still work after it.
     shown.click(shown.in<Switch>("Reef applications"));

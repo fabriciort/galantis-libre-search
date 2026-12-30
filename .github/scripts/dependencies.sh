@@ -18,7 +18,7 @@ echo "deb [signed-by=$key] https://download.cutefish.org/debian trixie-nightly m
     > /etc/apt/sources.list.d/cutefish.list
 apt-get update -q
 apt-get install -qy --no-install-recommends cutefish-toolkit cmake make g++ gettext pkg-config \
-    libsqlite3-dev libsquashfs-dev libssl-dev liblzma-dev libegl-dev libgles-dev poppler-utils fonts-inter media-types locales
+    libsqlite3-dev libsquashfs-dev libpipewire-0.3-dev libssl-dev liblzma-dev libegl-dev libgles-dev poppler-utils fonts-inter media-types locales
 
 # A minimal system has no language installed, and gettext needs one.
 echo "en_US.UTF-8 UTF-8" > /etc/locale.gen

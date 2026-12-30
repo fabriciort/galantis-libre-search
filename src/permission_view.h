@@ -26,10 +26,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace permission {
@@ -157,6 +159,8 @@ public:
                 return false;
             if (m_liquid)
                 m_liquid->panel = panelColor();
+            if (onShown && shown())
+                std::exchange(onShown, nullptr)();
             const bool liquid = m_liquid && m_liquid->advance(dt, m_frames.now());
             if (!m_open->isEnabled())
                 return liquid;
@@ -184,6 +188,8 @@ public:
         }
     }
 
+    // The window is on the screen, with its first frame.
+    std::function<void()> onShown;
     // The window has nothing else to say. It goes after the event is over.
     std::function<void()> onDone;
 
@@ -298,6 +304,16 @@ protected:
     }
 
 private:
+    // Not every compositor tells when a frame was presented. Without that, some
+    // time after it was sent is enough.
+    bool shown() const
+    {
+        const auto frames = m_window.frameStatistics();
+        const auto now = std::chrono::steady_clock::now().time_since_epoch();
+        return frames.firstPresentedNs > 0
+            || (frames.firstSwapNs > 0 && now > std::chrono::nanoseconds(frames.firstSwapNs) + std::chrono::milliseconds(100));
+    }
+
     double cornerRadius() const { return m_radius.value_or(Theme::current().windowRadius); }
 
     void follow()

@@ -20,9 +20,17 @@ using Argv = std::vector<std::string>;
 // shutil.which(): the full path of an executable on PATH, or nullopt.
 std::optional<std::string> which(std::string_view name);
 
+// This program, and another one of the search: beside this one, as in the build
+// folder, or where the package leaves it.
+std::string self_executable();
+std::string program_path(std::string_view name);
+
 // Starts a process detached from this one (stdout and stderr discarded, in
 // its own session) and does not wait for it. False when it cannot start.
 bool spawn_detached(const Argv& argv);
+// The same, with a way to tell it something: a socket that is its standard
+// input. To be written with MSG_NOSIGNAL, because it may have ended.
+std::optional<int> spawn_listening(const Argv& argv);
 // The same, with more variables ("NAME=value"), for a program to be followed
 // with wait_child().
 std::optional<pid_t> spawn_child(const Argv& argv, const std::vector<std::string>& extra);

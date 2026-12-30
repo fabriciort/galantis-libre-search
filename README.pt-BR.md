@@ -87,7 +87,7 @@ O estilo, o idioma, as pastas e o atalho global podem ser alterados em **Prefer√
 
 ```bash
 sudo apt install cutefish-toolkit cutefish-core cmake g++ gettext pkg-config \
-  libsqlite3-dev libsquashfs-dev libssl-dev liblzma-dev libegl-dev libgles-dev fonts-inter media-types
+  libsqlite3-dev libsquashfs-dev libpipewire-0.3-dev libssl-dev liblzma-dev libegl-dev libgles-dev fonts-inter media-types
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 ctest --test-dir build --output-on-failure

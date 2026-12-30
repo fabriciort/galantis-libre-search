@@ -4,6 +4,7 @@
 #include "core/appimage_launch.h"
 #include "core/config.h"
 #include "core/i18n.h"
+#include "core/platform.h"
 #include "core/wallpaper.h"
 #include "glass.h"
 #include "identity.h"
@@ -21,7 +22,9 @@
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
+#include <optional>
 #include <string>
+#include <sys/socket.h>
 #include <thread>
 
 using namespace cutefish;
@@ -70,6 +73,10 @@ int main(int argc, char** argv)
 
     const bool headless = !render.empty();
     const SearchConfig config = SearchConfig::load();
+    // Opened now, so that it is ready with the first frame. It ends by itself.
+    std::optional<int> sound;
+    if (!headless && config.opening_sound)
+        sound = search_core::spawn_listening({search_core::program_path("chime")});
     Application app(argc, argv, headless ? Application::Platform::Headless : Application::Platform::Wayland);
     if (!headless && !app.hasConnection())
         return 1;
@@ -143,6 +150,10 @@ int main(int argc, char** argv)
             });
         }
     }
+    view->onShown = [&] {
+        if (sound)
+            ::send(*sound, "1", 1, MSG_NOSIGNAL);
+    };
     window.show();
     window.activate();
     view->setFocus();

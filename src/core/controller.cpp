@@ -182,15 +182,6 @@ std::string default_json(const Json& value)
     return out;
 }
 
-std::string self_executable()
-{
-    char buffer[4096];
-    const ssize_t length = ::readlink("/proc/self/exe", buffer, sizeof buffer - 1);
-    if (length > 0)
-        return std::string(buffer, static_cast<size_t>(length));
-    return kProgram;
-}
-
 std::string path_with_suffix(const fs::path& path, const std::string& suffix)
 {
     fs::path result = path;
@@ -359,10 +350,25 @@ std::string settings_path()
 // The window that asks whether an AppImage may open. It opens it by itself.
 bool launch_permission(const AppImageRequest& request)
 {
-    std::string program = std::string(kProgramFolder) + "/permission";
-    if (const fs::path sibling = fs::path(self_executable()).parent_path() / "permission"; path_exists(sibling))
-        program = sibling.string();
-    return spawn_detached({program, json_dump_line(request.to_json())});
+    return spawn_detached({program_path("permission"), json_dump_line(request.to_json())});
+}
+
+// The window that asks has a sound, and a device that sleeps would swallow the
+// beginning of it. When a result may lead there, the device wakes up in time.
+void wake_speakers(const SearchEngine& engine, const std::vector<SearchResult>& results)
+{
+    static std::optional<std::chrono::steady_clock::time_point> woken;
+    const auto now = std::chrono::steady_clock::now();
+    if (!engine.config().opening_sound || (woken && now - *woken < std::chrono::seconds(20)))
+        return;
+    for (const SearchResult& result : results) {
+        const auto request = engine.appimage_request(result);
+        if (!request || request->question.empty())
+            continue;
+        spawn_detached({program_path("chime"), "--wake"});
+        woken = now;
+        return;
+    }
 }
 
 bool launch_settings()
@@ -780,6 +786,7 @@ int run_overlay()
                                             || results.front().kind == "conversion"));
                 }
                 deliver(response);
+                wake_speakers(engine, results);
             } else if ((op == "assign" || op == "run_action") && has_last_id
                        && message["id"] == last_id) {
                 const int64_t index = message["index"].toInt(-1);

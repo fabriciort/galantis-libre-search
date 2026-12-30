@@ -249,8 +249,8 @@ constexpr std::array<SectionInfo, 7> kSections = {{
      "appearance style theme dark light blur tint dock transparency glass elegant modern language"},
     {"busca", trNoop("Search"),
      trNoop("Search section"), 1, 0x2a9dff, 0x0a7bf0,
-     "busca resultados categoria reef appimage permitir permissão permissao confiar onda luz cor cores papel de parede animação animacao web buscador endereço endereco dicionário dicionario internet "
-     "search results category allow permission trust wave light color wallpaper animation address dictionary online"},
+     "busca resultados categoria reef appimage permitir permissão permissao confiar onda som luz cor cores papel de parede animação animacao web buscador endereço endereco dicionário dicionario internet "
+     "search results category allow permission trust wave sound light color wallpaper animation address dictionary online"},
     {"arquivos", trNoop("Files & Index"),
      trNoop("Files & Index section"), 1, 0xffa04f, 0xf9822b,
      "arquivos índice indice pastas incluir ignorar ocultos texto limite reindexar atualizar "
@@ -431,7 +431,7 @@ public:
         // Native Cutefish window header (compositor-matched controls, drag, maximize).
         m_header = addChild<WindowHeader>(kHeaderHeight);
         m_header->setButtonsCentered(true);
-        m_header->setButtonMargin(12.0);
+        m_header->setButtonMargin(4.0); // as in the settings of the system
         m_header->setContentUnderButtons(true);
 
         m_navigation = addChild<NavigationButtons>();
@@ -841,6 +841,7 @@ private:
             next.enable_reef_apps = m_defaults.enable_reef_apps;
             next.appimage_action = m_defaults.appimage_action;
             next.opening_light = m_defaults.opening_light;
+            next.opening_sound = m_defaults.opening_sound;
             next.enable_plocate_fallback = m_defaults.enable_plocate_fallback;
             next.enable_web_search = m_defaults.enable_web_search;
             next.web_search_url = m_defaults.web_search_url;
@@ -1309,6 +1310,8 @@ private:
         choiceRow(images, tr("Light of the opening"), tr("The wave has the colors of the wallpaper. Without light, only the movement and the blur stay."),
                   &SearchConfig::opening_light, {"wallpaper", "white", "none"}, {tr("Colorful"), tr("White"), tr("No Light")},
                   trNoop("light of the opening"));
+        switchRow(images, tr("Sound of the opening"), tr("Heard when the window that asks about an AppImage appears."),
+                  &SearchConfig::opening_sound, trNoop("sound of the opening"));
         m_shownAllowed = m_usageStore ? m_usageStore->allowed_appimages() : decltype(m_shownAllowed){};
         images->row(tr("Allowed AppImages"))
             ->opens(m_shownAllowed.empty() ? std::string(tr("None"))

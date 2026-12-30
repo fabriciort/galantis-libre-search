@@ -26,6 +26,7 @@ find_package(LibLZMA REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SQLite3 REQUIRED IMPORTED_TARGET sqlite3)
 pkg_check_modules(SquashFS REQUIRED IMPORTED_TARGET libsquashfs1)
+pkg_check_modules(PIPEWIRE REQUIRED IMPORTED_TARGET libpipewire-0.3)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -150,6 +151,14 @@ target_compile_features(permission PRIVATE cxx_std_20)
 target_compile_options(permission PRIVATE -Wall -Wextra -Wpedantic)
 target_link_libraries(permission PRIVATE search_core)
 
+# The sound of that window, apart from it: PipeWire is not loaded with it.
+add_executable(chime src/chime.cpp)
+target_compile_features(chime PRIVATE cxx_std_20)
+target_compile_options(chime PRIVATE -Wall -Wextra -Wpedantic)
+target_link_options(chime PRIVATE -Wl,--as-needed)
+target_link_libraries(chime PRIVATE search_core PkgConfig::PIPEWIRE)
+configure_file(sounds/appimage.wav ${CMAKE_CURRENT_BINARY_DIR}/appimage.wav COPYONLY)
+
 # The toolkit compiles SkSL. Keep the same optical model available for
 # Vulkan builds without adding a shader compiler dependency to the popup.
 set(liquid_source "${CMAKE_CURRENT_SOURCE_DIR}/src/shaders/permission_liquid.glsl")
@@ -224,6 +233,8 @@ if(GALANTIS_SEARCH_UPDATE_KEY)
 endif()
 configure_file(packaging/icons/search.svg
     ${package_tree}/usr/share/icons/hicolor/scalable/apps/${GALANTIS_SEARCH_PACKAGE}.svg COPYONLY)
+configure_file(sounds/appimage.wav
+    ${package_tree}/usr/share/${GALANTIS_SEARCH_PACKAGE}/sounds/appimage.wav COPYONLY)
 foreach(size 16 22 24 32 48 64 96 128 256 512)
     configure_file(packaging/icons/search-${size}.png
         ${package_tree}/usr/share/icons/hicolor/${size}x${size}/apps/${GALANTIS_SEARCH_PACKAGE}.png COPYONLY)
@@ -296,6 +307,7 @@ foreach(test_name search language native elegant permission update update_window
 endforeach()
 target_sources(test_settings PRIVATE src/glass.cpp)
 target_sources(test_permission PRIVATE src/glass.cpp)
+target_compile_definitions(test_permission PRIVATE GALANTIS_SEARCH_SOUND="${CMAKE_CURRENT_SOURCE_DIR}/sounds/appimage.wav")
 set_tests_properties(native PROPERTIES
     ENVIRONMENT "GALANTIS_SEARCH_OVERLAY=$<TARGET_FILE:overlay>"
     TIMEOUT 180)

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: search\n"
 "Report-Msgid-Bugs-To: https://github.com/cutefishos\n"
-"POT-Creation-Date: 2026-12-30 01:23-0300\n"
+"POT-Creation-Date: 2026-12-30 02:20-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1506,6 +1506,18 @@ msgstr ""
 
 #: src/settings.cpp
 msgid "light of the opening"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Sound of the opening"
+msgstr ""
+
+#: src/settings.cpp
+msgid "Heard when the window that asks about an AppImage appears."
+msgstr ""
+
+#: src/settings.cpp
+msgid "sound of the opening"
 msgstr ""
 
 #: src/settings.cpp

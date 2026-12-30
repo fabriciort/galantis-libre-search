@@ -125,6 +125,7 @@ Json config_to_json(const SearchConfig& cfg)
     root.insert("enable_reef_apps", cfg.enable_reef_apps);
     root.insert("appimage_action", cfg.appimage_action);
     root.insert("opening_light", cfg.opening_light);
+    root.insert("opening_sound", cfg.opening_sound);
     root.insert("updates", cfg.updates);
     root.insert("apps_view_mode", cfg.apps_view_mode);
     root.insert("max_results_per_category", cfg.max_results_per_category);
@@ -201,6 +202,8 @@ void assign_field(SearchConfig& cfg, const std::string& key, const Json& value)
             cfg.web_search_url = strip(value.toString());
     } else if (key == "enable_dictionary_online") {
         set_bool(cfg.enable_dictionary_online);
+    } else if (key == "opening_sound") {
+        set_bool(cfg.opening_sound);
     } else if (key == "enable_reef_apps") {
         set_bool(cfg.enable_reef_apps);
     } else if (key == "appimage_action") {

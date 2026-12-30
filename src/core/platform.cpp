@@ -10,6 +10,7 @@
 #include <spawn.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/socket.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -242,12 +243,44 @@ std::optional<std::string> which(std::string_view name)
     return std::nullopt;
 }
 
+std::string self_executable()
+{
+    char buffer[4096];
+    const ssize_t length = ::readlink("/proc/self/exe", buffer, sizeof buffer - 1);
+    if (length > 0)
+        return std::string(buffer, static_cast<size_t>(length));
+    return kProgram;
+}
+
+std::string program_path(std::string_view name)
+{
+    const fs::path sibling = fs::path(self_executable()).parent_path() / name;
+    if (std::error_code error; fs::is_regular_file(sibling, error))
+        return sibling.string();
+    return std::string(kProgramFolder) + "/" + std::string(name);
+}
+
 bool spawn_detached(const Argv& argv)
 {
     const auto pid = start(argv, -1, -1, -1);
     if (pid)
         detached_children().add(*pid);
     return pid.has_value();
+}
+
+std::optional<int> spawn_listening(const Argv& argv)
+{
+    int ends[2];
+    if (::socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, ends) != 0)
+        return std::nullopt;
+    const auto pid = start(argv, ends[1], -1, -1);
+    ::close(ends[1]);
+    if (!pid) {
+        ::close(ends[0]);
+        return std::nullopt;
+    }
+    detached_children().add(*pid);
+    return ends[0];
 }
 
 std::optional<pid_t> spawn_child(const Argv& argv, const std::vector<std::string>& extra)

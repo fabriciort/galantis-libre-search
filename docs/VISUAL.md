@@ -178,6 +178,10 @@ The colours come from the wallpaper (`src/core/wallpaper.h`): three parts of the
 
 **Primary button.** Under the pointer, the same colours appear behind the accent, darkened to keep the label readable, and a bright spot on the lower lip follows the pointer. The label keeps its colour. One spring controls the strength and another the position, so entering and leaving can turn around at any moment. The pointer is asked to the window, and works when it was over the button before the button was enabled. The layer covers the button and one radius around it, and goes away with the light. No frame is requested when nothing moves.
 
+**Sound.** `sounds/appimage.wav`, played by a program of its own (`chime`), so the window does not load PipeWire nor wait for it. `permission` starts it before the window and writes a byte to it when the first frame is presented, or 100 ms after it was sent when the compositor does not tell.
+
+A device without sound for some seconds is suspended, and the speakers of a monitor swallow the beginning of what wakes them. So the sound only begins when the device has been awake for 0.6 s. To have it awake by then, the resident search starts `chime --wake` as soon as a result is an AppImage that would be asked about: it plays silence for 20 s. When the window comes before that, the sound waits, and after 1.5 s it is not played. Without a device or without PipeWire nothing is heard and nothing else changes. `opening_sound` turns all of it off.
+
 **Shaders.** The body is `src/shaders/permission_liquid.glsl`, shared by two hosts:
 
 - SkSL, in `src/shaders/permission.sksl.in`, compiled by the toolkit. The inputs `fine`, `soft` and `deep` are the card through a Gaussian with `blur` 2, 4.6 and 11.

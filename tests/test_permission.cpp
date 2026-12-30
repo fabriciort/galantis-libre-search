@@ -1,5 +1,6 @@
 // The window that asks whether an AppImage may open: keys, buttons and what
 // happens to the file with each answer.
+#include "chime.h"
 #include "permission_view.h"
 #include "test_main.h"
 
@@ -7,8 +8,11 @@
 #include <ui/application.h>
 #include <ui/test_input.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <iterator>
 #include <sys/stat.h>
 #include <thread>
 
@@ -143,7 +147,8 @@ void test_opening(double scale)
     CHECK(empty(early, 0.60, 1));
     // Halfway: coming to rest above, far from its place in the wave, and
     // still nothing below.
-    CHECK(missing(middle, blank, settled, 0, 0.20) < 0.7);
+    if (distance(blank, settled, 0, 0.20) > 0) // the icon, where the system has one
+        CHECK(missing(middle, blank, settled, 0, 0.20) < 0.7);
     CHECK(missing(middle, blank, settled, 0.30, 0.50) > 1.0);
     CHECK(distance(middle, blank, 0.85, 1) < 0.05);
     CHECK(distance(settled, blank, 0.85, 1) > 5.0);
@@ -174,6 +179,38 @@ void test_opening(double scale)
     CHECK(samePixels(settled, at(lit, 1.1)));
     for (const Image* image : {&early, &middle, &late, &wave})
         CHECK_EQ(image->pixel(0, 0).a, settled.pixel(0, 0).a);
+}
+
+// The sound comes with the window, and never while the device is waking up.
+void test_sound()
+{
+    std::ifstream file(GALANTIS_SEARCH_SOUND, std::ios::binary);
+    const std::string bytes((std::istreambuf_iterator<char>(file)), {});
+    const auto sound = chime::read_wav(bytes);
+    CHECK(sound && sound->size() > 2 * chime::kRate / 2);
+    CHECK(sound && std::ranges::any_of(*sound, [](float v) { return v > 0.05f; }));
+    CHECK(sound && std::ranges::any_of(*sound, [](float v) { return v < -0.05f; }));
+    CHECK(sound && std::ranges::all_of(*sound, [](float v) { return std::abs(v) <= 1.0f; }));
+    CHECK_FALSE(chime::read_wav("").has_value());
+    for (const size_t cut : {size_t(11), size_t(20), size_t(40), bytes.size() - 1})
+        CHECK_FALSE(chime::read_wav(std::string_view(bytes).substr(0, cut)).has_value());
+    std::string other = bytes;
+    other[22] = 1; // one channel
+    CHECK_FALSE(chime::read_wav(other).has_value());
+
+    using Step = chime::Cue::Step;
+    chime::Cue cue;
+    CHECK(cue.at(5) == Step::Wait);
+    cue.awake = 0; // awake for long, with no window yet
+    CHECK(cue.at(5) == Step::Wait);
+    cue.asked = 5;
+    CHECK(cue.at(5) == Step::Begin);
+    cue.awake = 4.9; // it has just woken up
+    CHECK(cue.at(5) == Step::Wait);
+    CHECK(cue.at(5.51) == Step::Begin);
+    cue.awake.reset(); // it does not wake up
+    CHECK(cue.at(6) == Step::Wait);
+    CHECK(cue.at(6.6) == Step::GiveUp);
 }
 
 // The corner of the Elegant style is rounder than that of the system.
@@ -342,6 +379,7 @@ int main(int argc, char** argv)
         test_opening(1);
         test_opening(1.5);
         test_corner();
+        test_sound();
         test_answers(app);
         test_other_ends();
     }
